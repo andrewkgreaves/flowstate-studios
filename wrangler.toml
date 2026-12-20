@@ -10,3 +10,7 @@ ADMIN_KEY = "JOcpfzFpCBx9"
 binding = "DB"
 database_name = "flowstate-studios-feedback"
 database_id = "7c8057af-a01f-45aa-bde9-790b9d6b9dea"
+
+[[services]]
+binding = "MAILER"
+service = "flowstate-mailer"
