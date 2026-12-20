@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<title>Flowstate Studios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cy:#00f0ff;--mg:#ff2a6d;--yl:#fcee0a;--pu:#b026ff;--bg:#000}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:#d8e6ff;font-family:Rajdhani,system-ui,sans-serif;min-height:100%}
+body{overflow-x:hidden}
+#rain{position:fixed;inset:0;z-index:0;pointer-events:none}
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(ellipse 80% 50% at 50% 110%,rgba(255,42,109,.28),transparent 70%),
+   radial-gradient(ellipse 60% 40% at 15% 0%,rgba(0,240,255,.16),transparent 70%),
+   radial-gradient(ellipse 50% 40% at 90% 10%,rgba(176,38,255,.18),transparent 70%)}
+.city{position:fixed;inset:0;z-index:0;pointer-events:none;background:url(/skyline.jpg) center 70%/cover no-repeat;opacity:.55;animation:drift 60s ease-in-out infinite alternate}
+.city::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.75) 0%,rgba(0,0,0,.25) 45%,rgba(0,0,0,.55) 100%)}
+@keyframes drift{from{transform:scale(1.05) translateX(-1.5%)}to{transform:scale(1.05) translateX(1.5%)}}
+#snd{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:6;display:flex;align-items:center;gap:8px;font-family:Orbitron,sans-serif;font-weight:700;font-size:11px;letter-spacing:.2em;color:var(--cy);background:rgba(0,0,0,.6);border:1px solid rgba(0,240,255,.5);padding:9px 12px;cursor:pointer;box-shadow:0 0 12px rgba(0,240,255,.25)}
+#snd .bars{display:flex;gap:2px;align-items:flex-end;height:12px}#snd .bars i{width:3px;background:var(--cy);height:30%}
+#snd.on .bars i{animation:eq .9s ease-in-out infinite}#snd.on .bars i:nth-child(2){animation-delay:.2s}#snd.on .bars i:nth-child(3){animation-delay:.45s}#snd.on .bars i:nth-child(4){animation-delay:.1s}
+@keyframes eq{0%,100%{height:25%}50%{height:100%}}
+.scan{position:fixed;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.wrap{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px 60px}
+header{text-align:center;margin:8px 0 26px}
+.logo{display:inline-block;position:relative;font-family:Orbitron,sans-serif;font-weight:900;line-height:.95;
+  font-size:clamp(34px,7.4vw,84px);letter-spacing:.06em;color:#fff;
+  text-shadow:0 0 6px var(--cy),0 0 18px var(--cy),0 0 42px rgba(0,240,255,.6)}
+.logo span{display:block;font-size:.42em;letter-spacing:.62em;margin-top:.35em;padding-left:.62em;color:var(--mg);
+  text-shadow:0 0 6px var(--mg),0 0 22px var(--mg)}
+.logo::before,.logo::after{content:attr(data-t);position:absolute;inset:0;white-space:pre;pointer-events:none}
+.logo::before{color:var(--mg);clip-path:inset(0 0 60% 0);transform:translate(-3px,0);opacity:0;animation:g1 5s infinite steps(1)}
+.logo::after{color:var(--cy);clip-path:inset(55% 0 0 0);transform:translate(3px,0);opacity:0;animation:g2 5s infinite steps(1)}
+@keyframes g1{0%,91%,100%{opacity:0}92%{opacity:.85;transform:translate(-5px,1px)}94%{opacity:.85;transform:translate(4px,-1px)}96%{opacity:0}}
+@keyframes g2{0%,92%,100%{opacity:0}93%{opacity:.85;transform:translate(5px,0)}95%{opacity:.85;transform:translate(-3px,1px)}97%{opacity:0}}
+.flick{animation:flick 7s infinite}
+@keyframes flick{0%,100%{opacity:1}43%{opacity:1}44%{opacity:.4}45%{opacity:1}46%{opacity:.6}47%{opacity:1}}
+.sub{font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.42em;color:var(--yl);margin-top:16px;text-shadow:0 0 10px rgba(252,238,10,.6)}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px}
+.card{position:relative;display:block;text-decoration:none;color:inherit;border-radius:4px;overflow:hidden;background:#05060c;
+  clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,26px 100%,0 calc(100% - 26px));
+  transition:transform .25s ease}
+.card::before{content:"";position:absolute;inset:0;padding:2px;border-radius:4px;z-index:3;pointer-events:none;
+  background:linear-gradient(135deg,var(--c1),transparent 40%,transparent 60%,var(--c2));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.card:hover{transform:translateY(-4px)}
+.art{position:relative;aspect-ratio:16/9;overflow:hidden}
+.art img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.03);transition:transform 6s ease;filter:saturate(1.15) contrast(1.05)}
+.card:hover .art img{transform:scale(1.1)}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.92) 100%)}
+.badge{position:absolute;top:14px;left:14px;z-index:2;font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:.2em;padding:5px 9px;
+  background:rgba(0,0,0,.7);border:1px solid var(--c1);color:var(--c1);box-shadow:0 0 12px var(--c1)}
+.rate{position:absolute;top:14px;right:36px;z-index:2;font-family:Orbitron,sans-serif;font-weight:900;font-size:13px;width:30px;height:34px;
+  display:flex;align-items:center;justify-content:center;background:#000;border:2px solid #fff;color:#fff}
+.info{position:relative;z-index:2;margin-top:-92px;padding:0 22px 22px}
+.title{font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(30px,4.4vw,46px);letter-spacing:.06em;color:#fff;margin:0;
+  text-shadow:0 0 8px var(--c1),0 0 26px var(--c1)}
+.hook{font-size:18px;font-weight:600;line-height:1.3;color:#cfd8ee;margin:10px 0 16px;max-width:40ch}
+.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.play{font-family:Orbitron,sans-serif;font-weight:900;font-size:15px;letter-spacing:.24em;color:#000;background:var(--c1);
+  padding:13px 26px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+  box-shadow:0 0 22px var(--c1)}
+.card:hover .play{filter:brightness(1.15)}
+.tags{font-size:13px;letter-spacing:.14em;color:#8fa1c4;text-transform:uppercase;font-weight:700}
+.ns{--c1:var(--cy);--c2:var(--mg)}
+.oc{--c1:var(--mg);--c2:var(--yl)}
+.note{margin:30px auto 0;max-width:720px;text-align:center;font-size:17px;color:#9fb0d0;line-height:1.45;
+  border:1px solid rgba(0,240,255,.25);background:rgba(0,10,20,.55);padding:14px 18px;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.note b{color:var(--yl);font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:.2em}
+footer{text-align:center;margin-top:34px;font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:.35em;color:#4a5878}
+@media (prefers-reduced-motion:reduce){.logo::before,.logo::after,.flick{animation:none}}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<canvas id="rain"></canvas>
+<div class="city"></div>
+<div class="scan"></div>
+<button id="snd" aria-label="Music on or off"><span class="bars"><i></i><i></i><i></i><i></i></span><span id="sndT">SOUND OFF</span></button>
+<audio id="bgm" src="/theme.mp3" loop preload="auto"></audio>
+
+<div class="wrap">
+  <header>
+    <div class="logo flick" data-t="FLOWSTATE">FLOWSTATE<span>STUDIOS</span></div>
+    <div class="sub">PRIVATE BETA</div>
+  </header>
+
+  <main class="games">
+    <a class="card ns" href="/nightshift/">
+      <div class="art"><img src="/nightshift/title.jpg" alt="Night Shift: a tow truck under a green sky over a neon city"></div>
+      <div class="badge">BETA</div><div class="rate">M</div>
+      <div class="info">
+        <h2 class="title">NIGHT SHIFT</h2>
+        <p class="hook">A tow truck driver. Missing time. A neon city that's hiding something.</p>
+        <div class="row"><span class="play">PLAY</span><span class="tags">Horror · Story · Landscape</span></div>
+      </div>
+    </a>
+
+    <a class="card oc" href="/oncall/">
+      <div class="art"><img src="/oncall/fb_hat3.webp" alt="On Call: a tech with a flashlight looking down at a horde in the street"></div>
+      <div class="badge">BETA</div><div class="rate">M</div>
+      <div class="info">
+        <h2 class="title">ON CALL</h2>
+        <p class="hook">The dead own the streets. You keep the hospital's equipment running, and you retrace your missing apprentice's last night.</p>
+        <div class="row"><span class="play">PLAY</span><span class="tags">Survival · HVAC · Landscape</span></div>
+      </div>
+    </a>
+  </main>
+
+  <div class="note"><b>TESTERS</b><br>Turn your phone sideways and turn the sound on. Found a bug or have an idea? Tap <b>FEEDBACK</b> at the top of the screen in any game. It comes straight to me.</div>
+
+  <footer>© FLOWSTATE STUDIOS</footer>
+</div>
+
+<script>
+// Music: browsers only allow sound after a tap, so it starts on the first tap anywhere (unless muted before).
+(function(){
+  var a=document.getElementById('bgm'),b=document.getElementById('snd'),t=document.getElementById('sndT'),muted=false;
+  try{muted=localStorage.getItem('fss_mute')==='1'}catch(e){}
+  a.volume=0;
+  function fade(to){var st=a.volume,s0=performance.now();(function f(n){var k=Math.min(1,(n-s0)/1500);a.volume=st+(to-st)*k;if(k<1)requestAnimationFrame(f);else if(to===0)a.pause()})(s0)}
+  function on(){a.play().then(function(){fade(.45);b.classList.add('on');t.textContent='SOUND ON'}).catch(function(){})}
+  function off(){fade(0);b.classList.remove('on');t.textContent='SOUND OFF'}
+  b.addEventListener('click',function(e){e.stopPropagation();if(b.classList.contains('on')){off();muted=true}else{on();muted=false}try{localStorage.setItem('fss_mute',muted?'1':'0')}catch(e){}});
+  function first(){removeEventListener('pointerdown',first,true);removeEventListener('keydown',first,true);if(!muted&&!b.classList.contains('on'))on()}
+  addEventListener('pointerdown',first,true);addEventListener('keydown',first,true);
+  if(!muted)on();
+})();
+// Rain.
+(function(){
+  var c=document.getElementById('rain'),x=c.getContext('2d'),d=[],W,H;
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight;d=[];var n=Math.min(260,Math.floor(W*H/6000));for(var i=0;i<n;i++)d.push({x:Math.random()*W,y:Math.random()*H,l:8+Math.random()*16,v:7+Math.random()*9,a:.12+Math.random()*.3})}
+  size();addEventListener('resize',size);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  (function f(){x.clearRect(0,0,W,H);x.lineWidth=1;for(var i=0;i<d.length;i++){var p=d[i];x.strokeStyle='rgba(160,220,255,'+p.a+')';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.l*.18,p.y+p.l);x.stroke();p.y+=p.v;p.x-=p.v*.18;if(p.y>H){p.y=-20;p.x=Math.random()*W*1.1}}requestAnimationFrame(f)})();
+})();
+</script>
+</body>
+</html>

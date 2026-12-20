@@ -1,0 +1,12 @@
+name = "flowstate-studios"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-01"
+
+[vars]
+PLAY_KEY = "2Biv1pDH"
+ADMIN_KEY = "JOcpfzFpCBx9"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "flowstate-studios-feedback"
+database_id = "7c8057af-a01f-45aa-bde9-790b9d6b9dea"
