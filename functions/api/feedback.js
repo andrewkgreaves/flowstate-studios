@@ -5,11 +5,16 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const msg = String(d.message || "").trim().slice(0, 4000);
   if (!msg) return json({ ok: false, error: "empty" }, 400);
   const cut = (v, n) => String(v || "").slice(0, n);
+  // Spam guard: at most 5 reports per person per 10 minutes, 100 per day site-wide.
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const mine = await env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE ip = ? AND created_at > datetime('now','-10 minutes')").bind(ip).first();
+  const today = await env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE created_at > datetime('now','-1 day')").first();
+  if ((mine && mine.n >= 5) || (today && today.n >= 100)) return json({ ok: false, error: "slow down" }, 429);
   await env.DB.prepare(
-    "INSERT INTO feedback (game, page, kind, message, name, device, screen, extra) VALUES (?,?,?,?,?,?,?,?)"
+    "INSERT INTO feedback (game, page, kind, message, name, device, screen, extra, ip) VALUES (?,?,?,?,?,?,?,?,?)"
   ).bind(
     cut(d.game, 40), cut(d.page, 200), cut(d.kind, 20), msg, cut(d.name, 60),
-    cut(request.headers.get("User-Agent"), 300), cut(d.screen, 40), cut(d.extra, 500)
+    cut(request.headers.get("User-Agent"), 300), cut(d.screen, 40), cut(d.extra, 500), ip
   ).run();
   // Email the report to Andrew through the flowstate-mailer Worker.
   if (env.MAILER) {
