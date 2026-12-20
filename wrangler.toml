@@ -3,7 +3,6 @@ pages_build_output_dir = "public"
 compatibility_date = "2026-12-01"
 
 [vars]
-PLAY_KEY = "2Biv1pDH"
 ADMIN_KEY = "JOcpfzFpCBx9"
 
 [[d1_databases]]
