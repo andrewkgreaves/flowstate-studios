@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Night Shift, Level 3</title>
-<meta name="claude:search" content="Level 3 of a horror game. Driving past Halcyon at 3 a.m., tow driver Cole Briggs sees robed figures loading a van, finds a missing girl's wristband, gets knocked out and wakes in the steam tunnels under the clinic, where he fights masked workers with a pipe wrench and a flare gun. Earlier: Level 2 of a horror game. A broke tow truck driver checks into a paid sleep study at Halcyon Biotech, wakes at 3 a.m., sneaks past the night orderly and finds his daughter's file marked eligible. Earlier: level 1 of a horror game in a rainy neon city. A night-shift tow truck driver answers a call about an abandoned car, finds a ringing phone and a child's shoe, sees lights in the sky, then goes home to his bills and a sleep study flyer. Painted fixed-camera scenes like classic survival horror, anime-style characters, cinematic dialogue.">
+<meta name="claude:search" content="Level 3 of a horror game. Driving past Halcyon at 3 a.m., tow driver Cole Briggs sees masked men loading a van, finds a missing girl's wristband, gets knocked out and wakes in the steam tunnels under the clinic, where he fights masked workers with a pipe wrench and a flare gun. Earlier: Level 2 of a horror game. A broke tow truck driver checks into a paid sleep study at Halcyon Biotech, wakes at 3 a.m., sneaks past the night orderly and finds his daughter's file marked eligible. Earlier: level 1 of a horror game in a rainy neon city. A night-shift tow truck driver answers a call about an abandoned car, finds a ringing phone and a child's shoe, sees lights in the sky, then goes home to his bills and a sleep study flyer. Painted fixed-camera scenes like classic survival horror, anime-style characters, cinematic dialogue.">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#050409;--ink:#ece8f4;--pink:#ff2e93;--cyan:#33e4ff}
@@ -122,18 +122,17 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 const $=i=>document.getElementById(i);
 const cv=$('view'),g=cv.getContext('2d');
 const img=s=>{const i=new Image();i.src=s;return i};
-const PRE=['band.jpg','note.jpg','cole.jpg','darlene.jpg','vance.jpg','crew.jpg','l3_girl.jpg','l3_empty.jpg'].map(img);
+const PRE=['band.jpg','note.jpg','cole.jpg','darlene.jpg','vance.jpg','crew.jpg','orderly.jpg','l3_girl.jpg','l3_empty.jpg'].map(img);
 const IMG={dock:img('l3_dock2.jpg'),win:img('l3_win_ritual.jpg'),winb:img('l3_win_blood.jpg'),wins:img('l3_win_stare.jpg'),tunA:img('l3_tunA.jpg'),valve:img('l3_valve.jpg'),steam:img('l3_steam.jpg'),maint:img('l3_maint.jpg'),ladder:img('l3_ladder.jpg'),dawn:img('l3_dawn.jpg')};
 const W=1820,H=1024,K=1820/1092;
 const SH={side:img('cole_side.webp'),front:img('cole_front.webp'),back:img('cole_back.webp')};const NF=8;
 const CW={side:img('cw_side.webp'),front:img('cw_front.webp'),back:img('cw_back.webp'),swing:img('cw_swing.webp'),hurt:img('cw_hurt.webp')};
 const BODY={swing:.818,hurt:.998,fight:.814};
-const TI={side:img('t_side.webp'),front:img('t_front.webp'),back:img('t_back.webp'),swing:img('t_swing.webp')},TC={side:img('tc_side.webp'),front:img('tc_front.webp'),back:img('tc_back.webp')},RF=img('robe_fall.webp');
+const TI={side:img('t_side.webp'),front:img('t_front.webp'),back:img('t_back.webp'),swing:img('t_swing.webp')},TC={side:img('tc_side.webp'),front:img('tc_front.webp'),back:img('tc_back.webp')};
 const CR={side:img('cr_side.webp'),front:img('cr_front.webp'),back:img('cr_back.webp')},CRH={side:.71,front:.63,back:.62};
-const RS={front:img('robe_front.webp'),back:img('robe_back.webp'),side:img('robe_side.webp')};
 const CS={front:img('crew_front.webp'),back:img('crew_back.webp'),side:img('crew_side.webp'),fight:img('crew_fight.webp')};
-const P={Cole:'cole.jpg',Dispatch:'darlene.jpg',Vance:'vance.jpg',Crew:'crew.jpg','Crew leader':'crew.jpg','Big guy':'crew.jpg'};
-const NAME={Note:'A note on the dash',Dispatch:'Darlene',Vance:'Dr. Vance (radio)',Voice:'A man',"Second voice":'Another man',Crew:'Crew','Crew leader':'Crew leader','Big guy':'Big man'};
+const P={Cole:'cole.jpg',Dispatch:'darlene.jpg',Vance:'vance.jpg',Crew:'crew.jpg','Crew leader':'crew.jpg','Big guy':'crew.jpg',Orderly:'orderly.jpg'};
+const NAME={Note:'A note on the dash',Dispatch:'Darlene',Vance:'Dr. Vance (radio)',Voice:'A man',"Second voice":'Another man',Crew:'Crew','Crew leader':'Crew leader','Big guy':'Big man',Orderly:'The orderly'};
 const RADIO=new Set(['Dispatch','Vance']);
 
 // ---------- sound ----------
@@ -151,7 +150,7 @@ document.addEventListener('pointerdown',unlockAudio,true);document.addEventListe
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&A.ctx){try{A.ctx.resume()}catch(e){}ready.then(fixAudio)}});
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 function startSound(){if(A.ctx){A.ctx.resume();return}setTimeout(()=>preloadVO(),50);try{A.ctx=new (window.AudioContext||window.webkitAudioContext)();A.out=A.ctx.createGain();A.out.gain.value=.6;A.out.connect(A.ctx.destination);A.ctx.resume();
- ready=Promise.all(['rain','steps','drive','cab','chirp','bell','heart','osteps','thud','whit','swish','baton','steam','valve','bang','flare','drip','manhole','m_fight','m_sneak','dread','home','crunch','groan','bodyfall','dodge','screech','pipe','scream_in','takedown','stinger','m_dread'].map(loadSnd))}catch(e){}}
+ ready=Promise.all(['rain','steps','drive','cab','chirp','bell','heart','osteps','thud','whit','swish','baton','steam','valve','bang','flare','drip','manhole','m_fight','m_sneak','dread','home','crunch','groan','bodyfall','dodge','screech','pipe','gut','scream_in','takedown','stinger','m_dread'].map(loadSnd))}catch(e){}}
 let muted=false;$('mute').addEventListener('click',()=>{muted=!muted;if(A.out)A.out.gain.value=muted?0:.6;$('mute').textContent=muted?'SOUND OFF':'SOUND ON'});
 // ---------- scenes ----------
 const inPoly=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c};
@@ -214,7 +213,7 @@ function setGoal(t){goalTxt=t;const gl=$('goal');gl.style.opacity=0;setTimeout((
 async function bark(w,t,vol=.9){if(!A.ctx||A.ctx.state!=='running')return;const f=VO[w+'|'+t];if(!f)return;const b=await loadVO(f);if(!b)return;const s=A.ctx.createBufferSource(),gn=A.ctx.createGain();s.buffer=b;gn.gain.value=vol;s.connect(gn).connect(A.out);s.start()}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
-// ---------- the alley: cover, stairs and the two robed men ----------
+// ---------- the alley: cover, stairs and the two crew guards ----------
 // Cover objects are painted into the alley. Their footprints block walking, they block the guards' view,
 // and their cut-out pictures are drawn over Cole when he is behind them.
 const BLOCK=[[566,265,692,303],[225,318,346,354],[760,300,886,348],[423,422,684,470],[890,250,1045,306]].map(r=>r.map(v=>v*K));
@@ -410,7 +409,7 @@ addEventListener('keydown',e=>{if(e.key.toLowerCase()==='c'&&ctl&&!q&&sc===S.doc
 const dlg=$('dlg'),por=$('por'),who=$('who'),line=$('line');
 let q=null,qi=0,after=null,lastClose=0;
 function say(lines,fn){padReset();tx=null;q=lines;qi=0;after=fn||null;show()}
-const VO={"Cole|Barely. Heading back empty.": "vo/v_cole_00.mp3","Cole|It's two blocks, Darlene.": "vo/v_cole_01.mp3","Cole|Three in the morning. Who the hell's loading a van at three in the morning?": "vo/v_cole_02.mp3","Cole|No plates. Engine's still warm.": "vo/v_cole_03.mp3","Cole|That's her. The girl from the news.": "vo/v_cole_04.mp3","Cole|Eligible. Same word as Maya's file.": "vo/v_cole_05.mp3","Cole|What are you doing to her?": "vo/v_cole_06.mp3","Cole|Okay. Get up. Get up.": "vo/v_cole_07.mp3","Cole|That'll do.": "vo/v_cole_08.mp3","Cole|Walk through that and I'm cooked.": "vo/v_cole_09.mp3","Cole|Give it a minute to bleed off.": "vo/v_cole_10.mp3","Cole|Wrong line.": "vo/v_cole_11.mp3","Cole|Somebody's ready for a bad night.": "vo/v_cole_12.mp3","Cole|Cracked flange. Follow it back. It drops behind the middle one.": "vo/v_cole_13.mp3","Cole|Something on the ground by the van.": "vo/v_cole_14.mp3","Cole|They moved my fucking truck.": "vo/v_cole_15.mp3","Cole|Not going out there empty-handed.": "vo/v_cole2_00.mp3","Cole|Gotta be something useful in here.": "vo/v_cole2_01.mp3","Cole|Fuck. Keep moving.": "vo/v_cole2_02.mp3","Cole|Shit. Here they come.": "vo/v_cole2_03.mp3","Note|Drive safe, Mr. Briggs. See you Thursday.": "vo/v_note_00.mp3","Dispatch|Unit 7. You still breathing out there?": "vo/v_darl_00.mp3","Dispatch|Stay off Industrial Parkway. Water main broke, the whole thing's under a foot of water.": "vo/v_darl_01.mp3","Dispatch|It's your truck, honey.": "vo/v_darl_02.mp3","Voice|He saw. Take him downstairs. Finish it.": "vo/v_man_00.mp3","Voice|She's not here.": "vo/v_man_01.mp3","Crew leader|Ma'am, he saw the\u2014": "vo/v_man_02.mp3","Second voice|She said not this one.": "vo/v_man2_00.mp3","Crew|Check the east side.": "vo/v_crew_00.mp3","Crew|There he is!": "vo/v_crew_01.mp3","Crew|Put him down!": "vo/v_crew_02.mp3","Vance|Leave him.": "vo/v_vance_00.mp3","Vance|I know what he saw. He's under contract. Leave him.": "vo/v_vance_01.mp3","Cole|Whoa! Shit!": "vo/v_cole3_00.mp3","Cole|Hey! Hey, kid!": "vo/v_cole3_01.mp3","Cole|Hey! Let her go!": "vo/v_cole3_02.mp3","Cole|They took her around back.": "vo/v_cole3_03.mp3","Cole|They heard that.": "vo/v_cole3_04.mp3","Cole|Who the hell are these guys?": "vo/v_cole3_05.mp3","Cole|Come on!": "vo/v_cole3_06.mp3","Cole|Stay down!": "vo/v_cole3_07.mp3","Cole|Get off me!": "vo/v_cole3_08.mp3","Cole|Oh, you gotta be kidding me.": "vo/v_cole3_09.mp3","Grunt|Agh!": "vo/v_grunt_00.mp3","Grunt|Ugh!": "vo/v_grunt_01.mp3","Grunt|Hngh!": "vo/v_grunt_02.mp3","Grunt|Hah!": "vo/v_grunt_03.mp3","Grunt|Hyah!": "vo/v_grunt_04.mp3","Crew|He's awake!": "vo/v_crew2_00.mp3","Crew|Get him!": "vo/v_crew2_01.mp3","Crew|Down here!": "vo/v_crew2_02.mp3","Crew|Over here!": "vo/v_crew2_03.mp3","Big guy|Stay down, Briggs.": "vo/v_big_00.mp3","Cole|Better than nothing.": "vo/v_cole4_00.mp3","Cole|Hang on, kid. I'm coming.": "vo/v_cole4_01.mp3","Cole|Not without something in my hand.": "vo/v_cole4_02.mp3"};
+const VO={"Cole|Barely. Heading back empty.": "vo/v_cole_00.mp3","Cole|It's two blocks, Darlene.": "vo/v_cole_01.mp3","Cole|Three in the morning. Who the hell's loading a van at three in the morning?": "vo/v_cole_02.mp3","Cole|No plates. Engine's still warm.": "vo/v_cole_03.mp3","Cole|That's her. The girl from the news.": "vo/v_cole_04.mp3","Cole|Eligible. Same word as Maya's file.": "vo/v_cole_05.mp3","Cole|What are you doing to her?": "vo/v_cole_06.mp3","Cole|Okay. Get up. Get up.": "vo/v_cole_07.mp3","Cole|That'll do.": "vo/v_cole_08.mp3","Cole|Walk through that and I'm cooked.": "vo/v_cole_09.mp3","Cole|Give it a minute to bleed off.": "vo/v_cole_10.mp3","Cole|Wrong line.": "vo/v_cole_11.mp3","Cole|Somebody's ready for a bad night.": "vo/v_cole_12.mp3","Cole|Cracked flange. Follow it back. It drops behind the middle one.": "vo/v_cole_13.mp3","Cole|Something on the ground by the van.": "vo/v_cole_14.mp3","Cole|They moved my fucking truck.": "vo/v_cole_15.mp3","Cole|Not going out there empty-handed.": "vo/v_cole2_00.mp3","Cole|Gotta be something useful in here.": "vo/v_cole2_01.mp3","Cole|Fuck. Keep moving.": "vo/v_cole2_02.mp3","Cole|Shit. Here they come.": "vo/v_cole2_03.mp3","Note|Drive safe, Mr. Briggs. See you Thursday.": "vo/v_note_00.mp3","Dispatch|Unit 7. You still breathing out there?": "vo/v_darl_00.mp3","Dispatch|Stay off Industrial Parkway. Water main broke, the whole thing's under a foot of water.": "vo/v_darl_01.mp3","Dispatch|It's your truck, honey.": "vo/v_darl_02.mp3","Voice|He saw. Take him downstairs. Finish it.": "vo/v_man_00.mp3","Voice|She's not here.": "vo/v_man_01.mp3","Crew leader|Ma'am, he saw the\u2014": "vo/v_man_02.mp3","Second voice|She said not this one.": "vo/v_man2_00.mp3","Crew|Check the east side.": "vo/v_crew_00.mp3","Crew|There he is!": "vo/v_crew_01.mp3","Crew|Put him down!": "vo/v_crew_02.mp3","Vance|Leave him.": "vo/v_vance_00.mp3","Vance|I know what he saw. He's under contract. Leave him.": "vo/v_vance_01.mp3","Cole|Whoa! Shit!": "vo/v_cole3_00.mp3","Cole|Hey! Hey, kid!": "vo/v_cole3_01.mp3","Cole|Hey! Let her go!": "vo/v_cole3_02.mp3","Cole|They took her around back.": "vo/v_cole3_03.mp3","Cole|They heard that.": "vo/v_cole3_04.mp3","Cole|Who the hell are these guys?": "vo/v_cole3_05.mp3","Cole|Come on!": "vo/v_cole3_06.mp3","Cole|Stay down!": "vo/v_cole3_07.mp3","Cole|Get off me!": "vo/v_cole3_08.mp3","Cole|Oh, you gotta be kidding me.": "vo/v_cole3_09.mp3","Grunt|Agh!": "vo/v_grunt_00.mp3","Grunt|Ugh!": "vo/v_grunt_01.mp3","Grunt|Hngh!": "vo/v_grunt_02.mp3","Grunt|Hah!": "vo/v_grunt_03.mp3","Grunt|Hyah!": "vo/v_grunt_04.mp3","Crew|He's awake!": "vo/v_crew2_00.mp3","Crew|Get him!": "vo/v_crew2_01.mp3","Crew|Down here!": "vo/v_crew2_02.mp3","Crew|Over here!": "vo/v_crew2_03.mp3","Big guy|Stay down, Briggs.": "vo/v_big_00.mp3","Cole|Better than nothing.": "vo/v_cole4_00.mp3","Cole|Hang on, kid. I'm coming.": "vo/v_cole4_01.mp3","Cole|Not without something in my hand.": "vo/v_cole4_02.mp3","Orderly|Please! She's a kid! She's just a little kid!": "vo/v_ord3_00.mp3","Orderly|Please, man. I got a family.": "vo/v_ord3_01.mp3","Crew leader|You opened the door.": "vo/v_lead_00.mp3","Cole|That's the orderly. From my floor.": "vo/v_cole5_00.mp3"};
 const VB={};let vox=null,lineDone=true,lineTok=0;
 function endLine(tok,ms=0){setTimeout(()=>{if(tok===lineTok){lineDone=true;$('tap').style.opacity=.5}},ms)}
 async function loadVO(f){if(VB[f])return VB[f];try{const r=await fetch(f);VB[f]=await A.ctx.decodeAudioData(await r.arrayBuffer())}catch(e){}return VB[f]}
@@ -488,11 +487,11 @@ async function intro(){document.body.classList.add('hidectl');await ready;stopLo
 function dockStart(){enter('dock');showCole=true;dim=0;resetGuards();A.g.rain=A.g.rain||loopSnd('rain',0);setVol('rain',.2,1.5);music('m_sneak',.18,3);A.g.steps=A.g.steps||loopSnd('steps',0);A.g.os=A.g.os||loopSnd('osteps',0)}
 async function windowScene(){busy=true;ctl=false;tx=null;GD.on=false;setVol('os',0,.3);document.body.classList.add('hidectl');setGoal('');
  await fadeTo(1,700);sc={bg:'win',spots:[],walk:()=>false,height:()=>400,name:'The window',key:'win'};CAM.snap=true;showCole=false;music('m_dread',.3,1.5);setVol('rain',.08,1);await fadeTo(0,900);
- await wait(1800);await sayP([['Cole',"What are you doing to her?"]]);
- await wait(500);oneShot('bell',.6);await wait(1200);
- // the blade comes down
- oneShot('stinger',.85);oneShot('scream_in',.6,.05);const fl=$('flash');fl.style.transition='none';fl.style.opacity=.85;sc.bg='winb';shake=.35;setTimeout(()=>{fl.style.transition='opacity .6s';fl.style.opacity=0},80);
- await wait(2600);
+ await wait(1500);await sayP([['Cole',"That's the orderly. From my floor."],['Orderly',"Please! She's a kid! She's just a little kid!"],['Crew leader',"You opened the door."],['Orderly',"Please, man. I got a family."]]);
+ await wait(350);
+ // the knife goes in
+ oneShot('stinger',.85);oneShot('gut',.95,.05);const fl=$('flash');fl.style.transition='none';fl.style.opacity=.85;sc.bg='winb';shake=.45;setTimeout(()=>{fl.style.transition='opacity .6s';fl.style.opacity=0},80);
+ await wait(3400);
  // one of them turns and looks right at him
  sc.bg='wins';A.g.heart=A.g.heart||loopSnd('heart',0);setVol('heart',.5,.3);setVol('music',.12,.5);await wait(2800);
  oneShot('thud',.9);$('fade').style.transition='none';$('fade').style.opacity=1;stopLoop('heart',.05);stopLoop('music',.05);stopLoop('rain',.05);stopLoop('steps',.05);await wait(2200);
@@ -595,13 +594,13 @@ function draw(moving){
    else{const set=hasWrench?CW:(sc===S.dock&&hasIron?TI:SH),spr=set[dir];drawPerson(spr,cx,cy,h,moving?Math.floor(time*9)%NF:(dir==='side'?3:0),dir==='side'?face:1,flt,true)}}})}
  if(sc===S.dock&&GD.on){
   const Lg=GD.L;
-  if(Lg.fall>=0){const x=Lg.fx,y=Lg.fy,hh=hAt(x,y)*1.04;people.push({y,f:()=>drawPerson(RF,x,y,hh,Math.min(7,Math.floor(Lg.fall/.1)),Lg.ff,'brightness(.75)',true)})}
+  if(Lg.fall>=0){const x=Lg.fx,y=Lg.fy,hh=hAt(x,y)*1.04;people.push({y,f:()=>drawPerson(CS.fight,x,y,hh,Math.min(7,5+Math.floor(Lg.fall/.18)),Lg.ff,'brightness(.75)',true,1,1,0,BODY.fight)})}
   else if(Lg.st!=='inside'){const [lx,ly]=lPos(),lh=hAt(lx,ly)*1.04,walking=Lg.st==='walk',lk=lLook();
-   people.push({y:ly,f:()=>{cone(lx,ly,lk,S.dock.height(ly)/400,.10);if(Lg.sight>0){g.save();g.globalCompositeOperation='screen';glow(lx,ly-lh*.8,120,'255,60,60',Math.min(.5,Lg.sight*.6));g.restore()}drawPerson(walking?RS.side:RS.back,lx,ly,lh,walking?Math.floor(time*7)%NF:0,walking?(Lg.dirn>0?-1:1):1,'brightness(.78)',true,1,1,walking?Math.abs(Math.sin(time*7*Math.PI/4))*lh*.01:0)}})}
+   people.push({y:ly,f:()=>{cone(lx,ly,lk,S.dock.height(ly)/400,.10);if(Lg.sight>0){g.save();g.globalCompositeOperation='screen';glow(lx,ly-lh*.8,120,'255,60,60',Math.min(.5,Lg.sight*.6));g.restore()}drawPerson(walking?CS.side:CS.back,lx,ly,lh,walking?Math.floor(time*7)%NF:0,walking?(Lg.dirn>0?-1:1):1,'brightness(.78)',true,1,1,walking?Math.abs(Math.sin(time*7*Math.PI/4))*lh*.01:0)}})}
   const Wt=GD.Wt,wh=hAt(Wt.x,Wt.y)*1.04;
-  if(Wt.fall>=0)people.push({y:Wt.y,f:()=>drawPerson(RF,Wt.x,Wt.y,wh,Math.min(7,Math.floor(Wt.fall/.1)),Wt.ff,'brightness(.75)',true)});
+  if(Wt.fall>=0)people.push({y:Wt.y,f:()=>drawPerson(CS.fight,Wt.x,Wt.y,wh,Math.min(7,5+Math.floor(Wt.fall/.18)),Wt.ff,'brightness(.75)',true,1,1,0,BODY.fight)});
   else people.push({y:Wt.y,f:()=>{cone(Wt.x,Wt.y,Wt.look,S.dock.height(Wt.y)/400*1.1,.16);g.save();g.globalCompositeOperation='screen';glow(Wt.x+(Wt.look?-wh*.22:wh*.12),Wt.y-wh*.42,170,'255,170,80',.35+.05*Math.sin(time*7));if(Wt.sight>0)glow(Wt.x,Wt.y-wh*.8,120,'255,60,60',Math.min(.5,Wt.sight*.6));g.restore();
-   drawPerson(Wt.look?RS.side:RS.back,Wt.x,Wt.y,wh,0,Wt.look?-1:1,'brightness(.8)',true)}});
+   drawPerson(Wt.look?CS.side:CS.back,Wt.x,Wt.y,wh,0,Wt.look?-1:1,'brightness(.8)',true)}});
   for(const k in OCC){const o=OCC[k];people.push({y:o.base,f:()=>{if(o.img.complete)g.drawImage(o.img,o.x,o.y)}})}}
  for(const e of FIGHT.E){if(e.st==='down'&&e.t>4)continue;const h=sc.height(e.y)*1.05*(e.big?1.25:1),s=h/560,walking=['in','chase','scared','leave'].includes(e.st),fl=e.face||1;
   const al=(e.st==='in'||e.st==='leave'?e.a:1)*(e.st==='down'?Math.max(0,1-(e.t-3)):1);if(al<=0)continue;
