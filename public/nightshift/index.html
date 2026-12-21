@@ -120,11 +120,16 @@ const P={Cole:'cole.jpg',Maya:'maya.jpg',Dispatch:'darlene.jpg'};const NAME={Dis
 // ---------- sound ----------
 const A={ctx:null,buf:{},g:{}};
 async function loadSnd(n){try{const r=await fetch(n+'.mp3');A.buf[n]=await A.ctx.decodeAudioData(await r.arrayBuffer())}catch(e){}}
-function loopSnd(n,vol){const b=A.buf[n];if(!b||!A.ctx)return null;const s=A.ctx.createBufferSource(),gn=A.ctx.createGain();s.buffer=b;s.loop=true;gn.gain.value=vol;s.connect(gn).connect(A.out);s.start();gn.src=s;return gn}
-function stopLoop(k,t=.4){const gn=A.g[k];if(!gn)return;gn.gain.setTargetAtTime(0,A.ctx.currentTime,t);setTimeout(()=>{try{gn.src.stop()}catch(e){}},t*6000);A.g[k]=null}
-function setVol(k,v,t=.3){const gn=A.g[k];if(gn)gn.gain.setTargetAtTime(v,A.ctx.currentTime,t)}
+function loopSnd(n,vol){const b=A.buf[n];if(!b||!A.ctx){const st={stub:1,n,vol,src:{stop(){}}};st.gain={value:vol,setTargetAtTime(v){st.vol=v}};return st}const s=A.ctx.createBufferSource(),gn=A.ctx.createGain();s.buffer=b;s.loop=true;gn.gain.value=vol;s.connect(gn).connect(A.out);s.start();gn.src=s;return gn}
+function stopLoop(k,t=.4){const gn=A.g[k];if(!gn)return;gn.gain.setTargetAtTime(0,A.ctx?A.ctx.currentTime:0,t);setTimeout(()=>{try{gn.src.stop()}catch(e){}},t*6000);A.g[k]=null}
+function setVol(k,v,t=.3){const gn=A.g[k];if(gn)gn.gain.setTargetAtTime(v,A.ctx?A.ctx.currentTime:0,t)}
 function oneShot(n,vol,delay=0){const b=A.buf[n];if(!b||!A.ctx)return;const s=A.ctx.createBufferSource(),gn=A.ctx.createGain();s.buffer=b;gn.gain.value=vol;s.connect(gn).connect(A.out);s.start(A.ctx.currentTime+delay);s.__gn=gn;return s}
 let ready=Promise.resolve();
+// sound recovery: sounds asked for before audio was ready get started once it is, and any tap wakes audio back up
+function fixAudio(){if(!A.ctx)return;for(const k in A.g){const g=A.g[k];if(g&&g.stub&&A.buf[g.n]){const r=loopSnd(g.n,g.vol);r.name=g.name;A.g[k]=r}}}
+function unlockAudio(){try{startSound();if(!A.ctx)return;if(A.ctx.state!=='running')A.ctx.resume();const b=A.ctx.createBuffer(1,1,22050),x=A.ctx.createBufferSource();x.buffer=b;x.connect(A.ctx.destination);x.start(0)}catch(e){}ready.then(fixAudio)}
+document.addEventListener('pointerdown',unlockAudio,true);document.addEventListener('touchend',unlockAudio,true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&A.ctx){try{A.ctx.resume()}catch(e){}ready.then(fixAudio)}});
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 function startSound(){if(A.ctx){A.ctx.resume();return}setTimeout(()=>preloadVO(),50);try{A.ctx=new (window.AudioContext||window.webkitAudioContext)();A.out=A.ctx.createGain();A.out.gain.value=.6;A.out.connect(A.ctx.destination);A.ctx.resume();
  ready=Promise.all(['rain','thunder','steps','hum3am','drive','explore','home','call','tvon','chirp','cab','radio','idle','buzz','winch','die','chant','bell','scream'].map(loadSnd))}catch(e){}}

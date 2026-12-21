@@ -35,7 +35,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 <button id="mute">SOUND ON</button>
 <div id="pad"><div id="knob"></div></div>
 <button id="act">CHECK</button>
-<button id="crouch">CROUCH</button>
+<button id="crouch">CROUCH</button><button id="usecard">USE CARD</button>
 <div id="keys">Move: stick, WASD or tap. Check: button or E. Crouch: C.</div>
 
 <style>
@@ -90,7 +90,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #caption{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font:500 clamp(22px,6vw,34px) Oswald,sans-serif;letter-spacing:.1em;color:#ece8f4;opacity:0;transition:opacity 1s;z-index:9;pointer-events:none;text-align:center}
 #dlg{z-index:8}
 #crouch{display:none;position:fixed;right:max(124px,calc(env(safe-area-inset-right) + 124px));bottom:max(34px,env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;background:rgba(51,228,255,.18);border:2px solid var(--cyan);color:var(--ink);font:700 13px Oswald,sans-serif;letter-spacing:.04em;z-index:3}
-#crouch.on{background:rgba(51,228,255,.45)}
+#crouch.on{background:rgba(51,228,255,.45)}#usecard{display:none;position:fixed;right:max(210px,calc(env(safe-area-inset-right) + 210px));bottom:max(34px,env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;background:rgba(255,190,60,.25);border:2px solid #ffc04a;color:#ece8f4;font:700 12px Oswald,sans-serif;letter-spacing:.04em;z-index:6;animation:cardpulse 1.2s ease-in-out infinite}@keyframes cardpulse{50%{box-shadow:0 0 18px #ffc04a}}.hidectl #usecard{display:none!important}#crouch.safe{background:rgba(120,255,170,.45);border-color:#7dffb0}
 .inhall #crouch{display:block}
 .hidectl #crouch{display:none!important}
 </style>
@@ -104,7 +104,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
   <h1 id="tname" data-t="NIGHT SHIFT">NIGHT SHIFT</h1>
   <div id="tsub">LEVEL 2<i></i>HALCYON CLINIC</div>
   <button id="go"><b>&#9656;</b> START</button>
-  <div id="jump"><span>Jump to</span><button data-j="lobby">Clinic lobby</button><button data-j="night">3 a.m.</button><button data-j="window">The window</button><button data-j="morning">Morning</button><button data-j="l1">Level 1</button></div>
+  <div id="jump"><span>Jump to</span><button data-j="lobby">Clinic lobby</button><button data-j="night">3 a.m.</button><button data-j="window">The window</button><button data-j="morning">Morning</button><button data-j="l1">Level 1</button><button data-j="l3">Level 3</button></div>
  </div>
  <div id="tsnd">Tap anywhere for sound</div>
 </div>
@@ -115,9 +115,9 @@ const $=i=>document.getElementById(i);
 const cv=$('view'),g=cv.getContext('2d');
 const img=s=>{const i=new Image();i.src=s;return i};
 const PRE=['magazine.jpg','flyer.jpg','tablet.jpg','eligible.jpg','drawer.jpg','ear.jpg','text.jpg','cole.jpg','maya.jpg','darlene.jpg','pearl.jpg','tess.jpg','vance.jpg','nurse.jpg','orderly.jpg'].map(img);
-const IMG={room:img('room.jpg'),lobby:img('l2_lobby.jpg'),sleep:img('l2_sleep.jpg'),sleepam:img('l2_sleepam.jpg'),hall:img('l2_hall.jpg'),records:img('l2_records.jpg'),win:img('l2_window.jpg')};
+const IMG={room:img('room.jpg'),lobby:img('l2_lobby.jpg'),sleep:img('l2_sleep.jpg'),sleepam:img('l2_sleepam.jpg'),hall:img('l2_hall.jpg'),records:img('l2_records.jpg'),win:img('l2_window.jpg'),setup:img('l2_setup.jpg')};
 const W=1820,H=1024,K=1820/1092;
-const SH={side:img('cole_side.webp'),front:img('cole_front.webp'),back:img('cole_back.webp')};const NF=8;
+const SH={side:img('cole_side.webp'),front:img('cole_front.webp'),back:img('cole_back.webp')};const GS={side:img('cole_gown_side.webp'),front:img('cole_gown_front.webp'),back:img('cole_gown_back.webp')};let gownOn=false;const NF=8;
 const OS={front:img('orderly_front.webp'),back:img('orderly_back.webp'),side:img('orderly_side.webp')};
 const WG=img('l2_wghost.png'),VS=img('vance_side.webp'),MAG=img('magazine.jpg'),CART=img('l2_cart.png');
 const P={Cole:'cole.jpg',Maya:'maya.jpg',Dispatch:'darlene.jpg',Pearl:'pearl.jpg',Tess:'tess.jpg',Vance:'vance.jpg',Nurse:'nurse.jpg',Orderly:'orderly.jpg'};
@@ -126,12 +126,17 @@ const NAME={Dispatch:'Darlene',Pearl:'Miss Pearl',Vance:'Dr. Vance',Nurse:'Nurse
 // ---------- sound ----------
 const A={ctx:null,buf:{},g:{}};
 async function loadSnd(n){try{const r=await fetch(n+'.mp3');A.buf[n]=await A.ctx.decodeAudioData(await r.arrayBuffer())}catch(e){}}
-function loopSnd(n,vol){const b=A.buf[n];if(!b||!A.ctx)return null;const s=A.ctx.createBufferSource(),gn=A.ctx.createGain();s.buffer=b;s.loop=true;gn.gain.value=vol;s.connect(gn).connect(A.out);s.start();gn.src=s;return gn}
-function stopLoop(k,t=.4){const gn=A.g[k];if(!gn)return;gn.gain.setTargetAtTime(0,A.ctx.currentTime,t);setTimeout(()=>{try{gn.src.stop()}catch(e){}},t*6000);A.g[k]=null}
-function setVol(k,v,t=.3){const gn=A.g[k];if(gn)gn.gain.setTargetAtTime(v,A.ctx.currentTime,t)}
+function loopSnd(n,vol){const b=A.buf[n];if(!b||!A.ctx){const st={stub:1,n,vol,src:{stop(){}}};st.gain={value:vol,setTargetAtTime(v){st.vol=v}};return st}const s=A.ctx.createBufferSource(),gn=A.ctx.createGain();s.buffer=b;s.loop=true;gn.gain.value=vol;s.connect(gn).connect(A.out);s.start();gn.src=s;return gn}
+function stopLoop(k,t=.4){const gn=A.g[k];if(!gn)return;gn.gain.setTargetAtTime(0,A.ctx?A.ctx.currentTime:0,t);setTimeout(()=>{try{gn.src.stop()}catch(e){}},t*6000);A.g[k]=null}
+function setVol(k,v,t=.3){const gn=A.g[k];if(gn)gn.gain.setTargetAtTime(v,A.ctx?A.ctx.currentTime:0,t)}
 function oneShot(n,vol,delay=0){const b=A.buf[n];if(!b||!A.ctx)return;const s=A.ctx.createBufferSource(),gn=A.ctx.createGain();s.buffer=b;gn.gain.value=vol;s.connect(gn).connect(A.out);s.start(A.ctx.currentTime+delay)}
 function music(n,v,t=2){if(A.g.music&&A.g.music.name===n){setVol('music',v,t);return}stopLoop('music',.6);A.g.music=loopSnd(n,0);if(A.g.music){A.g.music.name=n;setVol('music',v,t)}}
 let ready=Promise.resolve();
+// sound recovery: sounds asked for before audio was ready get started once it is, and any tap wakes audio back up
+function fixAudio(){if(!A.ctx)return;for(const k in A.g){const g=A.g[k];if(g&&g.stub&&A.buf[g.n]){const r=loopSnd(g.n,g.vol);r.name=g.name;A.g[k]=r}}}
+function unlockAudio(){try{startSound();if(!A.ctx)return;if(A.ctx.state!=='running')A.ctx.resume();const b=A.ctx.createBuffer(1,1,22050),x=A.ctx.createBufferSource();x.buffer=b;x.connect(A.ctx.destination);x.start(0)}catch(e){}ready.then(fixAudio)}
+document.addEventListener('pointerdown',unlockAudio,true);document.addEventListener('touchend',unlockAudio,true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&A.ctx){try{A.ctx.resume()}catch(e){}ready.then(fixAudio)}});
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 function startSound(){if(A.ctx){A.ctx.resume();return}setTimeout(()=>preloadVO(),50);try{A.ctx=new (window.AudioContext||window.webkitAudioContext)();A.out=A.ctx.createGain();A.out.gain.value=.6;A.out.connect(A.ctx.destination);A.ctx.resume();
  ready=Promise.all(['rain','steps','drive','home','clinic','chirp','cab','buzz','hum','knock','card','gas','osteps','heart'].map(loadSnd))}catch(e){}}
@@ -147,7 +152,7 @@ const HALLPOLY=sk([[482,152],[628,152],[700,232],[800,332],[880,432],[938,522],[
 const RECPOLY=sk([[352,252],[868,252],[905,332],[944,422],[954,614],[62,614],[62,452],[152,424],[162,388],[352,382]]);
 let hasCard=false,recDone=()=>S.records.spots.every(x=>x.seen),winDone=false,ending=false,morningOn=false;
 const S={
- lobby:{bg:'lobby',name:'Halcyon Biotech',start:[520,585],face:1,dir:'back',
+ lobby:{bg:'lobby',name:'Halcyon Biotech',start:[355,250],face:1,dir:'front',
   walk:(x,y)=>inPoly(x,y,LOBBYPOLY),
   height:y=>210+cl((y-370)/654)*300,
   spots:[
@@ -163,16 +168,16 @@ const S={
    {n:'Clock',mx:1003,my:40,pts:[[880,345]],r:80,again:"Still three.",lines:[["Cole","Three in the morning."]]},
    {n:'Wires',mx:250,my:262,pts:[[360,395]],r:80,again:"Leave 'em.",lines:[["Cole","Half these are hanging off me."]]},
    {n:'Mirror',mx:560,my:90,pts:[[600,255]],r:95,again:"Don't look at it.",lines:[["Cole","Hello? Anybody back there?"]]}
-  ],exits:[{x:962,y:388,r:44,tap:[935,70,1055,380],to:'hall',spawn:[600,552],face:1,dir:'back',first:"Unlocked."}]},
+  ],exits:[{x:962,y:388,r:44,tap:[935,70,1055,380],to:'hall',spawn:[600,566],face:1,dir:'back',first:"Unlocked.",walkTo:[600,470]}]},
  hall:{bg:'hall',name:'Halcyon, night ward',start:[600,552],face:1,dir:'back',
   walk:(x,y)=>inPoly(x,y,HALLPOLY),
   height:y=>70+cl((y-253)/771)*490,
   spots:[
-   {n:'Station',mx:170,my:438,pts:[[338,360],[336,420],[330,480],[322,540],[316,600]],r:95,again:"Night one.",lines:[["Cole","Room Seven. Briggs. Night one."],["Cole","Night one? How many fucking nights are there?"],["Cole","Somebody's gonna be pissed."]],fn:()=>{hasCard=true;oneShot('card',.25)}},
+   {n:'Station',mx:170,my:438,pts:[[338,360],[336,420],[330,480],[322,540],[316,600]],r:95,again:"Night one.",lines:[["Cole","Room Seven. Briggs. Night one."],["Cole","Sedation, deep."],["Cole","Deep? They said it was just a sleep study."],["Cole","Somebody's gonna be pissed."]],fn:()=>{hasCard=true;oneShot('card',.25)}},
    {n:'Window',mx:555,my:75,pts:[[556,170]],r:60,end:true,lock:()=>!recDone(),lines:[]}
   ],
-  hide:[[432,250],[818,372]],
-  exits:[{x:948,y:540,r:48,tap:[960,60,1092,614],lock:()=>!hasCard,lockLine:"Locked. Needs a card.",back:[880,520],to:'records',spawn:[205,470],face:1,dir:'side',card:true,hintAfter:()=>hasCard},
+  hide:[[432,250],[818,372],[352,470],[344,560]],
+  exits:[{x:948,y:540,r:48,tap:[960,60,1092,614],lock:()=>!cardUsed,lockLine:"Locked. Needs a card.",back:[880,520],to:'records',spawn:[205,470],face:1,dir:'side',card:true,hintAfter:()=>hasCard},
          {x:600,y:612,r:30,tap:[480,590,720,614],to:'sleep',spawn:[880,420],face:-1,dir:'side'}]},
  records:{bg:'records',name:'Records',start:[205,470],face:1,dir:'side',
   walk:(x,y)=>inPoly(x,y,RECPOLY),
@@ -191,14 +196,14 @@ const S={
 for(const k in S){for(const sp of S[k].spots){sp.mx*=K;sp.my*=K;sp.pts=sk(sp.pts);sp.r*=1.25}S[k].start=[S[k].start[0]*K,S[k].start[1]*K];if(S[k].hide)S[k].hide=sk(S[k].hide);for(const e of (S[k].exits||[])){e.x*=K;e.y*=K;e.r*=K;e.tap=e.tap.map(v=>v*K);if(e.back)e.back=[e.back[0]*K,e.back[1]*K];if(e.spawn)e.spawn=[e.spawn[0]*K,e.spawn[1]*K]}}
 for(const k in S)for(const sp of S[k].spots)sp.seen=false;
 const avail=sp=>!(sp.lock&&sp.lock());
-let sc=null,cx=0,cy=0,face=1,dir='back',near=null,ctl=false,busy=false,prog=0,time=0,showCole=true,dim=0,ghost=-1,winGlow=0,hidden=false,crouch=false,doorHint=true;
+const RL=[985,323];let sc=null,cx=0,cy=0,face=1,dir='back',near=null,ctl=false,busy=false,prog=0,time=0,showCole=true,dim=0,ghost=-1,winGlow=0,hidden=false,crouch=false,doorHint=true,cardUsed=false;
 const NPC={v:null};
 const spotDist=(sp,x,y)=>Math.min(...sp.pts.map(p=>Math.hypot(x-p[0],y-p[1])));
 async function doorTo(e){busy=true;tx=null;
  if(e.first&&!e.done){e.done=1;await sayP([['Cole',e.first]])}
  if(e.card&&!e.opened){e.opened=1;oneShot('card',.6);await wait(700)}
  if(e.to==='END'){endLevel();return}
- const ch=O.st==='chase'&&sc===S.hall;await fadeTo(1,350);enter(e.to);[cx,cy]=e.spawn;face=e.face;dir=e.dir;await fadeTo(0,350);busy=false;if(ch)escaped(e.to)}
+ const ch=O.st==='chase'&&sc===S.hall;await fadeTo(1,350);enter(e.to);[cx,cy]=e.spawn;face=e.face;dir=e.dir;if(e.walkTo){tx=e.walkTo[0]*K;ty=e.walkTo[1]*K}await fadeTo(0,350);busy=false;if(ch)escaped(e.to)}
 function enter(k){sc=S[k];document.body.classList.toggle('inhall',k==='hall');if(k!=='hall')setCrouch(false);if(k==='records')doorHint=false;[cx,cy]=sc.start;face=sc.face;dir=sc.dir;tx=null;prog=0;$('where').textContent='Level 2. '+sc.name;
  if(k==='hall'){O.st='wait';O.t=O.seen?7+Math.random()*4:5;O.d=0;O.a=0}
  if(A.ctx){if(k==='hall'||k==='sleep'||k==='records'){music('clinic',k==='records'?.14:.2);if(!A.g.hum)A.g.hum=loopSnd('hum',.0);setVol('hum',.16,1)}}}
@@ -212,16 +217,16 @@ function oVisible(){return sc===S.hall&&['emerge','go','pause','back','enter','c
 function patrol(dt){if(sc!==S.hall||!ctl||winDone){if(A.g.os)setVol('os',0,.2);return}
  if(q||busy)return;
  const [ox,oy]=oPos(),s=S.hall.height(oy)/560,spd=40+170*s;
- if(O.st==='wait'){O.t-=dt;if(O.t<1.8&&A.g.os)setVol('os',.06,.4);if(O.t<=0){O.st='emerge';O.d=0;O.a=0;if(!O.seen){O.seen=true;say([['Cole',"Shit. Somebody's coming."]])}}}
+ if(O.st==='wait'){O.t-=dt;if(O.t<1.8&&A.g.os)setVol('os',.06,.4);if(O.t<=0){O.st='emerge';O.d=0;O.a=0;if(!O.seen){O.seen=true;say([['Cole',"Shit. Somebody's coming."],['Cole',"Get down. Get behind something."]])}}}
  else if(O.st==='emerge'){O.a=Math.min(1,O.a+dt/.7);if(O.a>=1)O.st='go'}
  else if(O.st==='go'){O.d+=spd*dt;if(O.d>=OLEN){O.d=OLEN;O.st='pause';O.t=2.4}}
  else if(O.st==='pause'){O.t-=dt;if(O.t<=0)O.st='back'}
  else if(O.st==='back'){O.d-=spd*dt;if(O.d<=0){O.d=0;O.st='enter'}}
  else if(O.st==='enter'){O.a=Math.max(0,O.a-dt/.7);if(O.a<=0){O.st='wait';O.t=8+Math.random()*6}}
  if(A.g.os)setVol('os',oVisible()?(O.st==='pause'?.05:O.st==='chase'?.8:.12+.5*s):(O.st==='wait'&&O.t<1.8?.06:0),.2);
- hidden=crouch&&S.hall.hide.some(h=>Math.hypot(cx-h[0],cy-h[1])<75*K*Math.max(.55,S.hall.height(cy)/560));
+ hidden=crouch&&S.hall.hide.some(h=>Math.hypot(cx-h[0],cy-h[1])<75*K*Math.max(.55,S.hall.height(cy)/560));$('crouch').textContent=crouch?(hidden?'HIDDEN':'STAND'):'CROUCH';$('crouch').classList.toggle('safe',crouch&&hidden);
  if(O.st==='chase'){if(O.t>0){O.t-=dt;return}const dx=cx-O.x,dy=cy-O.y,d=Math.hypot(dx,dy)||1,sp=(150+S.hall.height(O.y)*.2)*.8;O.vx=dx/d;O.vy=dy/d;O.x+=O.vx*sp*dt;O.y+=O.vy*sp*dt;if(Math.hypot(dx,(dy)*1.25)<55*Math.max(.6,S.hall.height(O.y)/560)){chaseEnd();caught()}return}
- if(oVisible()&&O.a>.5&&!hidden){const d=Math.hypot(cx-ox,(cy-oy)*1.25);if(d<300*s+40)startChase(ox,oy)}}
+ if(oVisible()&&O.a>.5&&!hidden){const d=Math.hypot(cx-ox,(cy-oy)*1.25);if(d<560*s+90)startChase(ox,oy)}}
 function startChase(ox,oy){O.st='chase';O.t=1.1;O.x=ox;O.y=oy;O.vx=0;O.vy=1;O.a=1;setCrouch(false);A.g.heart=A.g.heart||loopSnd('heart',0);setVol('heart',.75,.3);setVol('hum',.05,.5);voice('Orderly',"Hey! Mr. Briggs!",++lineTok);tx=null}
 function chaseEnd(){if(A.g.heart){stopLoop('heart',1.2);A.g.heart=null}setVol('hum',.16,1)}
 async function escaped(to){chaseEnd();O.st='wait';O.t=12;busy=true;ctl=false;document.body.classList.add('hidectl');await wait(900);
@@ -250,6 +255,10 @@ cv.addEventListener('pointerdown',e=>{if(!ctl||q||!sc)return;const r=cv.getBound
  if(sc.walk(x,y)){tx=x;ty=y}});
 $('act').addEventListener('pointerdown',e=>{e.preventDefault();act()});
 function setCrouch(v){crouch=v;const b=$('crouch');if(b){b.classList.toggle('on',v);b.textContent=v?'STAND':'CROUCH'}}
+function nearReader(){const e=S.hall.exits[0];return sc===S.hall&&hasCard&&!cardUsed&&Math.hypot(cx-e.x,cy-e.y)<330}
+async function useCard(){if(!nearReader()||busy||q||!ctl)return;busy=true;tx=null;oneShot('card',.6);await wait(250);cardUsed=true;const e=S.hall.exits[0];e.opened=1;await wait(650);busy=false;doorTo(e)}
+$('usecard').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();useCard()});
+addEventListener('keydown',ev=>{if(ev.key.toLowerCase()==='f')useCard()});
 $('crouch').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(ctl&&!q)setCrouch(!crouch)});
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='c'&&ctl&&!q&&sc===S.hall)setCrouch(!crouch)});
 
@@ -257,7 +266,7 @@ addEventListener('keydown',e=>{if(e.key.toLowerCase()==='c'&&ctl&&!q&&sc===S.hal
 const dlg=$('dlg'),por=$('por'),who=$('who'),line=$('line');
 let q=null,qi=0,after=null,lastClose=0;
 function say(lines,fn){padReset();tx=null;q=lines;qi=0;after=fn||null;show()}
-const VO={"Robed|Hush. She's still asleep.": "vo/co_vance_00.mp3","Robed|It doesn't work if they're asleep.": "vo/co_vance_01.mp3","Robed|Wake her.": "vo/co_vance_02.mp3","Orderly|Hey! Mr. Briggs!": "vo/ord2_00.mp3","Orderly|Sleep tight, Mr. Briggs.": "vo/ord2_01.mp3","Cole|Shit. That was close.": "vo/c_close_00.mp3","Cole|Twenty-four hundred a month.": "vo/c_calm_00.mp3","Cole|Fuck it.": "vo/c2_lobby_03.mp3","Cole|Yeah, hi. I'm calling about the, uh, sleep study.": "vo/c_calm_02.mp3","Cole|A daughter. She's nine.": "vo/c_calm_03.mp3","Cole|That's her. And a cat.": "vo/c_calm_04.mp3","Cole|I am not allowed to wake up.": "vo/c_calm_05.mp3","Cole|What the hell does that mean?": "vo/c_calm_06.mp3","Cole|Not allowed to wake up.": "vo/c_calm_07.mp3","Cole|Okay. That's creepy.": "vo/c_creepy_00.mp3","Pearl|Come on, baby. I got popcorn ready and a movie picked out.": "vo/pearl2_00.mp3","Cole|\"Your child's future starts tonight.\"": "vo/c2_mag_00.mp3","Cole|What the hell kind of headline is that?": "vo/c2_mag_01.mp3","Cole|Not reading that again.": "vo/c2_mag_02.mp3","Cole|Shit. Somebody's coming.": "vo/c2_extra_00.mp3","Cole|Gotta splash some water on my face first.": "vo/c2_extra_01.mp3","Cole|Thanks for this, Miss Pearl. I owe you.": "vo/c2_apt_00.mp3","Cole|That's kinda the whole job tonight, bug.": "vo/c2_apt_01.mp3","Cole|Six hundred bucks a night. Just to sleep.": "vo/c2_apt_02.mp3","Cole|Just go.": "vo/c2_apt_03.mp3","Cole|Not tonight, Darlene. Got a thing.": "vo/c2_apt_04.mp3","Cole|Since the rent went up.": "vo/c2_apt_05.mp3","Cole|Yeah. Hi.": "vo/c2_lobby_00.mp3","Cole|Jesus. How long is this thing?": "vo/c2_lobby_01.mp3","Cole|Page one of eighty-four.": "vo/c2_lobby_02.mp3","Cole|Birth certificate. It's all I had.": "vo/c2_lobby_04.mp3","Cole|Why do you need hers again?": "vo/c2_lobby_05.mp3","Cole|Thanks. Hey, is this safe? Like, actually?": "vo/c2_lobby_06.mp3","Cole|Seven. That's my truck number.": "vo/c2_lobby_07.mp3","Cole|Rest is a gift. Six hundred bucks says it ain't.": "vo/c2_lobby_08.mp3","Cole|Still a lie.": "vo/c2_lobby_09.mp3","Cole|Place looks like a fucking spa.": "vo/c2_lobby_10.mp3","Cole|Fancy.": "vo/c2_lobby_11.mp3","Cole|What's the mirror for?": "vo/c2_sleep_00.mp3","Cole|Kinda hard to.": "vo/c2_sleep_01.mp3","Cole|Smells like pennies.": "vo/c2_sleep_02.mp3","Cole|Fuck. My head.": "vo/c2_sleep_03.mp3","Cole|Three in the morning.": "vo/c2_sleep_04.mp3","Cole|Still three.": "vo/c2_sleep_05.mp3","Cole|Half these are hanging off me.": "vo/c2_sleep_06.mp3","Cole|Leave 'em.": "vo/c2_sleep_07.mp3","Cole|Hello? Anybody back there?": "vo/c2_sleep_08.mp3","Cole|Don't look at it.": "vo/c2_sleep_09.mp3","Cole|Unlocked.": "vo/c2_sleep_10.mp3","Cole|Room Seven. Briggs. Night one.": "vo/c2_hall_00.mp3","Cole|Night one? How many fucking nights are there?": "vo/c2_hall_01.mp3","Cole|Night one.": "vo/c2_hall_02.mp3","Cole|Somebody's gonna be pissed.": "vo/c2_hall_03.mp3","Cole|Locked. Needs a card.": "vo/c2_hall_04.mp3","Cole|That's me.": "vo/c2_hall_05.mp3","Cole|Dependent. Maya Briggs. Age nine.": "vo/c2_hall_06.mp3","Cole|Status... eligible? Eligible for what?": "vo/c2_hall_07.mp3","Cole|Eligible.": "vo/c2_hall_08.mp3","Cole|Shit. There's dozens of these.": "vo/c2_hall_09.mp3","Cole|That's them. The mom and the little girl from the news.": "vo/c2_hall_10.mp3","Cole|What the fuck is this place?": "vo/c2_hall_11.mp3","Cole|Dozens.": "vo/c2_hall_12.mp3","Cole|That light again.": "vo/c2_hall_13.mp3","Cole|What... what is that?": "vo/c2_hall_14.mp3","Cole|I was up. Last night. I was in the hall.": "vo/c2_morn_00.mp3","Cole|Next Thursday?": "vo/c2_morn_01.mp3","Cole|What the hell?": "vo/c2_morn_02.mp3","Cole|When did I cut myself?": "vo/c2_morn_03.mp3","Cole|That's stitched. Somebody fucking stitched that.": "vo/c2_morn_04.mp3","Cole|No. No, no, no.": "vo/c2_morn_05.mp3","Pearl|Evening, sugar. Where's my baby?": "vo/pearl_00.mp3","Pearl|You don't owe me a thing. Go make your money.": "vo/pearl_01.mp3","Pearl|Come on, baby. I got popcorn and the late movie.": "vo/pearl_02.mp3","Maya|Don't fall asleep, Daddy.": "vo/maya2_00.mp3","Dispatch|Unit 7, you rolling tonight?": "vo/disp2_00.mp3","Dispatch|A thing. You? Since when do you have a thing?": "vo/disp2_01.mp3","Dispatch|Mm. Well, don't do anything stupid, Cole.": "vo/disp2_02.mp3","Tess|Mr. Briggs. Right on time. We spoke on the phone.": "vo/tess_00.mp3","Tess|Just a few signatures and you're all set. Take your time.": "vo/tess_01.mp3","Tess|And her paperwork?": "vo/tess_02.mp3","Tess|That's perfect. Thank you.": "vo/tess_03.mp3","Tess|Liability. Boring stuff, I promise.": "vo/tess_04.mp3","Vance|Mr. Briggs. I'm Dr. Vance. Welcome to Halcyon.": "vo/vance_00.mp3","Vance|You're about to have the best night's sleep of your life. I take that personally.": "vo/vance_01.mp3","Vance|And between us, the money's very real. Tess, put him in Seven.": "vo/vance_02.mp3","Vance|Then it's lucky.": "vo/vance_03.mp3","Vance|Oh, Mr. Briggs. You weren't supposed to be awake for this part.": "vo/vance_04.mp3","Vance|Good morning, sunshine. Sleep well?": "vo/vance_05.mp3","Vance|Mm. The gas does that. Very vivid dreams. You'd be amazed what people tell me.": "vo/vance_06.mp3","Vance|Here. Six hundred, like I promised. See you next Thursday.": "vo/vance_07.mp3","Vance|It's in your contract, sweetheart. Page sixty-one.": "vo/vance_08.mp3","Nurse|Arms out for me. Little pinch.": "vo/nurse_00.mp3","Nurse|Observation. Pretend it isn't there.": "vo/nurse_01.mp3","Nurse|Everybody says that. Then they're out in a minute.": "vo/nurse_02.mp3","Nurse|Deep breaths for me. That's it.": "vo/nurse_03.mp3","Orderly|Whoa. Mr. Briggs. You should be asleep.": "vo/orderly_00.mp3","Orderly|Back to bed, buddy. Doctor's orders.": "vo/orderly_01.mp3"};
+const VO={"Cole|Who the hell are they?": "vo/c_who_00.mp3","Cole|Sedation, deep.": "vo/c_fix_00.mp3","Cole|Deep? They said it was just a sleep study.": "vo/c_fix_01.mp3","Cole|Get down. Get behind something.": "vo/c_fix_02.mp3","Cole|Yeah. Thursday.": "vo/c_fix_03.mp3","Nurse|Okay. I'm starting your sleep gas now. It just helps you drift off.": "vo/nurse3_00.mp3","Cole|Three o'clock.": "vo/c_end_00.mp3","Cole|Same time I woke up.": "vo/c_end_01.mp3","Cole|Hang on, bug. I'm coming home.": "vo/c_end_02.mp3","Robed|Hush. She's still asleep.": "vo/co_vance_00.mp3","Robed|It doesn't work if they're asleep.": "vo/co_vance_01.mp3","Robed|Wake her.": "vo/co_vance_02.mp3","Orderly|Hey! Mr. Briggs!": "vo/ord2_00.mp3","Orderly|Sleep tight, Mr. Briggs.": "vo/ord2_01.mp3","Cole|Shit. That was close.": "vo/c_close_00.mp3","Cole|Twenty-four hundred a month.": "vo/c_calm_00.mp3","Cole|Fuck it.": "vo/c2_lobby_03.mp3","Cole|Yeah, hi. I'm calling about the, uh, sleep study.": "vo/c_calm_02.mp3","Cole|A daughter. She's nine.": "vo/c_calm_03.mp3","Cole|That's her. And a cat.": "vo/c_calm_04.mp3","Cole|I am not allowed to wake up.": "vo/c_calm_05.mp3","Cole|What the hell does that mean?": "vo/c_calm_06.mp3","Cole|Not allowed to wake up.": "vo/c_calm_07.mp3","Cole|Okay. That's creepy.": "vo/c_creepy_00.mp3","Pearl|Come on, baby. I got popcorn ready and a movie picked out.": "vo/pearl2_00.mp3","Cole|\"Your child's future starts tonight.\"": "vo/c2_mag_00.mp3","Cole|What the hell kind of headline is that?": "vo/c2_mag_01.mp3","Cole|Not reading that again.": "vo/c2_mag_02.mp3","Cole|Shit. Somebody's coming.": "vo/c2_extra_00.mp3","Cole|Gotta splash some water on my face first.": "vo/c2_extra_01.mp3","Cole|Thanks for this, Miss Pearl. I owe you.": "vo/c2_apt_00.mp3","Cole|That's kinda the whole job tonight, bug.": "vo/c2_apt_01.mp3","Cole|Six hundred bucks a night. Just to sleep.": "vo/c2_apt_02.mp3","Cole|Just go.": "vo/c2_apt_03.mp3","Cole|Not tonight, Darlene. Got a thing.": "vo/c2_apt_04.mp3","Cole|Since the rent went up.": "vo/c2_apt_05.mp3","Cole|Yeah. Hi.": "vo/c2_lobby_00.mp3","Cole|Jesus. How long is this thing?": "vo/c2_lobby_01.mp3","Cole|Page one of eighty-four.": "vo/c2_lobby_02.mp3","Cole|Birth certificate. It's all I had.": "vo/c2_lobby_04.mp3","Cole|Why do you need hers again?": "vo/c2_lobby_05.mp3","Cole|Thanks. Hey, is this safe? Like, actually?": "vo/c2_lobby_06.mp3","Cole|Seven. That's my truck number.": "vo/c2_lobby_07.mp3","Cole|Rest is a gift. Six hundred bucks says it ain't.": "vo/c2_lobby_08.mp3","Cole|Still a lie.": "vo/c2_lobby_09.mp3","Cole|Place looks like a fucking spa.": "vo/c2_lobby_10.mp3","Cole|Fancy.": "vo/c2_lobby_11.mp3","Cole|What's the mirror for?": "vo/c2_sleep_00.mp3","Cole|Kinda hard to.": "vo/c2_sleep_01.mp3","Cole|Smells like pennies.": "vo/c2_sleep_02.mp3","Cole|Fuck. My head.": "vo/c2_sleep_03.mp3","Cole|Three in the morning.": "vo/c2_sleep_04.mp3","Cole|Still three.": "vo/c2_sleep_05.mp3","Cole|Half these are hanging off me.": "vo/c2_sleep_06.mp3","Cole|Leave 'em.": "vo/c2_sleep_07.mp3","Cole|Hello? Anybody back there?": "vo/c2_sleep_08.mp3","Cole|Don't look at it.": "vo/c2_sleep_09.mp3","Cole|Unlocked.": "vo/c2_sleep_10.mp3","Cole|Room Seven. Briggs. Night one.": "vo/c2_hall_00.mp3","Cole|Night one? How many fucking nights are there?": "vo/c2_hall_01.mp3","Cole|Night one.": "vo/c2_hall_02.mp3","Cole|Somebody's gonna be pissed.": "vo/c2_hall_03.mp3","Cole|Locked. Needs a card.": "vo/c2_hall_04.mp3","Cole|That's me.": "vo/c2_hall_05.mp3","Cole|Dependent. Maya Briggs. Age nine.": "vo/c2_hall_06.mp3","Cole|Status... eligible? Eligible for what?": "vo/c2_hall_07.mp3","Cole|Eligible.": "vo/c2_hall_08.mp3","Cole|Shit. There's dozens of these.": "vo/c2_hall_09.mp3","Cole|That's them. The mom and the little girl from the news.": "vo/c2_hall_10.mp3","Cole|What the fuck is this place?": "vo/c2_hall_11.mp3","Cole|Dozens.": "vo/c2_hall_12.mp3","Cole|That light again.": "vo/c2_hall_13.mp3","Cole|What... what is that?": "vo/c2_hall_14.mp3","Cole|I was up. Last night. I was in the hall.": "vo/c2_morn_00.mp3","Cole|Next Thursday?": "vo/c2_morn_01.mp3","Cole|What the hell?": "vo/c2_morn_02.mp3","Cole|When did I cut myself?": "vo/c2_morn_03.mp3","Cole|That's stitched. Somebody fucking stitched that.": "vo/c2_morn_04.mp3","Cole|No. No, no, no.": "vo/c2_morn_05.mp3","Pearl|Evening, sugar. Where's my baby?": "vo/pearl_00.mp3","Pearl|You don't owe me a thing. Go make your money.": "vo/pearl_01.mp3","Pearl|Come on, baby. I got popcorn and the late movie.": "vo/pearl_02.mp3","Maya|Don't fall asleep, Daddy.": "vo/maya2_00.mp3","Dispatch|Unit 7, you rolling tonight?": "vo/disp2_00.mp3","Dispatch|A thing. You? Since when do you have a thing?": "vo/disp2_01.mp3","Dispatch|Mm. Well, don't do anything stupid, Cole.": "vo/disp2_02.mp3","Tess|Mr. Briggs. Right on time. We spoke on the phone.": "vo/tess_00.mp3","Tess|Just a few signatures and you're all set. Take your time.": "vo/tess_01.mp3","Tess|And her paperwork?": "vo/tess_02.mp3","Tess|That's perfect. Thank you.": "vo/tess_03.mp3","Tess|Liability. Boring stuff, I promise.": "vo/tess_04.mp3","Vance|Mr. Briggs. I'm Dr. Vance. Welcome to Halcyon.": "vo/vance_00.mp3","Vance|You're about to have the best night's sleep of your life. I take that personally.": "vo/vance_01.mp3","Vance|And between us, the money's very real. Tess, put him in Seven.": "vo/vance_02.mp3","Vance|Then it's lucky.": "vo/vance_03.mp3","Vance|Oh, Mr. Briggs. You weren't supposed to be awake for this part.": "vo/vance_04.mp3","Vance|Good morning, sunshine. Sleep well?": "vo/vance_05.mp3","Vance|Mm. The gas does that. Very vivid dreams. You'd be amazed what people tell me.": "vo/vance_06.mp3","Vance|Here. Six hundred, like I promised. See you next Thursday.": "vo/vance_07.mp3","Vance|It's in your contract, sweetheart. Page sixty-one.": "vo/vance_08.mp3","Nurse|Arms out for me. Little pinch.": "vo/nurse_00.mp3","Nurse|Observation. Pretend it isn't there.": "vo/nurse_01.mp3","Nurse|Everybody says that. Then they're out in a minute.": "vo/nurse_02.mp3","Nurse|Deep breaths for me. That's it.": "vo/nurse_03.mp3","Orderly|Whoa. Mr. Briggs. You should be asleep.": "vo/orderly_00.mp3","Orderly|Back to bed, buddy. Doctor's orders.": "vo/orderly_01.mp3"};
 const VB={};let vox=null,lineDone=true,lineTok=0;
 function endLine(tok,ms=0){setTimeout(()=>{if(tok===lineTok){lineDone=true;$('tap').style.opacity=.5}},ms)}
 async function loadVO(f){if(VB[f])return VB[f];try{const r=await fetch(f);VB[f]=await A.ctx.decodeAudioData(await r.arrayBuffer())}catch(e){}return VB[f]}
@@ -267,7 +276,7 @@ async function voice(w,t,tok){stopVox();const f=VO[w+'|'+t];if(!f||!A.ctx||A.ctx
  const radio=w==='Dispatch',src=A.ctx.createBufferSource(),gn=A.ctx.createGain(),now=A.ctx.currentTime,d0=radio?.2:0;
  if(radio)oneShot('chirp',.36);src.buffer=b;gn.gain.value=w==='Cole'?.95:.85;src.connect(gn).connect(A.out);src.start(now+d0);me.src=src;me.g=gn;
  src.onended=()=>{if(radio&&vox===me)oneShot('chirp',.2);endLine(tok,150)};return true}
-function show(){const [w,t,im]=q[qi];const tok=++lineTok;lineDone=false;$('tap').style.opacity=0;const hasVO=!!(VO[w+'|'+t]&&A.ctx&&A.ctx.state==='running');voice(w,t,tok);const src=im||P[w];por.style.backgroundImage=src?`url(${src})`:'none';por.className=src?('on'+(im?' item':'')):'';who.textContent=NAME[w]||w;who.className=w==='Dispatch'||w==='Text'?'radio':'';line.textContent='';dlg.style.display='block';let i=0;clearInterval(show.t);show.t=setInterval(()=>{line.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(show.t);if(!hasVO)endLine(tok,Math.min(1800,400+t.length*25))}},22)}
+function show(){const [w,t,im]=q[qi];const tok=++lineTok;lineDone=false;$('tap').style.opacity=0;const hasVO=!!(VO[w+'|'+t]&&A.ctx&&A.ctx.state==='running');voice(w,t,tok);const src=im||(w==='Cole'&&gownOn?'cole_gown.jpg':P[w]);por.style.backgroundImage=src?`url(${src})`:'none';por.className=src?('on'+(im?' item':'')):'';who.textContent=NAME[w]||w;who.className=w==='Dispatch'||w==='Text'?'radio':'';line.textContent='';dlg.style.display='block';let i=0;clearInterval(show.t);show.t=setInterval(()=>{line.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(show.t);if(!hasVO)endLine(tok,Math.min(1800,400+t.length*25))}},22)}
 dlg.addEventListener('pointerdown',e=>{e.preventDefault();if(!q||!lineDone)return;if(line.textContent.length<q[qi][1].length){clearInterval(show.t);line.textContent=q[qi][1];return}if(++qi<q.length)show();else{stopVox();lastClose=performance.now();padReset();tx=null;dlg.style.display='none';const f=after;q=null;after=null;if(f)f()}});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const sayP=l=>new Promise(r=>say(l,r));
@@ -327,7 +336,7 @@ async function intro(){document.body.classList.add('hidectl');await ready;
  await sayP([['Dispatch',"Unit 7, you rolling tonight?"],['Cole',"Not tonight, Darlene. Got a thing."],['Dispatch',"A thing. You? Since when do you have a thing?"],['Cole',"Since the rent went up."],['Dispatch',"Mm. Well, don't do anything stupid, Cole."]]);
  await fadeTo(1);cut.style.display='none';cutOn=false;stopLoop('cab',.3);stopLoop('music',.6);await caption('Halcyon Biotech');
  lobbyStart();await fadeTo(0);document.body.classList.remove('hidectl');ctl=true}
-function lobbyStart(){enter('lobby');showCole=true;dim=0;A.g.hum=A.g.hum||loopSnd('hum',0);setVol('hum',.12,1);music('clinic',.14,3);A.g.steps=A.g.steps||loopSnd('steps',0)}
+function lobbyStart(){enter('lobby');tx=400*K;ty=330*K;showCole=true;dim=0;A.g.hum=A.g.hum||loopSnd('hum',0);setVol('hum',.12,1);music('clinic',.14,3);A.g.steps=A.g.steps||loopSnd('steps',0)}
 async function checkIn(){busy=true;ctl=false;document.body.classList.add('hidectl');
  await sayP([['Tess',"Mr. Briggs. Right on time. We spoke on the phone."],['Cole',"Yeah. Hi."],['Tess',"Just a few signatures and you're all set. Take your time."],
   ['Cole',"Page one of eighty-four.",'tablet.jpg'],['Cole',"Fuck it.",'tablet.jpg'],
@@ -336,13 +345,13 @@ async function checkIn(){busy=true;ctl=false;document.body.classList.add('hidect
  await npcWalk(S.lobby,[[800,232],[748,290],[735,334]],1.0);NPC.v.flip=1;await wait(150);
  await sayP([['Vance',"Mr. Briggs. I'm Dr. Vance. Welcome to Halcyon."],['Vance',"You're about to have the best night's sleep of your life. I take that personally."],['Vance',"And between us, the money's very real. Tess, put him in Seven."],['Cole',"Seven. That's my truck number."],['Vance',"Then it's lucky."]]);
  await fadeTo(1);NPC.v=null;stopLoop('music',1);await nightScene()}
-async function nightScene(){
- sc=S.sleep;showCole=false;dim=.45;$('where').textContent='Level 2. Room 7';setVol('hum',.1,1);await fadeTo(0,1200);
+async function nightScene(){gownOn=true;
+ sc={bg:'setup',spots:[],walk:()=>false,height:()=>400,name:'Room 7'};showCole=false;dim=-.15;$('where').textContent='Level 2. Room 7';setVol('hum',.1,1);await fadeTo(0,1200);
  await sayP([['Nurse',"Arms out for me. Little pinch."],['Cole',"What's the mirror for?"],['Nurse',"Observation. Pretend it isn't there."],['Cole',"Kinda hard to."],['Nurse',"Everybody says that. Then they're out in a minute."]]);
- oneShot('gas',.5);await sayP([['Nurse',"Deep breaths for me. That's it."],['Cole',"Smells like pennies."]]);
+ await sayP([['Nurse',"Okay. I'm starting your sleep gas now. It just helps you drift off."]]);oneShot('gas',.5);await wait(700);await sayP([['Nurse',"Deep breaths for me. That's it."],['Cole',"Smells like pennies."]]);
  $('fade').style.transition='opacity 4s';$('fade').style.opacity=1;setVol('hum',0,2);await wait(5000);await caption('3:12 a.m.',2200);
  await wakeAt3()}
-async function wakeAt3(){enter('sleep');showCole=true;dim=0;[cx,cy]=[430*K,410*K];dir='front';
+async function wakeAt3(){gownOn=true;enter('sleep');showCole=true;dim=0;[cx,cy]=[430*K,410*K];dir='front';
  A.g.hum=A.g.hum||loopSnd('hum',0);setVol('hum',.16,1);A.g.steps=A.g.steps||loopSnd('steps',0);A.g.os=A.g.os||loopSnd('osteps',0);
  await fadeTo(0,1500);await sayP([['Cole',"Fuck. My head."]]);document.body.classList.remove('hidectl');busy=false;ctl=true}
 async function windowScene(){if(winDone)return;winDone=true;busy=true;ctl=false;tx=null;document.body.classList.add('hidectl');setVol('os',0,.3);
@@ -350,15 +359,15 @@ async function windowScene(){if(winDone)return;winDone=true;busy=true;ctl=false;
  await wait(800);
  await sayP([['Cole',"That light again."]]);
  await wait(600);ghost=time;await wait(5200);
- await sayP([['Cole',"What... what is that?"]]);
+ await sayP([['Cole',"Who the hell are they?"]]);
  await wait(1200);setVol('steps',.5,.05);await wait(900);setVol('steps',0,.2);
  await sayP([['Vance',"Oh, Mr. Briggs. You weren't supposed to be awake for this part."]]);
  $('fade').style.transition='none';$('fade').style.opacity=1;stopLoop('hum',.05);stopLoop('os',.05);stopLoop('music',.05);ghost=-1;await wait(2600);
  await morning()}
-async function morning(){enter('morning');showCole=true;dim=0;[cx,cy]=[430*K,410*K];dir='side';face=1;morningOn=true;NPC.v={sc:S.morning,x:640*K,y:410*K,flip:-1,a:1,walk:false};
+async function morning(){gownOn=false;enter('morning');showCole=true;dim=0;[cx,cy]=[430*K,410*K];dir='side';face=1;morningOn=true;NPC.v={sc:S.morning,x:640*K,y:410*K,flip:-1,a:1,walk:false};
  A.g.steps=A.g.steps||loopSnd('steps',0);music('home',.2,4);
  $('fade').style.transition='opacity 1.6s';$('fade').style.opacity=0;await wait(1700);
- await sayP([['Vance',"Good morning, sunshine. Sleep well?"],['Cole',"I was up. Last night. I was in the hall."],['Vance',"Mm. The gas does that. Very vivid dreams. You'd be amazed what people tell me."],['Vance',"Here. Six hundred, like I promised. See you next Thursday."],['Cole',"Next Thursday?"],['Vance',"It's in your contract, sweetheart. Page sixty-one."]]);
+ await sayP([['Vance',"Good morning, sunshine. Sleep well?"],['Cole',"I was up. Last night. I was in the hall."],['Vance',"Mm. The gas does that. Very vivid dreams. You'd be amazed what people tell me."],['Vance',"Here. Six hundred, like I promised. See you next Thursday."],['Cole',"Yeah. Thursday."]]);
  npcWalk(S.morning,[[640,410],[930,388]],1.0,true);await wait(600);
  document.body.classList.remove('hidectl');busy=false;ctl=true}
 async function npcWalk(scene,pts,h,leave){pts=pts.map(p=>[p[0]*K,p[1]*K]);const v=NPC.v&&NPC.v.sc===scene?NPC.v:{sc:scene,x:pts[0][0],y:pts[0][1],flip:1,a:leave?1:0,walk:true};NPC.v=v;v.walk=true;v.x=pts[0][0];v.y=pts[0][1];
@@ -368,13 +377,13 @@ async function npcWalk(scene,pts,h,leave){pts=pts.map(p=>[p[0]*K,p[1]*K]);const 
  v.walk=false;if(leave){for(let i=9;i>=0;i--){v.a=i/10;await wait(60)}NPC.v=null}}
 async function endLevel(){if(ending)return;ending=true;busy=true;ctl=false;document.body.classList.add('hidectl');
  await fadeTo(1,1200);stopLoop('music',1);stopLoop('steps',.2);await wait(1200);oneShot('buzz',.5);await wait(1400);
- await sayP([['Text',"Maya was standing at the window at 3 o'clock. Just staring at the sky. Said she was waiting for you.",'text.jpg'],['Cole',"No. No, no, no.",'text.jpg']]);
- await wait(600);const c=$('card');c.querySelector('h1').textContent='END OF LEVEL 2';c.querySelector('h2').textContent='NEXT: THE OVERPASS';c.querySelector('p').textContent='Thanks for playing.';
- const b=c.querySelector('button');b.textContent='PLAY AGAIN';b.onclick=()=>location.reload();c.style.display='flex';c.style.opacity=1}
-async function jump(j){if(j==='l1'){location.href='index.html';return}titleMusic();await hideTitle();await ready;stopLoop('music',.4);
+ await sayP([['Text',"Maya was standing at the window at 3 o'clock. Just staring at the sky. Said she was waiting for you.",'text.jpg'],['Cole',"Three o'clock.",'text.jpg'],['Cole',"Same time I woke up."],['Cole',"Hang on, bug. I'm coming home."]]);
+ await wait(600);const c=$('card');c.querySelector('h1').textContent='END OF LEVEL 2';c.querySelector('h2').textContent='NEXT: LEVEL 3';c.querySelector('p').textContent='Thanks for playing.';
+ const b=c.querySelector('button');b.textContent='PLAY LEVEL 3';b.onclick=()=>{location.href='level3.html'};c.style.display='flex';c.style.opacity=1}
+async function jump(j){if(j==='l1'){location.href='index.html';return}if(j==='l3'){location.href='level3.html';return}titleMusic();await hideTitle();await ready;stopLoop('music',.4);
  if(j==='lobby'){lobbyStart();ctl=true}
  else if(j==='night'){document.body.classList.add('hidectl');await fadeTo(1,10);await wakeAt3()}
- else if(j==='window'){hasCard=true;for(const sp of S.records.spots)sp.seen=true;for(const sp of S.hall.spots)if(!sp.end)sp.seen=true;S.sleep.exits[0].done=1;S.hall.exits[0].opened=1;
+ else if(j==='window'){gownOn=true;hasCard=true;for(const sp of S.records.spots)sp.seen=true;for(const sp of S.hall.spots)if(!sp.end)sp.seen=true;S.sleep.exits[0].done=1;S.hall.exits[0].opened=1;cardUsed=true;
   enter('hall');O.seen=true;A.g.hum=loopSnd('hum',.16);A.g.steps=loopSnd('steps',0);A.g.os=loopSnd('osteps',0);[cx,cy]=[556*K,215*K];showCole=true;ctl=true;await wait(500);windowScene()}
  else if(j==='morning'){document.body.classList.add('hidectl');$('fade').style.transition='none';$('fade').style.opacity=1;await morning()}}
 document.querySelectorAll('#jump button').forEach(b=>b.addEventListener('click',()=>jump(b.dataset.j)));
@@ -394,9 +403,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
     if(!ok)tx=null}
    if(Math.abs(my)>Math.abs(mx)*1.3)dir=my>0?'front':'back';else{dir='side';face=mx>0?1:-1}moving=true}
   near=null;let best=1e9;for(const s of sc.spots){if(!avail(s))continue;const d=spotDist(s,cx,cy);if(d<s.r&&d<best){best=d;near=s}}
-  for(const e of (sc.exits||[]))if(Math.hypot(cx-e.x,cy-e.y)<e.r){if(e.lock&&e.lock()){[cx,cy]=e.back;tx=null;if(!e.warned||time-e.warned>3){e.warned=time;say([['Cole',e.lockLine]])}break}doorTo(e);break}
+  for(const e of (sc.exits||[]))if(Math.hypot(cx-e.x,cy-e.y)<e.r){if(e.lock&&e.lock()){[cx,cy]=e.back;tx=null;if(!(e.card&&hasCard)&&(!e.warned||time-e.warned>3)){e.warned=time;say([['Cole',e.lockLine]])}break}doorTo(e);break}
   prog+=dt}else near=null;
- patrol(dt);
+ patrol(dt);$('usecard').style.display=(nearReader()&&ctl&&!q&&!busy)?'block':'none';
  if(A.ctx)setVol('steps',moving?.4:0,.06);
  draw(moving)}
 const glow=(x,y,r,c,a)=>{const gr=g.createRadialGradient(x,y,1,x,y,r);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)};
@@ -416,7 +425,7 @@ function draw(moving){
  if(sc===S.sleep){glow(205*K,180*K,160,'90,255,150',.08+.03*Math.sin(time*3));glow(962*K,230*K,260,'255,190,120',.08)}
  if(sc===S.hall){const fl=Math.random()<.02?.4:1;glow(555*K,78*K,260,'120,255,160',(.12+.06*Math.sin(time*1.4))*fl+(recDone()&&!winDone?.22+.18*Math.sin(time*2.2):0));if(!hasCard)glow(210*K,437*K,40,'255,255,255',.35+.25*Math.sin(time*3));glow(985*K,325*K,30,hasCard?'80,255,120':'255,40,40',.7)}
  if(sc===S.records)glow(205*K,190*K,240,'255,190,110',.1);
- if(sc===S.hall&&hasCard&&doorHint){const pu=.5-.5*Math.cos(time*2.4);glow(1000*K,330*K,260,'90,255,140',.14+.16*pu)}
+ if(sc===S.hall&&hasCard){const pu=.5-.5*Math.cos(time*2.4);if(cardUsed){glow(RL[0]*K,RL[1]*K,90,'90,255,140',.75);glow(1000*K,330*K,240,'90,255,140',.14)}else{glow(RL[0]*K,RL[1]*K,80,'255,60,50',.45+.4*pu);if(doorHint)glow(1000*K,330*K,260,'255,190,70',.1+.12*pu)}}
  if(sc.bg==='win'){glow(545*K,200*K,700,'110,255,160',.18+.06*Math.sin(time*1.7))}
  g.globalCompositeOperation='source-over';
  if(sc===S.lobby&&MAG.complete){g.save();g.translate(128*K,291*K);g.rotate(-.25);g.transform(1,0,-.35,.55,0,0);g.drawImage(MAG,90,107,452,480,-17,-18,34,36);g.restore()}
@@ -430,7 +439,7 @@ function draw(moving){
  if(ctl&&sc===S.hall&&hasCard&&doorHint){const pu=.5-.5*Math.cos(time*2.4);g.save();g.globalAlpha=.85*pu+.15;g.fillStyle='#bfffd2';g.shadowColor='#5dff9c';g.shadowBlur=22;g.translate(1015*K,150*K);g.rotate(Math.PI/4);g.fillRect(-9,-9,18,18);g.restore()}
  // people, back to front
  const people=[];
- if(showCole&&sc.spots){const spr=SH[dir];const hid=sc===S.hall&&hidden;people.push({y:cy,f:()=>{drawPerson(spr,cx,cy,sc.height(cy),moving?Math.floor(time*(crouch?6:9))%NF:(dir==='side'?3:0),dir==='side'?face:1,`brightness(${(night?.8:.9)-(hid?.3:0)}) saturate(.9)`,true,1,crouch?.66:1);
+ if(showCole&&sc.spots){const spr=(gownOn&&GS[dir].complete&&GS[dir].naturalWidth?GS:SH)[dir];const hid=sc===S.hall&&hidden;people.push({y:cy,f:()=>{drawPerson(spr,cx,cy,sc.height(cy),moving?Math.floor(time*(crouch?6:9))%NF:(dir==='side'?3:0),dir==='side'?face:1,`brightness(${(night?.8:.9)-(hid?.3:0)}) saturate(.9)`,true,1,crouch?.66:1);
   if(sc===S.hall&&cy<296*K&&CART.complete&&CART.naturalWidth)g.drawImage(CART,376*K,182*K,94*K,120*K)}})}
  if(NPC.v&&NPC.v.sc===sc&&VS.complete){const v=NPC.v,h=sc.height(v.y)*.97;people.push({y:v.y,f:()=>drawPerson(VS,v.x,v.y,h,v.walk?Math.floor(time*8)%NF:3,v.flip,'brightness(.95) saturate(.95)',true,v.a,1,v.walk?Math.abs(Math.sin(time*8*Math.PI/4))*h*.012:0)})}
  if(oVisible()){const [ox,oy,dx0,dy0]=oPos(),h=S.hall.height(oy)*1.08,back=O.st==='back'||O.st==='enter',dx=back?-dx0:dx0,dy=back?-dy0:dy0,
