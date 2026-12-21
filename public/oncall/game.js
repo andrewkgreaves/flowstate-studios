@@ -495,12 +495,37 @@ let cut=null,fbOn=false;
 function startCut(o){cut={t:0,ease:3,...o};document.body.classList.add('cut');document.exitPointerLock?.()}
 function cutTick(dt){if(!cut)return;const c=cut,p=G.p;c.t+=dt;if(c.pos){const q=c.pos(c.t);if(q){p.x=q[0];p.z=q[1]}}if(c.look){const g=c.look(c.t),dx=g[0]-p.x,dy=g[1]-p.y,dz=g[2]-p.z,ya=Math.atan2(-dx,-dz),pi=Math.atan2(dy,Math.hypot(dx,dz)),k=1-Math.exp(-dt*c.ease);p.ya+=angd(p.ya,ya)*k;p.pi+=(pi-p.pi)*k}if(c.t>=c.dur){cut=null;document.body.classList.remove('cut');if(play&&!touch&&!wkOpen())grab();c.end&&c.end()}}
 const FB={"ahu": ["Nine nights ago. Same unit. Same filters.", "He signed the sheet before he finished. He always did that.", "Then something moved upstairs. Right over his head."], "roof": ["Six weeks ago. This unit.", "He tested the cap. He wrote it down.", "Then he walked to the edge, and he saw them."], "kit": ["He came here and took the meat. As much as he could carry.", "He drew it out first. Third floor stairs, down to the mechanical room.", "Then he went up there. Alone."], "pru": ["Something hit the doors. Hard.", "Then they gave.", "Mr. Pruitt. He ran the pharmacy counter."], "hat": ["Cold air. Smoke. Something out there is burning.", "Stay low. Stay out of the light.", "The whole street. Hundreds of them."],"dor": ["Third floor. Nobody\u2019s been up here in months.", "Chain\u2019s on the floor. The tape is torn.", "It\u2019s torn from the inside. They didn\u2019t break in. They got out."], "hrd": ["Nine nights ago. He came up here with that bucket.", "They all turned around. Every one of them.", "He got on his radio. And he called somebody."], "rad": ["His radio. Still on. Nine nights.", "Same channel as mine. Her channel.", "She would have heard everything."]},FBT={ahu:'Nine nights ago',roof:'Six weeks ago',kit:'Nine nights ago',pru:'',hat:'',dor:'',hrd:'Nine nights ago',rad:''};
-for(const k in FB)for(let i=1;i<4;i++){const im=new Image();im.src=`fb_${k}${i}.webp`}
-function flash(key,done){if(fbOn)return;fbOn=true;cutTalk();document.exitPointerLock?.();const el=$('fb'),cap=FB[key];let i=0,tm=0,t0=0,lock=5,cur=null;tone(70,45,2.4,.35,'sine');hiss(180,1,1.6,.18,0,1,'lowpass');
- const show=()=>{cur?.stop();el.innerHTML=`<div class="tag">${FBT[key]}</div><div class="fr"><img alt="" src="fb_${key}${i+1}.webp?v=011a5fad7f"></div><p>${cap[i]}</p><div class="bar"><i></i></div><span class="nx"></span>`;t0=gnow();cur=null;lock=5.5;setTimeout(()=>{if(!fbOn)return;cur=playVO(cap[i],'Cal, thinking');if(cur)lock=Math.max(5.5,cur.dur+1.6)},450);clearTimeout(tm);const run=()=>{if(!fbOn)return;if(paused){tm=setTimeout(run,100);return}const k=(gnow()-t0)/1000,b=el.querySelector('.bar i'),nx=el.querySelector('.nx');if(b)b.style.width=Math.min(100,k/lock*100)+'%';if(nx)nx.textContent=k>=lock?(touch?'Tap to continue':'Click to continue'):'';if(k>=lock+3){next(true);return}tm=setTimeout(run,100)};run()};
- const next=f=>{if(!f&&(gnow()-t0)/1000<(window.__fbfast?0:lock))return;clearTimeout(tm);i++;hiss(2400,1,.25,.12,0,.2);if(i<3){show();return}cur?.stop();el.hidden=true;el.onpointerdown=null;fbOn=false;if(play&&!touch&&!wkOpen()&&!sheet)grab();done&&done()};
- el.onpointerdown=e=>{e.preventDefault();e.stopPropagation();next()};el.hidden=false;show()}
-addEventListener('keydown',e=>{if(fbOn&&[' ','enter','e','escape'].includes(e.key.toLowerCase())){e.preventDefault();e.stopImmediatePropagation();$('fb').onpointerdown?.(e)}},true);
+const FBI={};for(const k in FB)FBI[k]=[1,2,3].map(i=>{const im=new Image();im.alt='';im.draggable=false;im.src=`fb_${k}${i}.webp`;return im});
+// cutscenes: the three pictures play as one scene, timed to Cal's lines. nothing to tap.
+// camera per shot: [x,y,zoom] at the start, then at the end. x and y are where in the picture the camera looks (0 to 1)
+const SHOT={ahu:[[.5,.33,1.05,.58,.4,1.22],[.36,.34,1.1,.42,.7,1.28],[.5,.62,1.1,.55,.3,1]],
+ roof:[[.42,.32,1.15,.62,.52,1.22],[.5,.33,1,.42,.48,1.35],[.36,.34,1.1,.62,.42,1.28]],
+ kit:[[.55,.3,1.1,.62,.68,1.12],[.5,.3,1,.62,.55,1.32],[.45,.62,1.25,.5,.29,1]],
+ pru:[[.46,.4,1,.68,.42,1.3],[.5,.48,1,.5,.36,1.3],[.5,.52,1,.54,.32,1.4]],
+ hat:[[.5,.68,1,.6,.35,1.18],[.6,.7,1.12,.55,.33,1.05],[.62,.62,1.3,.52,.42,1]],
+ dor:[[.5,.6,1,.5,.38,1.15],[.5,.3,1,.5,.7,1.14],[.5,.44,1,.5,.36,1.28]],
+ hrd:[[.46,.58,1,.5,.32,1.18],[.5,.62,1,.5,.38,1.28],[.42,.36,1,.62,.34,1.32]],
+ rad:[[.4,.42,1,.55,.66,1.3],[.35,.55,1.28,.55,.36,1.04],[.5,.42,1.28,.5,.45,1]]};
+const HIT={pru0:[[.15,()=>{clunk(1);hiss(180,1,.8,.4,0,.4,'lowpass')}],[1.05,()=>{clunk(1);hiss(180,1,.8,.4,0,.4,'lowpass')}]],pru1:[[.1,()=>{clunk(1);hiss(500,.6,1.1,.5,0,.7)}]],pru2:[[.25,()=>moan(.9,0,true)]]};
+let fbEnd=null;
+function flash(key,done){if(fbOn)return;fbOn=true;cutTalk();document.exitPointerLock?.();const el=$('fb'),cap=FB[key],LEAD=.55,FADE=.8,OUT=.6;
+ // when each shot starts, from the real length of each line
+ const T=[];let t=0;for(const c of cap){const v=VO[c],d=v?v[2]-v[1]:c.length*.06;T.push(t);t+=Math.max(3.1,LEAD+d+.75)}const end=t;
+ el.innerHTML=`<div class="stage"></div><b class="tag">${FBT[key]}</b><p></p><button type="button" class="skip">Skip</button>`;const st=el.firstChild,p=el.querySelector('p'),tag=el.querySelector('.tag');
+ const im=FBI[key];for(const m of im){m.style.opacity=0;st.append(m)}
+ const t0=gnow();let said=-1,cur=null,over=false;const hits=new Set();
+ tone(70,45,2.4,.35,'sine');hiss(180,1,1.6,.18,0,1,'lowpass');
+ const fin=()=>{if(over)return;over=true;cur?.stop();el.hidden=true;el.onpointerdown=()=>{};fbEnd=null;fbOn=false;if(play&&!touch&&!wkOpen()&&!sheet)grab();done&&done()};
+ const run=()=>{if(over)return;requestAnimationFrame(run);if(paused)return;const k=(gnow()-t0)/1000;if(k>=end+OUT){fin();return}
+  const W=st.clientWidth,H=st.clientHeight;
+  for(let i=0;i<3;i++){const a=k-T[i],e=(T[i+1]??end+OUT)+FADE,L=e-T[i];if(a<0||k>e){im[i].style.opacity=0;continue}
+   im[i].style.opacity=clamp(a/(i?FADE:.9),0,1);const u=clamp(a/L,0,1),q=u*u*(3-2*u)*.6+u*.4,s=SHOT[key][i],z=lerp(s[2],s[5],q),w=W*z;let sx=0,sy=0;
+   for(const[n,f]of HIT[key+i]||[]){if(a>=n&&!hits.has(i+'_'+n)){hits.add(i+'_'+n);f()}if(a>=n){const d=Math.exp(-(a-n)*5)*W*.014;sx+=Math.sin(a*61)*d;sy+=Math.cos(a*53)*d}}
+   const x=clamp(W/2-lerp(s[0],s[3],q)*w+sx,W-w,0),y=clamp(H/2-lerp(s[1],s[4],q)*w+sy,H-w,0);im[i].style.width=im[i].style.height=w+'px';im[i].style.transform=`translate3d(${x}px,${y}px,0)`}
+  let n=0;while(n<2&&k>=T[n+1])n++;if(n>said&&k>=T[n]+LEAD){said=n;p.textContent=cap[n];p.style.animation='none';p.offsetWidth;p.style.animation='';cur=playVO(cap[n],'Cal, thinking')}
+  tag.style.opacity=clamp(Math.min(k/.8,(T[1]-k)/.6),0,1);st.style.opacity=p.style.opacity=clamp((end+OUT-k)/OUT,0,1)};
+ fbEnd=fin;el.querySelector('.skip').onclick=e=>{e.stopPropagation();fin()};el.onpointerdown=e=>{e.preventDefault();if(window.__fbfast)fin()};el.querySelector('.skip').onpointerdown=e=>e.stopPropagation();el.hidden=false;run()}
+addEventListener('keydown',e=>{if(!fbOn||e.target.closest?.('#fsWrap'))return;const k=e.key.toLowerCase();if([' ','enter','escape'].includes(k)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)fbEnd?.()}},true);
 
 /* ---------- stop 4: kitchen walk-in ---------- */
 let wiA=Math.PI/2,wiTo=Math.PI/2;const wiS=[68.5,68.6,-1.95,-.85,0,2.1];L.solid.push(wiS);
@@ -575,7 +600,7 @@ addEventListener('wheel',e=>{if(!play||sheet||invOpen||!document.pointerLockElem
 const GP={prev:[],on:0};
 function pad(dt){const g=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.connected);if(!g)return;GP.on=1;const b=i=>!!g.buttons[i]?.pressed,pr=i=>b(i)&&!GP.prev[i],dz=v=>Math.abs(v||0)<.16?0:v;
  const done=()=>{GP.prev=g.buttons.map(x=>x.pressed)};if(!play){if((pr(0)||pr(9))&&!$('start').disabled)$('start').click();return done()}
- if(paused){if(pr(9)||pr(0)||pr(1))resume();return done()}if(pr(9)){pause();return done()}
+ if(paused){if(pr(9)||pr(0)||pr(1))resume();return done()}if(pr(9)){pause();return done()}if(fbOn){if(pr(1))fbEnd?.();return done()}
  if(ISO?.isOpen){if(pr(1))ISO.close();return done()}
  if(sheet){if(pr(0)||pr(1)||pr(8))openSheet(false);return done()}
  const lx=dz(g.axes[0]),ly=dz(g.axes[1]);if(lx||ly||GP.mv){mv.x=lx;mv.y=ly;GP.mv=!!(lx||ly)}const rx=dz(g.axes[2]),ry=dz(g.axes[3]);look(Math.sign(rx)*rx*rx*dt*1500,Math.sign(ry)*ry*ry*dt*1000);
@@ -691,5 +716,5 @@ function jump(n){if($('start').disabled)return;$('start').click();if(n<2)return;
  if(n===8){barState(3);Object.assign(G.done,{pharm:1,ktemp:1,kgask:1,kcoil:1,kdef:1,kdrain:1,ksign:1});G.have.ksheet=1;G.kmapv=1;G.box=G.boxMax=38.6;p.x=100.7;p.z=0;p.ya=-Math.PI/2;isoArrive();return}
  if(n!==7)G.sub.length=0;if(n===5){say('Dispatch','Cal, I need you off his route. Pharmacy walk-in is alarming.');say('Dispatch','Forty-four and climbing. That\u2019s the insulin and the vaccines.')}if(n===6)say('Dispatch','You\u2019re up? Stay low. They can hear everything.')}
 for(const bt of document.querySelectorAll('#chap button'))bt.onclick=()=>jump(+bt.dataset.n);
-window.__g={jump,get ISO(){return ISO},isoArrive,get W(){return W},tele,say,fightOn,EN,openInv,EN,attack,setWep,fightOn,get G(){return G},K,USE,zb,go,doors,pause,resume,get paused(){return paused},get A(){return A},tick(n,dt=1/30){for(let i=0;i<n&&play&&!paused;i++)tick(dt)},draw,cam,frame,blocked,openSheet,set hold(v){holding=v},get play(){return play},get tgt(){return tgt},info:R.info};
+window.__g={jump,flash,get ISO(){return ISO},isoArrive,get W(){return W},tele,say,fightOn,EN,openInv,EN,attack,setWep,fightOn,get G(){return G},K,USE,zb,go,doors,pause,resume,get paused(){return paused},get A(){return A},tick(n,dt=1/30){for(let i=0;i<n&&play&&!paused;i++)tick(dt)},draw,cam,frame,blocked,openSheet,set hold(v){holding=v},get play(){return play},get tgt(){return tgt},info:R.info};
 requestAnimationFrame(frame);
