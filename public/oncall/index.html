@@ -146,16 +146,36 @@ body.cut #touch,body.cut #goal,body.cut #dot,body.cut #pick,body.cut #tip,body.c
 #pick::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.7)}
 #pick:active::before{background:rgba(255,255,255,.25)}
 @keyframes ringb{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
+/* thumb layout: one main button, the rest small and out of the way */
+body.touch #pads{inset:0!important;right:0!important;top:0!important;display:block!important;pointer-events:none}
+body.touch #pads button{position:absolute;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box;margin:0;transition:transform .08s,background .12s}
+body.touch #pads button[hidden]{display:none!important}
+body.touch #pads button.dn{transform:scale(.92)}
+body.touch #pads #bUse{right:calc(24px + env(safe-area-inset-right))!important;bottom:24px;width:84px;height:84px!important;border-radius:50%!important;font:700 18px Barlow,sans-serif;background:rgba(150,40,30,.6);border:2px solid rgba(236,231,218,.45)}
+body.touch #pads #bUse.dn{background:rgba(200,55,40,.9)}
+body.touch #pads :is(#bLight,#bDuck,#bSheet){width:54px;height:54px!important;padding:0!important;border-radius:50%!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(14,17,17,.5);border:1.5px solid rgba(236,231,218,.32)}
+body.touch #pads :is(#bLight,#bDuck,#bSheet) svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.touch #pads :is(#bLight,#bDuck,#bSheet) span{font:600 10px/1 Barlow,sans-serif}
+body.touch #pads button.lit{background:rgba(236,231,218,.82)!important;color:#14181a;border-color:#ece7da!important}
+body.touch #pads #bDuck{right:calc(14px + env(safe-area-inset-right));bottom:122px}
+body.touch #pads #bBag{top:12px;right:calc(14px + env(safe-area-inset-right));width:auto;min-width:54px;height:54px!important;flex-direction:row!important;gap:8px!important;padding:4px 14px 4px 10px!important;border-radius:27px!important;background:rgba(14,17,17,.5)!important;border:1.5px solid rgba(236,231,218,.32)!important;text-align:left!important}
+body.touch #pads #bBag span{font-size:14px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+body.touch #pads #bLight{top:74px;right:calc(14px + env(safe-area-inset-right))}
+body.touch #pads #bSheet{top:74px;right:calc(76px + env(safe-area-inset-right))}
+body.touch #pads #bTherm:not([hidden]){right:calc(120px + env(safe-area-inset-right));bottom:34px;width:64px;height:64px!important;border-radius:50%!important;font-size:16px}
+body.touch #pick{touch-action:none}
+body.touch #tip.low{right:calc(122px + env(safe-area-inset-right));bottom:54px}
+@media(min-height:600px){body.touch #pads #bUse{right:34px!important;bottom:44px;width:100px;height:100px!important}body.touch #pads #bDuck{right:24px;bottom:164px}}
 </style>
 <script src="/fs.js" defer></script></head>
 <body>
 <canvas id="view"></canvas>
 <div id="hud" hidden><div id="slats" hidden></div><div id="dot"></div><div id="guide" hidden><span>Hide here</span><i></i></div><div id="pick" hidden><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V12m0-.5a1.5 1.5 0 0 1 3 0V16a5 5 0 0 1-5 5h-2.5a5 5 0 0 1-4-2l-2.8-3.8a1.5 1.5 0 0 1 2.3-1.9L8 15"/></svg></div><div id="tip"><span></span><i hidden><b></b></i></div><div id="goal"></div><div id="wep"></div></div>
 <div id="sub" aria-live="polite"></div>
-<div id="touch" hidden><div id="look"></div><div id="stick"><i></i></div><div id="pads"><button id="bBag"><i></i><span>Flashlight</span><em>Change</em></button><button id="bLight">Light</button><button id="bDuck">Crouch</button><button id="bTherm" hidden>Flip</button><button id="bSheet" hidden>Sheet</button><button id="bUse">Use</button></div></div>
+<div id="touch" hidden><div id="look"></div><div id="stick"><i></i></div><div id="pads"><button id="bBag"><i></i><span>Flashlight</span><em>Change</em></button><button id="bLight"><svg viewBox="0 0 24 24"><path d="M9 17h6M10 20h4M8.5 14.5A5.5 5.5 0 1 1 15.5 14.5V17h-7z"/><path d="M12 1.5v1M3.5 9h-1M21.5 9h-1M5.5 3.5l.8.8M18.5 3.5l-.8.8"/></svg><span>Light</span></button><button id="bDuck"><svg viewBox="0 0 24 24"><circle cx="14.5" cy="6" r="2.4"/><path d="M13 9.5l-4.5 3 5 2.5-1 5.5M8.5 12.5l-2 4 -2.5 .5M13.5 10.5l4 3"/></svg><span>Crouch</span></button><button id="bTherm" hidden><span>Flip</span></button><button id="bSheet" hidden><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg><span>Sheet</span></button><button id="bUse">Use</button></div></div>
 <div id="bar" hidden><button class="grip" aria-label="Open toolbag"></button><div class="slots"></div></div><div id="hold" hidden><i></i><span></span><em>Press I to change</em></div><div id="inv" hidden><div class="box"><h3>What should Cal hold?</h3><div class="grid"></div><button class="close">Close</button></div></div><div id="sheet" hidden></div><div id="black"></div><div id="bars"></div><div id="fb" hidden></div>
 <div id="rot"><div>⟳</div><b>Turn your phone sideways</b><span>On Call plays in landscape.</span></div><div id="cover"><div id="ctoby" hidden></div><h1 id="ct">On Call</h1><p id="cp">Isaiah went out on his PM route nine nights ago and never came back. You trained him. Tonight you walk it yourself.</p><p id="keys"></p><button id="start" disabled>Loading...</button><div id="chap"><p>Or jump to a part</p><div><button data-n="2">1. The PM</button><button data-n="3">2. The infected</button><button data-n="5">3. Pharmacy call</button><button data-n="6">4. The roof</button><button data-n="7">5. Kitchen walk-in</button><button data-n="8">6. Isolation wing</button></div></div></div>
-<script id="ver">(()=>{const v="?v=36baa3cdda",r=/^[\w-]+\.(webp|png|mp3|json)$/,f=window.fetch;window.fetch=(u,o)=>f(typeof u==="string"&&r.test(u)?u+v:u,o);const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(HTMLImageElement.prototype,"src",{...d,set(u){d.set.call(this,typeof u==="string"&&r.test(u)?u+v:u)}})})()</script><script type="importmap">{"imports": {"three": "/vendor/three/build/three.module.min.js", "three/addons/": "/vendor/three/examples/jsm/", "/oncall/body.js": "/oncall/body.js?v=36baa3cdda", "/oncall/iso.js": "/oncall/iso.js?v=36baa3cdda", "/oncall/level.js": "/oncall/level.js?v=36baa3cdda", "/oncall/work.js": "/oncall/work.js?v=36baa3cdda"}}</script>
-<script type="module" src="game.js?v=36baa3cdda"></script>
+<script id="ver">(()=>{const v="?v=687ef9334f",r=/^[\w-]+\.(webp|png|mp3|json)$/,f=window.fetch;window.fetch=(u,o)=>f(typeof u==="string"&&r.test(u)?u+v:u,o);const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(HTMLImageElement.prototype,"src",{...d,set(u){d.set.call(this,typeof u==="string"&&r.test(u)?u+v:u)}})})()</script><script type="importmap">{"imports": {"three": "/vendor/three/build/three.module.min.js", "three/addons/": "/vendor/three/examples/jsm/", "/oncall/body.js": "/oncall/body.js?v=687ef9334f", "/oncall/iso.js": "/oncall/iso.js?v=687ef9334f", "/oncall/level.js": "/oncall/level.js?v=687ef9334f", "/oncall/work.js": "/oncall/work.js?v=687ef9334f"}}</script>
+<script type="module" src="game.js?v=687ef9334f"></script>
 </body>
 </html>
