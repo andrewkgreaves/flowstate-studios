@@ -35,8 +35,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 <button id="mute">SOUND ON</button>
 <div id="pad"><div id="knob"></div></div>
 <button id="act">CHECK</button>
-<button id="crouch">CROUCH</button><button id="flare">FLARE</button>
-<div id="keys">Move: stick, WASD or tap. Check or swing: button or E. Crouch: C. Flare: F.</div>
+<button id="crouch">CROUCH</button><button id="flare">FLARE</button><button id="dodge">DODGE</button>
+<div id="keys">Move: stick, WASD or tap. Check or swing: button or E. Crouch: C. Dodge: Shift. Flare: F.</div>
 
 <style>
 #cut{position:fixed;inset:0;background:#000;z-index:4;display:none}
@@ -93,13 +93,16 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #crouch.on{background:rgba(51,228,255,.45)}#usecard{display:none;position:fixed;right:max(210px,calc(env(safe-area-inset-right) + 210px));bottom:max(34px,env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;background:rgba(255,190,60,.25);border:2px solid #ffc04a;color:#ece8f4;font:700 12px Oswald,sans-serif;letter-spacing:.04em;z-index:6;animation:cardpulse 1.2s ease-in-out infinite}@keyframes cardpulse{50%{box-shadow:0 0 18px #ffc04a}}.hidectl #usecard{display:none!important}#crouch.safe{background:rgba(120,255,170,.45);border-color:#7dffb0}
 .inhall #crouch{display:block}
 .hidectl #crouch{display:none!important}
-#flare{display:none;position:fixed;right:max(124px,calc(env(safe-area-inset-right) + 124px));bottom:max(34px,env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;background:rgba(255,70,40,.25);border:2px solid #ff5a3c;color:#ece8f4;font:700 13px Oswald,sans-serif;letter-spacing:.04em;z-index:3}
+#flare{display:none;position:fixed;right:max(36px,calc(env(safe-area-inset-right) + 36px));bottom:max(128px,calc(env(safe-area-inset-bottom) + 128px));width:68px;height:68px;border-radius:50%;background:rgba(255,70,40,.25);border:2px solid #ff5a3c;color:#ece8f4;font:700 13px Oswald,sans-serif;letter-spacing:.04em;z-index:3}
+#dodge{display:none;position:fixed;right:max(124px,calc(env(safe-area-inset-right) + 124px));bottom:max(34px,env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;background:rgba(51,228,255,.18);border:2px solid #33e4ff;color:#ece8f4;font:700 13px Oswald,sans-serif;letter-spacing:.04em;z-index:3}
+#goal{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:3;padding:6px 14px;background:rgba(0,0,0,.5);border-left:3px solid #33e4ff;color:#bff6ff;font:500 14px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:0;transition:opacity .35s;pointer-events:none;white-space:nowrap}
+#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
 #flare small{display:block;font-size:11px;opacity:.8}
-.infight #flare{display:block}.infight #act{background:rgba(255,70,40,.3);border-color:#ff5a3c}
-.hidectl #flare{display:none!important}
+.infight.hasflare #flare{display:block}.infight #dodge{display:block}.infight #act{background:rgba(255,70,40,.3);border-color:#ff5a3c}
+.hidectl #flare,.hidectl #dodge,.hidectl #goal{display:none!important}
 #hurt{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;background:radial-gradient(ellipse at center,rgba(120,0,0,0) 45%,rgba(150,0,0,.85) 100%);transition:opacity .25s}
 </style>
-<div id="cut"><canvas id="cutc"></canvas></div>
+<div id="cut"><canvas id="cutc"></canvas><img id="still" alt=""></div><div id="goal"></div>
 <div id="dlg"><div id="box"><div id="por"></div><div id="txt"><div id="who"></div><div id="line"></div><div id="tap">Tap to continue</div></div></div></div>
 <div id="hurt"></div><div id="flash"></div><div id="fade"></div><div id="caption"></div>
 <div id="card" style="display:none"><h1></h1><h2></h2><p></p><button>PLAY AGAIN</button></div>
@@ -109,7 +112,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
   <h1 id="tname" data-t="NIGHT SHIFT">NIGHT SHIFT</h1>
   <div id="tsub">LEVEL 3<i></i>BEHIND HALCYON</div>
   <button id="go"><b>&#9656;</b> START</button>
-  <div id="jump"><span>Jump to</span><button data-j="dock">Loading dock</button><button data-j="tunnels">Tunnels</button><button data-j="fight">The fight</button><button data-j="ladder">The ladder</button><button data-j="l2">Level 2</button></div>
+  <div id="jump"><span>Jump to</span><button data-j="dock">Loading dock</button><button data-j="tunnels">Tunnels</button><button data-j="fight">Maintenance fight</button><button data-j="ladder">The ladder</button><button data-j="l2">Level 2</button></div>
  </div>
  <div id="tsnd">Tap anywhere for sound</div>
 </div>
@@ -119,14 +122,16 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 const $=i=>document.getElementById(i);
 const cv=$('view'),g=cv.getContext('2d');
 const img=s=>{const i=new Image();i.src=s;return i};
-const PRE=['band.jpg','note.jpg','cole.jpg','darlene.jpg','vance.jpg','crew.jpg'].map(img);
+const PRE=['band.jpg','note.jpg','cole.jpg','darlene.jpg','vance.jpg','crew.jpg','l3_girl.jpg','l3_empty.jpg'].map(img);
 const IMG={dock:img('l3_dock.jpg'),win:img('l3_window.jpg'),tunA:img('l3_tunA.jpg'),valve:img('l3_valve.jpg'),steam:img('l3_steam.jpg'),maint:img('l3_maint.jpg'),ladder:img('l3_ladder.jpg'),dawn:img('l3_dawn.jpg')};
 const W=1820,H=1024,K=1820/1092;
 const SH={side:img('cole_side.webp'),front:img('cole_front.webp'),back:img('cole_back.webp')};const NF=8;
+const CW={side:img('cw_side.webp'),front:img('cw_front.webp'),back:img('cw_back.webp'),swing:img('cw_swing.webp'),hurt:img('cw_hurt.webp')};
+const BODY={swing:.818,hurt:.998,fight:.814};
 const RS={front:img('robe_front.webp'),back:img('robe_back.webp'),side:img('robe_side.webp')};
-const CS={front:img('crew_front.webp'),back:img('crew_back.webp'),side:img('crew_side.webp')};
-const P={Cole:'cole.jpg',Dispatch:'darlene.jpg',Vance:'vance.jpg',Crew:'crew.jpg','Crew leader':'crew.jpg'};
-const NAME={Note:'A note on the dash',Dispatch:'Darlene',Vance:'Dr. Vance (radio)',Voice:'A man',"Second voice":'Another man',Crew:'Crew','Crew leader':'Crew leader'};
+const CS={front:img('crew_front.webp'),back:img('crew_back.webp'),side:img('crew_side.webp'),fight:img('crew_fight.webp')};
+const P={Cole:'cole.jpg',Dispatch:'darlene.jpg',Vance:'vance.jpg',Crew:'crew.jpg','Crew leader':'crew.jpg','Big guy':'crew.jpg'};
+const NAME={Note:'A note on the dash',Dispatch:'Darlene',Vance:'Dr. Vance (radio)',Voice:'A man',"Second voice":'Another man',Crew:'Crew','Crew leader':'Crew leader','Big guy':'Big man'};
 const RADIO=new Set(['Dispatch','Vance']);
 
 // ---------- sound ----------
@@ -144,9 +149,8 @@ document.addEventListener('pointerdown',unlockAudio,true);document.addEventListe
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&A.ctx){try{A.ctx.resume()}catch(e){}ready.then(fixAudio)}});
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 function startSound(){if(A.ctx){A.ctx.resume();return}setTimeout(()=>preloadVO(),50);try{A.ctx=new (window.AudioContext||window.webkitAudioContext)();A.out=A.ctx.createGain();A.out.gain.value=.6;A.out.connect(A.ctx.destination);A.ctx.resume();
- ready=Promise.all(['rain','steps','drive','cab','chirp','bell','heart','osteps','thud','whit','swish','baton','steam','valve','bang','flare','drip','manhole','m_fight','m_sneak','dread','home'].map(loadSnd))}catch(e){}}
+ ready=Promise.all(['rain','steps','drive','cab','chirp','bell','heart','osteps','thud','whit','swish','baton','steam','valve','bang','flare','drip','manhole','m_fight','m_sneak','dread','home','crunch','groan','bodyfall','dodge','screech','pipe'].map(loadSnd))}catch(e){}}
 let muted=false;$('mute').addEventListener('click',()=>{muted=!muted;if(A.out)A.out.gain.value=muted?0:.6;$('mute').textContent=muted?'SOUND OFF':'SOUND ON'});
-
 // ---------- scenes ----------
 const inPoly=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c};
 const sk=a=>a.map(p=>[p[0]*K,p[1]*K]);
@@ -158,16 +162,17 @@ const POLY={
  maint:sk([[230,225],[880,225],[935,420],[960,614],[190,614],[160,420]]),
  ladder:sk([[180,225],[820,245],[880,340],[990,420],[960,614],[150,614],[100,350]]),
  dawn:sk([[60,330],[380,300],[560,300],[760,310],[1000,380],[1060,614],[40,614]])};
-let hasWrench=false,steamOn=true,steamA=1,flares=3,fight1Done=false,fight2Done=false,ending=false,wakeT=-1;
+let hasWrench=false,hasFlare=false,steamOn=true,steamA=1,flares=0,ending=false,wakeT=-1;
+const DONE={};
 const S={
- dock:{bg:'dock',name:'Halcyon loading dock',start:[742,470],face:-1,dir:'side',walk:(x,y)=>inPoly(x,y,POLY.dock),height:y=>110+cl((y-420)/604)*360,
+ dock:{bg:'dock',name:'Halcyon service alley',start:[742,470],face:-1,dir:'side',walk:(x,y)=>inPoly(x,y,POLY.dock),height:y=>110+cl((y-420)/604)*360,
   spots:[
-   {n:'Van',mx:500,my:190,pts:[[505,262]],r:85,again:"No plates. Engine's still warm.",lines:[["Cole","No plates. Engine's still warm."],["Cole","Something on the ground by the van."]]},
-   {n:'Wristband',mx:648,my:292,pts:[[640,305]],r:80,lock:()=>!S.dock.spots[0].seen,again:"Eligible. Same word as Maya's file.",againImg:'band.jpg',lines:[["Cole","That's her. The girl from the news.",'band.jpg'],["Cole","Eligible. Same word as Maya's file.",'band.jpg']]},
-   {n:'Door',mx:310,my:145,pts:[[305,288]],r:85,lock:()=>!S.dock.spots[1].seen,end:true,lines:[]}],
-  hide:[[872,318],[540,268],[205,420],[770,455]]},
+   {n:'Wristband',mx:232,my:468,pts:[[250,470],[230,440]],r:85,glint:1,again:"Eligible. Same word as Maya's file.",againImg:'band.jpg',lines:[["Cole","That's her. The girl from the news.",'band.jpg'],["Cole","Eligible. Same word as Maya's file.",'band.jpg']],fn:()=>setGoal('Find where they took her')},
+   {n:'Van',mx:500,my:190,pts:[[505,262]],r:85,again:"No plates. Engine's still warm.",lines:[["Cole","No plates. Engine's still warm."]]},
+   {n:'Door',mx:310,my:145,pts:[[305,288]],r:85,lock:()=>!S.dock.spots[0].seen,end:true,lines:[]}],
+  hide:[[205,420],[560,272],[770,455],[420,300]]},
  tunA:{bg:'tunA',name:'Steam tunnels',start:[470,470],face:1,dir:'front',walk:(x,y)=>inPoly(x,y,POLY.tunA),height:y=>150+cl((y-470)/554)*470,
-  spots:[{n:'Wrench',mx:150,my:325,pts:[[300,455],[330,400]],r:85,again:"That'll do.",lines:[["Cole","That'll do."]],fn:async()=>{hasWrench=true;await wait(500);await sayP([['Crew',"Check the east side."]])}}],
+  spots:[{n:'Wrench',mx:150,my:325,pts:[[300,455],[330,400]],r:85,again:"That'll do.",lines:[["Cole","That'll do."]],fn:async()=>{hasWrench=true;busy=true;await wait(500);await sayP([['Crew',"Check the east side."]]);await wait(900);busy=false;startFight('tunA')}}],
   exits:[{x:790,y:200,r:50,tap:[690,40,910,190],to:'valve',spawn:[540,580],walkTo:[540,500],face:1,dir:'back',lock:()=>!hasWrench,lockLine:"Not going out there empty-handed.",back:[760,270]}]},
  valve:{bg:'valve',name:'Valve room',start:[540,580],face:1,dir:'back',walk:(x,y)=>inPoly(x,y,POLY.valve),height:y=>330+cl((y-517)/507)*260,
   spots:[
@@ -177,10 +182,10 @@ const S={
    {n:'CONDENSATE RETURN',tag:[612,240],mx:610,my:182,pts:[[610,345]],r:75,use:()=>turnValve(2)}],
   exits:[{x:800,y:325,r:52,tap:[735,40,900,300],to:'maint',spawn:[560,592],walkTo:[560,520],face:1,dir:'back',lock:()=>steamOn,lockLine:"Walk through that and I'm cooked.",back:[720,390]}]},
  maint:{bg:'maint',name:'Maintenance room',start:[560,592],face:1,dir:'back',walk:(x,y)=>inPoly(x,y,POLY.maint),height:y=>280+cl((y-350)/674)*340,
-  spots:[{n:'Locker',mx:150,my:220,pts:[[245,360],[230,300]],r:90,again:"Somebody's ready for a bad night.",lines:[["Cole","Somebody's ready for a bad night."]],fn:()=>{flares=3;startFight(1)}}],
-  exits:[{x:780,y:245,r:50,tap:[700,40,870,235],to:'ladder',spawn:[420,592],walkTo:[440,520],face:1,dir:'back',lock:()=>!fight1Done,lockLine:"Gotta be something useful in here.",back:[740,320]}]},
+  spots:[{n:'Locker',mx:150,my:220,pts:[[245,360],[230,300]],r:90,again:"Somebody's ready for a bad night.",lines:[["Cole","Somebody's ready for a bad night."]],fn:()=>{hasFlare=true;flares=3;updFlare();startFight('maint')}}],
+  exits:[{x:780,y:245,r:50,tap:[700,40,870,235],to:'ladder',spawn:[420,592],walkTo:[440,520],face:1,dir:'back',lock:()=>!DONE.maint,lockLine:"Gotta be something useful in here.",back:[740,320]}]},
  ladder:{bg:'ladder',name:'Under the lot',start:[420,592],face:1,dir:'back',walk:(x,y)=>inPoly(x,y,POLY.ladder),height:y=>230+cl((y-400)/624)*340,
-  spots:[{n:'Ladder',mx:945,my:200,pts:[[895,400],[930,420]],r:90,lock:()=>!fight2Done,end:true,lines:[]}]},
+  spots:[{n:'Ladder',mx:945,my:200,pts:[[895,400],[930,420]],r:90,lock:()=>!DONE.ladder,end:true,lines:[]}]},
  dawn:{bg:'dawn',name:'Halcyon parking lot, dawn',start:[300,470],face:1,dir:'side',walk:(x,y)=>inPoly(x,y,POLY.dawn),height:y=>185+cl((y-483)/541)*380,
   spots:[{n:'Truck',mx:450,my:205,pts:[[400,310],[440,315]],r:90,end:true,lines:[]}]}
 };
@@ -190,85 +195,157 @@ const avail=sp=>!(sp.lock&&sp.lock());
 let sc=null,cx=0,cy=0,face=1,dir='back',near=null,ctl=false,busy=false,prog=0,time=0,showCole=true,dim=0,hidden=false,crouch=false,wrongTries=0;
 const spotDist=(sp,x,y)=>Math.min(...sp.pts.map(p=>Math.hypot(x-p[0],y-p[1])));
 async function doorTo(e){busy=true;tx=null;await fadeTo(1,450);enter(e.to);[cx,cy]=e.spawn;face=e.face;dir=e.dir;if(e.walkTo){tx=e.walkTo[0]*K;ty=e.walkTo[1]*K}await fadeTo(0,450);busy=false;onEnter(e.to)}
-function enter(k){sc=S[k];sc.key=k;document.body.classList.toggle('inhall',k==='dock');if(k!=='dock')setCrouch(false);[cx,cy]=sc.start;face=sc.face;dir=sc.dir;tx=null;prog=0;$('where').textContent='Level 3. '+sc.name;
+function enter(k){sc=S[k];sc.key=k;document.body.classList.toggle('inhall',k==='dock');if(k!=='dock')setCrouch(false);[cx,cy]=sc.start;face=sc.face;dir=sc.dir;tx=null;prog=0;BL.length=0;DEC.length=0;$('where').textContent='Level 3. '+sc.name;
  if(A.ctx){if(['tunA','valve','maint','ladder'].includes(k)){if(!FIGHT.on)music('m_sneak',.22,2);A.g.drip=A.g.drip||loopSnd('drip',0);setVol('drip',.35,1);stopLoop('rain',.8)}
   if(k==='valve'){A.g.steam=A.g.steam||loopSnd('steam',0);setVol('steam',steamOn?.32:0,.8)}else if(A.g.steam)setVol('steam',0,.5)}}
-async function onEnter(k){if(k==='ladder'&&!fight2Done&&!FIGHT.on){ctl=false;await wait(300);await sayP([['Cole',"Shit. Here they come."]]);ctl=true;startFight(2)}}
+async function onEnter(k){
+ if(k==='valve'&&steamOn)setGoal('Shut off the steam');
+ if(k==='maint'&&!DONE.maint)setGoal('Search the room');
+ if(k==='ladder'&&!DONE.ladder&&!FIGHT.on){ctl=false;await wait(300);await sayP([['Cole',"Shit. Here they come."]]);ctl=true;startFight('ladder')}}
 
-// ---------- the robed guard on the dock ----------
-const G={on:false,d:0,dirn:1,st:'walk',t:0,sight:0};
-const GPATH=[[885,272],[680,262]].map(p=>[p[0]*K,p[1]*K]),GLEN=Math.hypot(GPATH[1][0]-GPATH[0][0],GPATH[1][1]-GPATH[0][1]);
-function gPos(){const t=G.d/GLEN;return [GPATH[0][0]+(GPATH[1][0]-GPATH[0][0])*t,GPATH[0][1]+(GPATH[1][1]-GPATH[0][1])*t]}
-function guard(dt){if(sc!==S.dock||!G.on){if(A.g.os)setVol('os',0,.2);return}
- hidden=crouch&&S.dock.hide.some(h=>Math.hypot(cx-h[0],cy-h[1])<80*K*Math.max(.55,S.dock.height(cy)/400));$('crouch').textContent=crouch?(hidden?'HIDDEN':'STAND'):'CROUCH';$('crouch').classList.toggle('safe',crouch&&hidden);
+// ---------- goal line ----------
+let goalTxt='';
+function setGoal(t){goalTxt=t;const gl=$('goal');gl.style.opacity=0;setTimeout(()=>{gl.textContent=t;gl.style.opacity=t?1:0},350)}
+
+// ---------- barks (voice clips that play over gameplay) ----------
+async function bark(w,t,vol=.9){if(!A.ctx||A.ctx.state!=='running')return;const f=VO[w+'|'+t];if(!f)return;const b=await loadVO(f);if(!b)return;const s=A.ctx.createBufferSource(),gn=A.ctx.createGain();s.buffer=b;gn.gain.value=vol;s.connect(gn).connect(A.out);s.start()}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+// ---------- the two robed men on the dock ----------
+// Loader: carries boxes between the van and the door. Only looks around while walking.
+// Watcher: stands by the dumpsters with a lantern, looks down the alley, then turns to the wall.
+const LP=[[540,268],[335,292]].map(p=>[p[0]*K,p[1]*K]),LLEN=Math.hypot(LP[1][0]-LP[0][0],LP[1][1]-LP[0][1]);
+const GD={on:false,L:{d:0,dirn:1,st:'walk',t:0,sight:0},Wt:{x:850*K,y:300*K,look:-1,t:4,sight:0}};
+function lPos(){const t=GD.L.d/LLEN;return [LP[0][0]+(LP[1][0]-LP[0][0])*t,LP[0][1]+(LP[1][1]-LP[0][1])*t]}
+function sees(gx,gy,look,s){const dx=cx-gx,dy=cy-gy,dist=Math.hypot(dx,dy*1.3);return !hidden&&look!==0&&(Math.sign(dx)===Math.sign(look)||Math.abs(dx)<70)&&dist<520*s+120}
+function guards(dt){if(sc!==S.dock||!GD.on){if(A.g.os)setVol('os',0,.2);return}
+ hidden=crouch&&S.dock.hide.some(h=>Math.hypot(cx-h[0],cy-h[1])<85*K*Math.max(.55,S.dock.height(cy)/400));$('crouch').textContent=crouch?(hidden?'HIDDEN':'STAND'):'CROUCH';$('crouch').classList.toggle('safe',crouch&&hidden);
  if(q||busy||!ctl)return;
- const [gx,gy]=gPos(),s=S.dock.height(gy)/400;
- if(G.st==='walk'){G.d+=G.dirn*(55+60*s)*dt;if(G.d>=GLEN||G.d<=0){G.d=Math.max(0,Math.min(GLEN,G.d));G.st='pause';G.t=2.2}}
- else if(G.st==='pause'){G.t-=dt;if(G.t<=0){G.dirn*=-1;G.st='walk'}}
- if(A.g.os)setVol('os',.06+.12*s,.3);
- // the guard looks the way it walks, and toward the camera while it stops
- const look=G.st==='pause'?(G.dirn>0?-1:1):-G.dirn,dx=cx-gx,dy=cy-gy,dist=Math.hypot(dx,dy*1.3),facing=Math.sign(dx)===Math.sign(look)||Math.abs(dx)<90;
- const sees=!hidden&&facing&&dist<520*s+120;
- G.sight=sees?G.sight+dt:Math.max(0,G.sight-dt*1.5);$('hurt').style.opacity=Math.min(.8,G.sight*1.1);
- if(G.sight>.9)spotted()}
-async function spotted(){busy=true;ctl=false;tx=null;document.body.classList.add('hidectl');G.st='pause';G.t=99;oneShot('bell',.55);await wait(1300);await fadeTo(1,700);$('hurt').style.opacity=0;
- enter('dock');setCrouch(false);G.d=GLEN*.2;G.dirn=1;G.st='walk';G.sight=0;await wait(500);await fadeTo(0,700);document.body.classList.remove('hidectl');busy=false;ctl=true}
+ const Lg=GD.L,[lx,ly]=lPos(),ls=S.dock.height(ly)/400;
+ if(Lg.st==='walk'){Lg.d+=Lg.dirn*(50+55*ls)*dt;if(Lg.d>=LLEN||Lg.d<=0){Lg.d=Math.max(0,Math.min(LLEN,Lg.d));Lg.st='work';Lg.t=3.2}}
+ else{Lg.t-=dt;if(Lg.t<=0){Lg.dirn*=-1;Lg.st='walk'}}
+ if(A.g.os)setVol('os',Lg.st==='walk'?.05+.1*ls:0,.3);
+ const lLook=Lg.st==='walk'?(Lg.dirn>0?-1:1):0;
+ Lg.sight=sees(lx,ly,lLook,ls)?Lg.sight+dt:Math.max(0,Lg.sight-dt*1.5);
+ const Wt=GD.Wt,ws=S.dock.height(Wt.y)/400;Wt.t-=dt;if(Wt.t<=0){Wt.look=Wt.look?0:-1;Wt.t=Wt.look?4.2:3.4}
+ Wt.sight=sees(Wt.x,Wt.y,Wt.look,ws*1.1)?Wt.sight+dt:Math.max(0,Wt.sight-dt*1.5);
+ const sg=Math.max(Lg.sight,Wt.sight);$('hurt').style.opacity=Math.min(.8,sg*1.1);
+ if(sg>.9)spotted()}
+async function spotted(){busy=true;ctl=false;tx=null;document.body.classList.add('hidectl');GD.L.st='work';GD.L.t=99;oneShot('bell',.55);await wait(1300);await fadeTo(1,700);$('hurt').style.opacity=0;
+ enter('dock');setCrouch(false);resetGuards();await wait(500);await fadeTo(0,700);document.body.classList.remove('hidectl');busy=false;ctl=true}
+function resetGuards(){GD.on=true;Object.assign(GD.L,{d:LLEN*.1,dirn:1,st:'walk',t:0,sight:0});Object.assign(GD.Wt,{look:0,t:2.5,sight:0})}
 
-// ---------- fights in the tunnels ----------
-const FIGHT={on:false,n:0,E:[],hp:0,cd:0,flareT:0,flareX:0,flareY:0,t:0,radio:false,last:0};
-const SPAWN={1:[[[700,110],[760,250]],[[1000,620],[880,520]]],2:[[[130,230],[260,330]],[[760,250],[700,330]],[[130,300],[300,420]]]};
-function startFight(n){FIGHT.on=true;FIGHT.n=n;FIGHT.hp=0;FIGHT.downs=0;FIGHT.cd=0;FIGHT.flareT=0;FIGHT.t=0;FIGHT.radio=false;
- FIGHT.E=SPAWN[n].map(([a,b],i)=>({x:a[0]*K,y:a[1]*K,tx:b[0]*K,ty:b[1]*K,hp:3,st:'in',t:0,cd:1.2+i*.7,stag:0,flash:0,a:0,slot:i%2?1:-1,dead:0}));
- document.body.classList.add('infight');$('act').textContent='SWING';updFlare();music('m_fight',.3,.8);A.g.heart=A.g.heart||loopSnd('heart',0);setVol('heart',.4,.5);
- if(n===1)setTimeout(()=>{if(FIGHT.on&&!q)voiceLine('Crew',"There he is!")},600)}
-function endFight(){FIGHT.on=false;document.body.classList.remove('infight');$('act').textContent='CHECK';$('hurt').style.opacity=0;stopLoop('heart',1);music('m_sneak',.22,2)}
-function updFlare(){$('flare').innerHTML='FLARE<small>'+flares+' left</small>'}
-function voiceLine(w,t){voice(w,t,++lineTok)}
-function swing(){if(FIGHT.cd>0)return;FIGHT.cd=.5;swingT=time;let best=null,bd=1e9;const reach=sc.height(cy)*.62;
- for(const e of FIGHT.E){if(e.dead||e.st==='in'&&e.a<.6)continue;const d=Math.hypot(e.x-cx,(e.y-cy)*1.4);if(d<bd){bd=d;best=e}}
- if(best&&bd<reach){face=best.x>cx?1:-1;dir='side';best.hp--;best.flash=.15;best.stag=.7;best.st='stag';const d=Math.max(1,Math.hypot(best.x-cx,best.y-cy));best.vx=(best.x-cx)/d;best.vy=(best.y-cy)/d;oneShot('whit',.8);
-  if(best.hp<=0){best.dead=1.6;FIGHT.downs=(FIGHT.downs||0)+1}}
- else oneShot('swish',.6)}
-function fireFlare(){if(!FIGHT.on||flares<=0||q||busy||!ctl||FIGHT.flareT>0)return;flares--;updFlare();oneShot('flare',.7);FIGHT.flareT=4;FIGHT.flareX=cx+face*80;FIGHT.flareY=cy-sc.height(cy)*.4;
- for(const e of FIGHT.E)if(!e.dead){e.st='scared';e.t=3.5}}
-$('flare').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fireFlare()});
-addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f')fireFlare()});
-function fight(dt){if(!FIGHT.on||sc.key!==(FIGHT.n===1?'maint':'ladder'))return;if(q||busy||!ctl)return;
- FIGHT.t+=dt;FIGHT.cd=Math.max(0,FIGHT.cd-dt);FIGHT.flareT=Math.max(0,FIGHT.flareT-dt);
- if(time-FIGHT.last>5&&FIGHT.hp>0){FIGHT.hp=Math.max(0,FIGHT.hp-dt*.25)}
- $('hurt').style.opacity=Math.min(.9,FIGHT.hp/5*1.1);setVol('heart',.3+FIGHT.hp*.12,.3);
- const csp=150+sc.height(cy)*.2;
- for(const e of FIGHT.E){const h=sc.height(e.y),s=h/560;e.flash=Math.max(0,e.flash-dt);
-  if(e.dead){e.dead-=dt;continue}
-  if(e.st==='in'){e.a=Math.min(1,e.a+dt*1.5);const dx=e.tx-e.x,dy=e.ty-e.y,d=Math.hypot(dx,dy);if(d<8)e.st='chase';else{e.x+=dx/d*csp*.8*dt;e.y+=dy/d*csp*.8*dt;e.face=dx>0?1:-1}continue}
-  if(e.st==='leave'){const dx=e.tx-e.x,dy=e.ty-e.y,d=Math.hypot(dx,dy);if(d<10){e.a=Math.max(0,e.a-dt*1.5)}else{e.x+=dx/d*csp*.7*dt;e.y+=dy/d*csp*.7*dt;e.face=dx>0?1:-1}continue}
-  if(e.st==='stag'){e.stag-=dt;tryMove(e,e.vx*160*s*dt,e.vy*120*s*dt);if(e.stag<=0)e.st='chase';continue}
-  if(e.st==='scared'){e.t-=dt;const dx=e.x-cx,dy=e.y-cy,d=Math.max(1,Math.hypot(dx,dy));tryMove(e,dx/d*csp*.6*dt,dy/d*csp*.6*dt);e.face=dx>0?-1:1;if(e.t<=0)e.st='chase';continue}
-  if(e.st==='wind'){e.t-=dt;if(e.t<=0){const d=Math.hypot(e.x-cx,(e.y-cy)*1.4);if(d<h*.75){FIGHT.hp++;FIGHT.last=time;oneShot('baton',.85);shake=.25;if(FIGHT.hp>=5){down();return}}e.st='chase';e.cd=1.3+Math.random()*.9}continue}
-  // chase: hold a spot beside Cole
-  e.cd-=dt;const gx=cx+e.slot*h*.42,gy=cy+(e.slot>0?10:-10)*s,dx=gx-e.x,dy=gy-e.y,d=Math.hypot(dx,dy);e.face=cx>e.x?1:-1;
-  if(d>12)tryMove(e,dx/d*Math.min(d,csp*.72*dt),dy/d*Math.min(d,csp*.72*dt));
-  if(d<h*.3&&e.cd<=0){e.st='wind';e.t=.5}}
- // first crew to drop, or a long fight, brings the radio at the ladder
- if(FIGHT.n===2&&!FIGHT.radio&&((FIGHT.downs||0)>=1||FIGHT.t>25))radioCall();
- if(FIGHT.n===1&&FIGHT.E.every(e=>e.hp<=0&&e.dead<=0))win1()}
-function tryMove(e,mx,my){const nx=e.x+mx,ny=e.y+my;if(sc.walk(nx,ny)){e.x=nx;e.y=ny}else if(sc.walk(nx,e.y))e.x=nx;else if(sc.walk(e.x,ny))e.y=ny}
+// ---------- blood ----------
+const BL=[],DEC=[];
+function blood(x,y,base,dirx,n,s){for(let i=0;i<n;i++){const a=(Math.random()-.5)*1.4-.35,sp=(260+Math.random()*520)*s;BL.push({x,y,vx:Math.cos(a)*sp*dirx,vy:Math.sin(a)*sp-120*s,r:(4+Math.random()*7)*s,fy:base+(Math.random()-.3)*40*s,t:0})}}
+function bloodStep(dt){for(let i=BL.length-1;i>=0;i--){const b=BL[i];b.t+=dt;b.vy+=1500*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.y>=b.fy&&b.vy>0){if(DEC.length<90)DEC.push({x:b.x,y:b.fy,r:b.r*(1.2+Math.random()),a:.85});BL.splice(i,1)}}}
+
+// ---------- Cole in a fight ----------
+const C={st:'idle',t:0,combo:0,queued:false,hitDone:false,hp:0,last:-9,iv:0,dcd:0,dx:0,dy:0};
+const MAXHP=6,SWD=[.48,.42,.56];
+let hs=0;
+function startSwing(n){C.st='swing';C.t=0;C.combo=n;C.queued=false;C.hitDone=false;oneShot('swish',.5);
+ // turn toward the closest enemy in front or behind
+ let best=null,bd=1e9;for(const e of FIGHT.E){if(!alive(e))continue;const d=Math.hypot(e.x-cx,(e.y-cy)*1.6);if(d<bd){bd=d;best=e}}
+ if(best&&bd<sc.height(cy)*1.3){face=best.x>=cx?1:-1}dir='side';
+ if(n===3&&Math.random()<.6)bark('Grunt',pick(['Hah!','Hyah!']),.8)}
+function swing(){if(!FIGHT.on||busy||q)return;
+ if(C.st==='idle')startSwing(1);
+ else if(C.st==='swing'&&C.t>SWD[C.combo-1]*.35&&C.combo<3)C.queued=true}
+function dodge(){if(!FIGHT.on||busy||q||C.dcd>0||C.st==='hurt'||C.st==='down')return;
+ let ddx=-face,ddy=0;const jl=Math.hypot(jx,jy);if(jl>.3){ddx=jx/jl;ddy=jy/jl}else{let best=null,bd=1e9;for(const e of FIGHT.E){if(!alive(e))continue;const d=Math.hypot(e.x-cx,e.y-cy);if(d<bd){bd=d;best=e}}if(best){const d=Math.max(1,bd);ddx=(cx-best.x)/d;ddy=(cy-best.y)/d*.6}}
+ C.st='dodge';C.t=0;C.iv=.38;C.dcd=.7;C.dx=ddx;C.dy=ddy;if(Math.abs(ddx)>.2)face=ddx>0?-1:1;dir='side';oneShot('dodge',.7)}
+function coleHit(dmg,e){if(C.iv>0||C.st==='down')return;C.hp+=dmg;C.last=time;shake=.3;oneShot(e.big?'pipe':'baton',.85);bark('Grunt',pick(['Agh!','Ugh!','Hngh!']),.85);
+ blood(cx,cy-sc.height(cy)*.75,cy,e.x<cx?1:-1,8,sc.height(cy)/560);
+ if(C.hp>=MAXHP){C.st='down';C.t=0;setTimeout(down,900);return}
+ if(C.hp>=MAXHP-2&&Math.random()<.4)setTimeout(()=>bark('Cole',"Get off me!"),350);
+ C.st='hurt';C.t=0;C.iv=.5;face=e.x>=cx?1:-1;dir='side'}
+function coleStep(dt){C.iv=Math.max(0,C.iv-dt);C.dcd=Math.max(0,C.dcd-dt);
+ if(FIGHT.on&&time-C.last>4&&C.hp>0)C.hp=Math.max(0,C.hp-dt*.35);
+ if(C.st==='swing'){const D=SWD[C.combo-1];C.t+=dt;
+  if(!C.hitDone&&C.t>=D*.52){C.hitDone=true;doHits()}
+  if(C.t>=D){if(C.queued&&C.combo<3)startSwing(C.combo+1);else{C.st='idle';C.combo=0}}}
+ else if(C.st==='hurt'){C.t+=dt;if(C.t>.36)C.st='idle'}
+ else if(C.st==='dodge'){C.t+=dt;const h=sc.height(cy),sp=h*1.7*(1-C.t/.4);const nx=cx+C.dx*sp*dt,ny=cy+C.dy*sp*.7*dt;if(sc.walk(nx,ny)){cx=nx;cy=ny}else if(sc.walk(nx,cy))cx=nx;if(C.t>.4)C.st='idle'}
+ else if(C.st==='down'){C.t+=dt}}
+function doHits(){const h=sc.height(cy),reach=h*.78;let any=false;
+ for(const e of FIGHT.E){if(!alive(e)||e.st==='in'&&e.a<.7)continue;const dx=e.x-cx,dy=e.y-cy;if(dx*face<-h*.12||Math.abs(dx)>reach||Math.abs(dy)>h*.24)continue;
+  any=true;const fin=C.combo===3,dmg=fin?2:1;e.hp-=dmg;e.flash=.12;
+  const s=sc.height(e.y)/560;blood(e.x-face*h*.05,e.y-sc.height(e.y)*.78*(e.big?1.25:1),e.y,face,fin?22:12,s);oneShot('crunch',.8);if(Math.random()<.55)oneShot('groan',.5,.08);
+  if(e.hp<=0){e.st='down';e.t=0;e.vx=face;oneShot('bodyfall',.7,.35);FIGHT.downs++;if(Math.random()<.45)setTimeout(()=>bark('Cole',pick(["Stay down!","Come on!"])),300)}
+  else if(!e.big||fin){e.st='stag';e.t=0;e.kb=(fin?1.6:1)*face;if(FIGHT.tok===e)FIGHT.tok=null}}
+ if(any){hs=C.combo===3?.13:.07;shake=Math.max(shake,C.combo===3?.28:.16)}}
 async function down(){busy=true;ctl=false;tx=null;document.body.classList.add('hidectl');oneShot('thud',.7);$('hurt').style.opacity=1;await fadeTo(1,900);
- const n=FIGHT.n;flares=Math.max(flares,n===1?3:2);enter(n===1?'maint':'ladder');if(n===1){[cx,cy]=[245*K,380*K]}else{[cx,cy]=[420*K,560*K]}dir='back';
- FIGHT.on=false;startFight(n);FIGHT.downs=0;await wait(400);$('hurt').style.opacity=0;await fadeTo(0,700);document.body.classList.remove('hidectl');busy=false;ctl=true}
-async function win1(){FIGHT.on=false;busy=true;await wait(700);endFight();fight1Done=true;await sayP([['Cole',"Fuck. Keep moving."]]);busy=false}
-async function radioCall(){FIGHT.radio=true;busy=true;tx=null;await wait(400);oneShot('chirp',.4);
+ const k=FIGHT.key;FIGHT.on=false;enter(k);if(k==='maint')[cx,cy]=[245*K,380*K];dir='back';C.st='idle';C.hp=0;
+ if(hasFlare)flares=Math.max(flares,2);updFlare();startFight(k,true);await wait(400);$('hurt').style.opacity=0;await fadeTo(0,700);document.body.classList.remove('hidectl');busy=false;ctl=true}
+
+// ---------- the crew ----------
+const FIGHT={on:false,key:'',E:[],tok:null,flareT:0,flareX:0,flareY:0,t:0,downs:0,radio:false,bigIn:false};
+const alive=e=>e.hp>0&&e.st!=='leave'&&e.st!=='down';
+const WAVES={
+ tunA:[{from:[790,175],to:[640,330]}],
+ valve:[{from:[800,255],to:[720,390]},{from:[960,630],to:[820,520]}],
+ maint:[{from:[700,110],to:[760,260]},{from:[1000,620],to:[880,520]},{from:[790,200],to:[640,330]}],
+ ladder:[{from:[130,230],to:[270,340]},{from:[760,250],to:[700,340]},{from:[130,300],to:[300,430]}]};
+function mkE(w,i,big){return {x:w.from[0]*K,y:w.from[1]*K,tx:w.to[0]*K,ty:w.to[1]*K,hp:big?10:4,max:big?10:4,big,st:'in',t:0,a:0,cd:1+i*.8,flash:0,slot:i,face:-1,kb:0}}
+function startFight(k,retry){FIGHT.on=true;FIGHT.key=k;FIGHT.tok=null;FIGHT.flareT=0;FIGHT.t=0;FIGHT.downs=0;FIGHT.radio=false;FIGHT.bigIn=false;C.hp=0;C.st='idle';
+ FIGHT.E=WAVES[k].map((w,i)=>mkE(w,i,false));
+ document.body.classList.add('infight');$('act').textContent='SWING';updFlare();music('m_fight',.3,.8);A.g.heart=A.g.heart||loopSnd('heart',0);setVol('heart',.3,.5);
+ setGoal(k==='maint'?'Fight. Use the flare if they crowd you':'Fight');
+ const b={tunA:"He's awake!",valve:"Down here!",maint:null,ladder:"Get him!"}[k];
+ setTimeout(()=>{if(!FIGHT.on)return;if(k==='maint')voiceLine('Crew',"There he is!");else if(b)bark('Crew',b,.85)},500)}
+function endFight(){FIGHT.on=false;FIGHT.tok=null;document.body.classList.remove('infight');$('act').textContent='CHECK';$('hurt').style.opacity=0;stopLoop('heart',1);music('m_sneak',.22,2);C.st='idle';C.hp=0}
+function updFlare(){$('flare').innerHTML='FLARE<small>'+flares+' left</small>';document.body.classList.toggle('hasflare',hasFlare)}
+function voiceLine(w,t){voice(w,t,++lineTok)}
+function fireFlare(){if(!FIGHT.on||!hasFlare||flares<=0||q||busy||!ctl||FIGHT.flareT>0)return;flares--;updFlare();oneShot('flare',.7);FIGHT.flareT=4;FIGHT.flareX=cx+face*80;FIGHT.flareY=cy-sc.height(cy)*.4;
+ for(const e of FIGHT.E)if(alive(e)){e.st='scared';e.t=3.5;if(FIGHT.tok===e)FIGHT.tok=null}}
+$('flare').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fireFlare()});
+$('dodge').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dodge()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f')fireFlare();if(k==='shift'||k==='q')dodge()});
+function tryMove(e,mx,my){const nx=e.x+mx,ny=e.y+my;if(sc.walk(nx,ny)){e.x=nx;e.y=ny}else if(sc.walk(nx,e.y))e.x=nx;else if(sc.walk(e.x,ny))e.y=ny}
+function fight(dt){if(!FIGHT.on||sc.key!==FIGHT.key)return;if(q||busy||!ctl)return;
+ FIGHT.t+=dt;FIGHT.flareT=Math.max(0,FIGHT.flareT-dt);
+ $('hurt').style.opacity=Math.min(.92,C.hp/MAXHP*1.15);setVol('heart',.25+C.hp*.09,.3);
+ const csp=150+sc.height(cy)*.2;
+ if(FIGHT.tok&&!['wind','strike','recover'].includes(FIGHT.tok.st))FIGHT.tok=null;
+ for(const e of FIGHT.E){const h=sc.height(e.y)*(e.big?1.25:1),s=h/560;e.flash=Math.max(0,e.flash-dt);
+  if(e.st==='down'){e.t+=dt;continue}
+  if(e.st==='in'){e.a=Math.min(1,e.a+dt*1.5);const dx=e.tx-e.x,dy=e.ty-e.y,d=Math.hypot(dx,dy);if(d<8)e.st='chase';else{e.x+=dx/d*csp*.85*dt;e.y+=dy/d*csp*.85*dt;e.face=dx>0?1:-1}continue}
+  if(e.st==='leave'){const dx=e.tx-e.x,dy=e.ty-e.y,d=Math.hypot(dx,dy);if(d<10){e.a=Math.max(0,e.a-dt*1.5)}else{e.x+=dx/d*csp*.7*dt;e.y+=dy/d*csp*.7*dt;e.face=dx>0?1:-1}continue}
+  if(e.st==='stag'){e.t+=dt;tryMove(e,e.kb*(1-e.t/.45)*260*s*dt,0);if(e.t>.45){e.st='chase';e.cd=.6+Math.random()*.6}continue}
+  if(e.st==='scared'){e.t-=dt;const dx=e.x-cx,dy=e.y-cy,d=Math.max(1,Math.hypot(dx,dy));tryMove(e,dx/d*csp*.6*dt,dy/d*csp*.6*dt);e.face=dx>0?-1:1;if(e.t<=0)e.st='chase';continue}
+  if(e.st==='wind'){e.t+=dt;e.face=cx>=e.x?1:-1;if(e.t>=(e.big?.85:.6)){e.st='strike';e.t=0;const d=Math.hypot(e.x-cx,(e.y-cy)*1.5);if(d<h*.62)coleHit(e.big?2:1,e);else oneShot('swish',.4)}continue}
+  if(e.st==='strike'){e.t+=dt;if(e.t>.22){e.st='recover';e.t=0}continue}
+  if(e.st==='recover'){e.t+=dt;if(e.t>(e.big?.6:.45)){e.st='chase';e.cd=1+Math.random()*.9;if(FIGHT.tok===e)FIGHT.tok=null}continue}
+  // chase: the one holding the token closes in; the rest circle at a distance
+  e.cd-=dt;const mine=FIGHT.tok===null||FIGHT.tok===e;const side=e.x<cx?-1:1;
+  const ring=mine&&e.cd<=0?h*.42:h*(.85+.25*(e.slot%2));const gx=cx+side*ring,gy=cy+((e.slot%3)-1)*28*s,dx=gx-e.x,dy=gy-e.y,d=Math.hypot(dx,dy);e.face=cx>=e.x?1:-1;
+  if(d>10)tryMove(e,dx/d*Math.min(d,csp*(e.big?.55:.75)*dt),dy/d*Math.min(d,csp*.6*dt));
+  if(mine&&e.cd<=0&&Math.abs(e.x-cx)<h*.55&&Math.abs(e.y-cy)<h*.2&&C.st!=='down'){FIGHT.tok=e;e.st='wind';e.t=0}}
+ // the ladder brings a big man after two go down, and Vance calls it off when he is hurt
+ if(FIGHT.key==='ladder'){
+  if(!FIGHT.bigIn&&FIGHT.downs>=2){FIGHT.bigIn=true;bigEntrance()}
+  const bg=FIGHT.E.find(e=>e.big);if(bg&&!FIGHT.radio&&bg.hp<=5)radioCall()}
+ if(FIGHT.key!=='ladder'&&FIGHT.E.every(e=>e.st==='down'&&e.t>1.2))winFight()}
+async function bigEntrance(){const e=mkE({from:[760,240],to:[700,360]},3,true);e.cd=2;FIGHT.E.push(e);await wait(900);busy=true;await sayP([['Big guy',"Stay down, Briggs."],['Cole',"Oh, you gotta be kidding me."]]);busy=false}
+async function winFight(){const k=FIGHT.key;FIGHT.on=false;busy=true;await wait(800);endFight();DONE[k]=true;
+ if(k==='tunA'){await sayP([['Cole',"Who the hell are these guys?"]]);setGoal('Find a way out')}
+ else if(k==='valve'){setGoal('Keep moving')}
+ else if(k==='maint'){await sayP([['Cole',"Fuck. Keep moving."]]);setGoal('Keep moving')}
+ busy=false}
+async function radioCall(){FIGHT.radio=true;busy=true;tx=null;await wait(500);oneShot('chirp',.4);
  await sayP([['Vance',"Leave him."],['Crew leader',"Ma'am, he saw the—"],['Vance',"I know what he saw. He's under contract. Leave him."]]);
- for(const e of FIGHT.E)if(!e.dead){e.st='leave';e.tx=130*K;e.ty=235*K}
- $('hurt').style.opacity=0;await wait(2600);endFight();fight2Done=true;busy=false}
+ for(const e of FIGHT.E)if(alive(e)||e.st==='stag'||e.st==='wind'||e.st==='strike'||e.st==='recover'){e.st='leave';e.tx=130*K;e.ty=235*K}
+ $('hurt').style.opacity=0;await wait(2600);endFight();DONE.ladder=true;setGoal('Climb out');busy=false}
 
 // ---------- valves ----------
 async function turnValve(i){if(!steamOn)return;busy=true;tx=null;oneShot('valve',.7);await wait(2300);
- if(i!==1){oneShot('bang',.8);shake=.3;await wait(500);busy=false;wrongTries++;await sayP([['Cole',"Wrong line."]]);if(wrongTries>=2&&!S.valve.spots[0].seen)S.valve.spots[0].pulse=1;return}
- busy=false;await sayP([['Cole',"Give it a minute to bleed off."]]);steamOn=false;setVol('steam',0,2.2)}
+ if(i!==1){oneShot('bang',.8);shake=.3;await wait(500);busy=false;wrongTries++;await sayP([['Cole',"Wrong line."]]);return}
+ busy=false;await sayP([['Cole',"Give it a minute to bleed off."]]);steamOn=false;setVol('steam',0,2.2);
+ await wait(1400);busy=true;await sayP([['Cole',"They heard that."]]);busy=false;startFight('valve')}
 
 // ---------- input ----------
-const key={};let tx=null,ty=null,shake=0,swingT=-9;
+const key={};let tx=null,ty=null,shake=0;
 addEventListener('keydown',e=>{key[e.key.toLowerCase()]=1;if(e.key.toLowerCase()==='e'||e.key===' ')act()});addEventListener('keyup',e=>key[e.key.toLowerCase()]=0);
 let jx=0,jy=0,pid=null;const pad=$('pad'),knob=$('knob');
 function padMove(e){const r=pad.getBoundingClientRect();let dx=e.clientX-(r.left+65),dy=e.clientY-(r.top+65);const L=Math.hypot(dx,dy),m=50;if(L>m){dx*=m/L;dy*=m/L}knob.style.transform=`translate(${dx}px,${dy}px)`;jx=dx/m;jy=dy/m;tx=null}
@@ -279,8 +356,8 @@ const end=e=>{if(e.pointerId===pid)padReset()};pad.addEventListener('pointerup',
 addEventListener('pointerup',end);addEventListener('pointercancel',end);
 pad.addEventListener('touchend',e=>{if(!e.touches.length||![...e.touches].some(t=>t.target===pad||pad.contains(t.target)))padReset()});pad.addEventListener('touchcancel',padReset);
 addEventListener('blur',padReset);document.addEventListener('visibilitychange',padReset);
-cv.addEventListener('pointerdown',e=>{if(!ctl||q||!sc)return;const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
- if(FIGHT.on){for(const en of FIGHT.E){if(en.dead)continue;const h=sc.height(en.y);if(Math.abs(x-en.x)<h*.25&&y<en.y&&y>en.y-h){const d=Math.hypot(en.x-cx,(en.y-cy)*1.4);if(d<sc.height(cy)*.62){swing();return}[tx,ty]=[en.x-Math.sign(en.x-cx)*h*.35,en.y];return}}}
+cv.addEventListener('pointerdown',e=>{if(!ctl||q||!sc)return;const r=cv.getBoundingClientRect();const x=((e.clientX-r.left)/r.width*W-W/2)/CAM.z+CAM.x,y=((e.clientY-r.top)/r.height*H-H/2)/CAM.z+CAM.y;
+ if(FIGHT.on){for(const en of FIGHT.E){if(!alive(en))continue;const h=sc.height(en.y);if(Math.abs(x-en.x)<h*.3&&y<en.y+20&&y>en.y-h){if(Math.abs(en.x-cx)<sc.height(cy)*.8&&Math.abs(en.y-cy)<h*.3){face=en.x>=cx?1:-1;swing();return}[tx,ty]=[en.x-Math.sign(en.x-cx||1)*h*.4,en.y];return}}}
  for(const s of sc.spots){if(!avail(s))continue;if(Math.hypot(x-s.mx,y-s.my)<80){[tx,ty]=s.pts[0];return}for(const p of s.pts){if(Math.hypot(x-p[0],y-p[1])<s.r*1.4){[tx,ty]=p;return}}}
  for(const e of (sc.exits||[])){const t=e.tap;if(x>=t[0]&&x<=t[2]&&y>=t[1]&&y<=t[3]){tx=e.x;ty=e.y;return}}
  for(const h of (sc.hide||[]))if(Math.hypot(x-h[0],y-h[1])<90){[tx,ty]=h;return}
@@ -291,10 +368,11 @@ $('crouch').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagat
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='c'&&ctl&&!q&&sc===S.dock)setCrouch(!crouch)});
 
 // ---------- dialogue ----------
+// ---------- dialogue ----------
 const dlg=$('dlg'),por=$('por'),who=$('who'),line=$('line');
 let q=null,qi=0,after=null,lastClose=0;
 function say(lines,fn){padReset();tx=null;q=lines;qi=0;after=fn||null;show()}
-const VO={"Cole|Barely. Heading back empty.": "vo/v_cole_00.mp3","Cole|It's two blocks, Darlene.": "vo/v_cole_01.mp3","Cole|Three in the morning. Who the hell's loading a van at three in the morning?": "vo/v_cole_02.mp3","Cole|No plates. Engine's still warm.": "vo/v_cole_03.mp3","Cole|That's her. The girl from the news.": "vo/v_cole_04.mp3","Cole|Eligible. Same word as Maya's file.": "vo/v_cole_05.mp3","Cole|What are you doing to her?": "vo/v_cole_06.mp3","Cole|Okay. Get up. Get up.": "vo/v_cole_07.mp3","Cole|That'll do.": "vo/v_cole_08.mp3","Cole|Walk through that and I'm cooked.": "vo/v_cole_09.mp3","Cole|Give it a minute to bleed off.": "vo/v_cole_10.mp3","Cole|Wrong line.": "vo/v_cole_11.mp3","Cole|Somebody's ready for a bad night.": "vo/v_cole_12.mp3","Cole|Cracked flange. Follow it back. It drops behind the middle one.": "vo/v_cole_13.mp3","Cole|Something on the ground by the van.": "vo/v_cole_14.mp3","Cole|They moved my fucking truck.": "vo/v_cole_15.mp3","Cole|Not going out there empty-handed.": "vo/v_cole2_00.mp3","Cole|Gotta be something useful in here.": "vo/v_cole2_01.mp3","Cole|Fuck. Keep moving.": "vo/v_cole2_02.mp3","Cole|Shit. Here they come.": "vo/v_cole2_03.mp3","Note|Drive safe, Mr. Briggs. See you Thursday.": "vo/v_note_00.mp3","Dispatch|Unit 7. You still breathing out there?": "vo/v_darl_00.mp3","Dispatch|Stay off Industrial Parkway. Water main broke, the whole thing's under a foot of water.": "vo/v_darl_01.mp3","Dispatch|It's your truck, honey.": "vo/v_darl_02.mp3","Voice|He saw. Take him downstairs. Finish it.": "vo/v_man_00.mp3","Voice|She's not here.": "vo/v_man_01.mp3","Crew leader|Ma'am, he saw the\u2014": "vo/v_man_02.mp3","Second voice|She said not this one.": "vo/v_man2_00.mp3","Crew|Check the east side.": "vo/v_crew_00.mp3","Crew|There he is!": "vo/v_crew_01.mp3","Crew|Put him down!": "vo/v_crew_02.mp3","Vance|Leave him.": "vo/v_vance_00.mp3","Vance|I know what he saw. He's under contract. Leave him.": "vo/v_vance_01.mp3"};
+const VO={"Cole|Barely. Heading back empty.": "vo/v_cole_00.mp3","Cole|It's two blocks, Darlene.": "vo/v_cole_01.mp3","Cole|Three in the morning. Who the hell's loading a van at three in the morning?": "vo/v_cole_02.mp3","Cole|No plates. Engine's still warm.": "vo/v_cole_03.mp3","Cole|That's her. The girl from the news.": "vo/v_cole_04.mp3","Cole|Eligible. Same word as Maya's file.": "vo/v_cole_05.mp3","Cole|What are you doing to her?": "vo/v_cole_06.mp3","Cole|Okay. Get up. Get up.": "vo/v_cole_07.mp3","Cole|That'll do.": "vo/v_cole_08.mp3","Cole|Walk through that and I'm cooked.": "vo/v_cole_09.mp3","Cole|Give it a minute to bleed off.": "vo/v_cole_10.mp3","Cole|Wrong line.": "vo/v_cole_11.mp3","Cole|Somebody's ready for a bad night.": "vo/v_cole_12.mp3","Cole|Cracked flange. Follow it back. It drops behind the middle one.": "vo/v_cole_13.mp3","Cole|Something on the ground by the van.": "vo/v_cole_14.mp3","Cole|They moved my fucking truck.": "vo/v_cole_15.mp3","Cole|Not going out there empty-handed.": "vo/v_cole2_00.mp3","Cole|Gotta be something useful in here.": "vo/v_cole2_01.mp3","Cole|Fuck. Keep moving.": "vo/v_cole2_02.mp3","Cole|Shit. Here they come.": "vo/v_cole2_03.mp3","Note|Drive safe, Mr. Briggs. See you Thursday.": "vo/v_note_00.mp3","Dispatch|Unit 7. You still breathing out there?": "vo/v_darl_00.mp3","Dispatch|Stay off Industrial Parkway. Water main broke, the whole thing's under a foot of water.": "vo/v_darl_01.mp3","Dispatch|It's your truck, honey.": "vo/v_darl_02.mp3","Voice|He saw. Take him downstairs. Finish it.": "vo/v_man_00.mp3","Voice|She's not here.": "vo/v_man_01.mp3","Crew leader|Ma'am, he saw the\u2014": "vo/v_man_02.mp3","Second voice|She said not this one.": "vo/v_man2_00.mp3","Crew|Check the east side.": "vo/v_crew_00.mp3","Crew|There he is!": "vo/v_crew_01.mp3","Crew|Put him down!": "vo/v_crew_02.mp3","Vance|Leave him.": "vo/v_vance_00.mp3","Vance|I know what he saw. He's under contract. Leave him.": "vo/v_vance_01.mp3","Cole|Whoa! Shit!": "vo/v_cole3_00.mp3","Cole|Hey! Hey, kid!": "vo/v_cole3_01.mp3","Cole|Hey! Let her go!": "vo/v_cole3_02.mp3","Cole|They took her around back.": "vo/v_cole3_03.mp3","Cole|They heard that.": "vo/v_cole3_04.mp3","Cole|Who the hell are these guys?": "vo/v_cole3_05.mp3","Cole|Come on!": "vo/v_cole3_06.mp3","Cole|Stay down!": "vo/v_cole3_07.mp3","Cole|Get off me!": "vo/v_cole3_08.mp3","Cole|Oh, you gotta be kidding me.": "vo/v_cole3_09.mp3","Grunt|Agh!": "vo/v_grunt_00.mp3","Grunt|Ugh!": "vo/v_grunt_01.mp3","Grunt|Hngh!": "vo/v_grunt_02.mp3","Grunt|Hah!": "vo/v_grunt_03.mp3","Grunt|Hyah!": "vo/v_grunt_04.mp3","Crew|He's awake!": "vo/v_crew2_00.mp3","Crew|Get him!": "vo/v_crew2_01.mp3","Crew|Down here!": "vo/v_crew2_02.mp3","Crew|Over here!": "vo/v_crew2_03.mp3","Big guy|Stay down, Briggs.": "vo/v_big_00.mp3"};
 const VB={};let vox=null,lineDone=true,lineTok=0;
 function endLine(tok,ms=0){setTimeout(()=>{if(tok===lineTok){lineDone=true;$('tap').style.opacity=.5}},ms)}
 async function loadVO(f){if(VB[f])return VB[f];try{const r=await fetch(f);VB[f]=await A.ctx.decodeAudioData(await r.arrayBuffer())}catch(e){}return VB[f]}
@@ -311,15 +389,7 @@ const sayP=l=>new Promise(r=>say(l,r));
 function fadeTo(o,ms=1400){$('fade').style.transition=`opacity ${ms}ms`;$('fade').style.opacity=o;return wait(ms)}
 async function caption(t,ms=2600){const c=$('caption');c.textContent=t;c.style.opacity=1;await wait(ms);c.style.opacity=0;await wait(1000)}
 
-// ---------- checking ----------
-function act(){if(q||!ctl||busy||performance.now()-lastClose<500)return;
- if(FIGHT.on){swing();return}
- if(!near)return;const sp=near;
- if(sp.use){sp.use();return}
- if(sp.end){({dock:windowScene,ladder:climb,dawn:endLevel})[sc.key]();return}
- if(sp.seen){if(sp.again)say([['Cole',sp.again,sp.againImg]]);return}
- sp.seen=true;prog=0;say(sp.lines,()=>{if(sp.fn)sp.fn()})}
-
+// ---------- title ----------
 // ---------- title ----------
 const tt=$('title'),trc=$('train'),trg=trc.getContext('2d');let titleOn=true,tdrops=[],titleStarted=false;
 async function titleMusic(){startSound();if(titleStarted)return;await ready;try{await A.ctx.resume()}catch(e){}if(A.ctx.state!=='running'||titleStarted)return;titleStarted=true;$('tsnd').style.display='none';if(titleOn&&!A.g.music){music('dread',.22,2.5);A.g.trn=loopSnd('rain',0);setVol('trn',.12,2)}}
@@ -351,17 +421,33 @@ function cutLoop(now){if(!cutOn)return;requestAnimationFrame(cutLoop);const dt=M
  const eb=.55+.25*Math.sin(cutT*9)*Math.random()+(dragging>0?.9:0),er=7+(dragging>0?6:0);const eg=cg.createRadialGradient(TIP[0],TIP[1],0,TIP[0],TIP[1],er*3);eg.addColorStop(0,`rgba(255,190,90,${Math.min(1,eb)})`);eg.addColorStop(.35,`rgba(255,90,20,${.5*Math.min(1,eb)})`);eg.addColorStop(1,'rgba(255,60,0,0)');cg.fillStyle=eg;cg.fillRect(TIP[0]-er*3,TIP[1]-er*3,er*6,er*6);
  cg.globalCompositeOperation='source-over'}
 
+// ---------- checking ----------
+function act(){if(q||!ctl||busy||performance.now()-lastClose<500)return;
+ if(FIGHT.on){swing();return}
+ if(!near)return;const sp=near;
+ if(sp.use){sp.use();return}
+ if(sp.end){({dock:windowScene,ladder:climb,dawn:endLevel})[sc.key]();return}
+ if(sp.seen){if(sp.again)say([['Cole',sp.again,sp.againImg]]);return}
+ sp.seen=true;prog=0;say(sp.lines,()=>{if(sp.fn)sp.fn()})}
+
 // ---------- story flow ----------
+function still(src){const s=$('still');if(src){s.src=src;s.style.display='block'}else s.style.display='none'}
 async function intro(){document.body.classList.add('hidectl');await ready;stopLoop('music',.6);
  await fadeTo(1,10);await caption('Thursday, 2:51 a.m.');
  const cut=$('cut');cut.style.display='block';cutOn=true;cutT=0;cutLast=performance.now();requestAnimationFrame(cutLoop);await fadeTo(0,900);
  A.g.cab=loopSnd('cab',.25);music('drive',.11,1.5);await wait(1800);
  await sayP([['Dispatch',"Unit 7. You still breathing out there?"],['Cole',"Barely. Heading back empty."],['Dispatch',"Stay off Industrial Parkway. Water main broke, the whole thing's under a foot of water."],['Cole',"It's two blocks, Darlene."],['Dispatch',"It's your truck, honey."]]);
- await wait(1500);await sayP([['Cole',"Three in the morning. Who the hell's loading a van at three in the morning?"]]);
- await fadeTo(1);cut.style.display='none';cutOn=false;stopLoop('cab',.3);stopLoop('music',.6);await caption('Halcyon Biotech, service entrance');
- dockStart();await fadeTo(0);document.body.classList.remove('hidectl');ctl=true}
-function dockStart(){enter('dock');showCole=true;dim=0;G.on=true;G.d=GLEN*.2;G.dirn=1;G.st='walk';A.g.rain=A.g.rain||loopSnd('rain',0);setVol('rain',.2,1.5);music('m_sneak',.18,3);A.g.steps=A.g.steps||loopSnd('steps',0);A.g.os=A.g.os||loopSnd('osteps',0)}
-async function windowScene(){busy=true;ctl=false;tx=null;G.on=false;setVol('os',0,.3);document.body.classList.add('hidectl');
+ await wait(1400);
+ // a girl runs into the headlights
+ oneShot('screech',.8);stopLoop('music',.2);const fl=$('flash');fl.style.transition='none';fl.style.opacity=.9;still('l3_girl.jpg');cutOn=false;
+ setTimeout(()=>{fl.style.transition='opacity .5s';fl.style.opacity=0},60);A.g.rain=loopSnd('rain',.18);
+ await wait(900);await sayP([['Cole',"Whoa! Shit!"],['Cole',"Hey! Hey, kid!"],['Cole',"Hey! Let her go!"]]);
+ $('fade').style.transition='none';$('fade').style.opacity=1;oneShot('osteps',.5);await wait(700);still('l3_empty.jpg');stopLoop('cab',.3);await fadeTo(0,500);
+ await wait(1200);await sayP([['Cole',"They took her around back."]]);
+ await fadeTo(1);cut.style.display='none';still(null);await caption('Halcyon Biotech, service alley');
+ dockStart();await fadeTo(0);document.body.classList.remove('hidectl');ctl=true;setGoal('Follow her. Stay out of sight')}
+function dockStart(){enter('dock');showCole=true;dim=0;resetGuards();A.g.rain=A.g.rain||loopSnd('rain',0);setVol('rain',.2,1.5);music('m_sneak',.18,3);A.g.steps=A.g.steps||loopSnd('steps',0);A.g.os=A.g.os||loopSnd('osteps',0)}
+async function windowScene(){busy=true;ctl=false;tx=null;GD.on=false;setVol('os',0,.3);document.body.classList.add('hidectl');setGoal('');
  await fadeTo(1,700);sc={bg:'win',spots:[],walk:()=>false,height:()=>400,name:'The window',key:'win'};showCole=false;stopLoop('music',1.5);setVol('rain',.08,1);await fadeTo(0,900);
  await wait(1500);await sayP([['Cole',"What are you doing to her?"]]);
  await wait(700);oneShot('bell',.7);await wait(2600);
@@ -371,26 +457,29 @@ async function windowScene(){busy=true;ctl=false;tx=null;G.on=false;setVol('os',
 async function wakeTunnels(){enter('tunA');showCole=true;dim=0;[cx,cy]=[470*K,470*K];dir='front';wakeT=time;
  A.g.steps=A.g.steps||loopSnd('steps',0);A.g.drip=A.g.drip||loopSnd('drip',0);setVol('drip',.35,2);music('m_sneak',.22,3);
  $('fade').style.transition='opacity 2.4s';$('fade').style.opacity=0;await wait(2600);
- await sayP([['Cole',"Okay. Get up. Get up."]]);document.body.classList.remove('hidectl');busy=false;ctl=true}
-async function climb(){busy=true;ctl=false;tx=null;document.body.classList.add('hidectl');oneShot('steps',.4);await fadeTo(1,1200);stopLoop('drip',1);stopLoop('music',1);oneShot('manhole',.8);await wait(2600);
- enter('dawn');showCole=true;[cx,cy]=sc.start;dir='side';face=1;A.g.rain=loopSnd('rain',0);setVol('rain',.1,2);music('home',.14,4);await fadeTo(0,1600);document.body.classList.remove('hidectl');busy=false;ctl=true}
-async function endLevel(){if(ending)return;ending=true;busy=true;ctl=false;tx=null;document.body.classList.add('hidectl');
+ await sayP([['Cole',"Okay. Get up. Get up."]]);document.body.classList.remove('hidectl');busy=false;ctl=true;setGoal('Find something to fight with')}
+async function climb(){busy=true;ctl=false;tx=null;document.body.classList.add('hidectl');setGoal('');oneShot('steps',.4);await fadeTo(1,1200);stopLoop('drip',1);stopLoop('music',1);oneShot('manhole',.8);await wait(2600);
+ enter('dawn');showCole=true;[cx,cy]=sc.start;dir='side';face=1;A.g.rain=loopSnd('rain',0);setVol('rain',.1,2);music('home',.14,4);await fadeTo(0,1600);document.body.classList.remove('hidectl');busy=false;ctl=true;setGoal('Get to your truck')}
+async function endLevel(){if(ending)return;ending=true;busy=true;ctl=false;tx=null;document.body.classList.add('hidectl');setGoal('');
  await sayP([['Note',"Drive safe, Mr. Briggs. See you Thursday.",'note.jpg'],['Cole',"They moved my fucking truck."]]);
  await fadeTo(1,1400);stopLoop('music',1.2);stopLoop('rain',1);stopLoop('steps',.2);await wait(900);
  const c=$('card');c.querySelector('h1').textContent='END OF LEVEL 3';c.querySelector('h2').textContent='NEXT: HOME';c.querySelector('p').textContent='Thanks for playing.';
  const b=c.querySelector('button');b.textContent='PLAY AGAIN';b.onclick=()=>location.reload();c.style.display='flex';c.style.opacity=1}
 async function jump(j){if(j==='l2'){location.href='level2.html';return}titleMusic();await hideTitle();await ready;stopLoop('music',.4);
- if(j==='dock'){dockStart();ctl=true}
+ const tun=()=>{A.g.steps=loopSnd('steps',0);A.g.drip=loopSnd('drip',.35)};
+ if(j==='dock'){dockStart();ctl=true;setGoal('Follow her. Stay out of sight')}
  else if(j==='tunnels'){document.body.classList.add('hidectl');await fadeTo(1,10);await wakeTunnels()}
- else if(j==='fight'){hasWrench=true;steamOn=false;for(const sp of S.tunA.spots)sp.seen=true;enter('maint');A.g.steps=loopSnd('steps',0);A.g.drip=loopSnd('drip',.35);ctl=true;music('m_sneak',.22,2)}
- else if(j==='ladder'){hasWrench=true;steamOn=false;fight1Done=true;S.maint.spots[0].seen=true;flares=2;enter('ladder');A.g.steps=loopSnd('steps',0);A.g.drip=loopSnd('drip',.35);ctl=true;onEnter('ladder')}}
+ else if(j==='fight'){hasWrench=true;steamOn=false;DONE.tunA=DONE.valve=true;for(const sp of S.tunA.spots)sp.seen=true;enter('maint');tun();ctl=true;music('m_sneak',.22,2);onEnter('maint')}
+ else if(j==='ladder'){hasWrench=true;hasFlare=true;steamOn=false;DONE.tunA=DONE.valve=DONE.maint=true;S.maint.spots[0].seen=true;flares=2;updFlare();enter('ladder');tun();ctl=true;onEnter('ladder')}}
 document.querySelectorAll('#jump button').forEach(b=>b.addEventListener('click',()=>jump(b.dataset.j)));
 
 // ---------- loop ----------
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;if(!sc)return;
+let TS=1;function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/1000)*TS;last=now;time+=dt;if(!sc)return;
  let moving=false;
- if(ctl&&!q&&!busy&&sc.spots){
+ if(hs>0){hs-=dt;draw(false);return}
+ const canMove=C.st==='idle'||!FIGHT.on;
+ if(ctl&&!q&&!busy&&sc.spots&&canMove){
   let mx=(key.d||key.arrowright?1:0)-(key.a||key.arrowleft?1:0)+jx,my=(key.s||key.arrowdown?1:0)-(key.w||key.arrowup?1:0)+jy;
   if(Math.abs(mx)+Math.abs(my)>.15)tx=null;
   if(tx!==null){const dx=tx-cx,dy=ty-cy,d=Math.hypot(dx,dy);if(d<6)tx=null;else{mx=dx/d;my=dy/d}}
@@ -399,57 +488,86 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    if(sc.walk(nx,ny)){cx=nx;cy=ny}else if(sc.walk(nx,cy)&&Math.abs(mx)>.2)cx=nx;else if(sc.walk(cx,ny)&&Math.abs(my)>.2)cy=ny;else{const st=sp*dt;let ok=false;
     for(const k of [.6,1,1.5,2.2])for(const sg of [1,-1]){if(ok)break;if(Math.abs(mx)>=Math.abs(my)){if(sc.walk(nx,cy+sg*k*st)){cx=nx;cy+=sg*k*st;ok=true}}else{if(sc.walk(cx+sg*k*st,ny)){cy=ny;cx+=sg*k*st;ok=true}}}
     if(!ok)tx=null}
-   if(Math.abs(my)>Math.abs(mx)*1.3)dir=my>0?'front':'back';else{dir='side';face=mx>0?1:-1}moving=true}
+   if(FIGHT.on){dir='side';if(Math.abs(mx)>.15)face=mx>0?1:-1}
+   else if(Math.abs(my)>Math.abs(mx)*1.3)dir=my>0?'front':'back';else{dir='side';face=mx>0?1:-1}moving=true}
   near=null;let best=1e9;if(!FIGHT.on)for(const s of sc.spots){if(!avail(s))continue;const d=spotDist(s,cx,cy);if(d<s.r&&d<best){best=d;near=s}}
-  for(const e of (sc.exits||[]))if(Math.hypot(cx-e.x,cy-e.y)<e.r){if(e.lock&&e.lock()){[cx,cy]=e.back;tx=null;if(!FIGHT.on&&(!e.warned||time-e.warned>3)){e.warned=time;say([['Cole',e.lockLine]])}break}doorTo(e);break}
+  for(const e of (sc.exits||[]))if(Math.hypot(cx-e.x,cy-e.y)<e.r){if(FIGHT.on||(e.lock&&e.lock())){[cx,cy]=e.back;tx=null;if(!FIGHT.on&&(!e.warned||time-e.warned>3)){e.warned=time;say([['Cole',e.lockLine]])}break}doorTo(e);break}
   prog+=dt}else near=null;
- guard(dt);fight(dt);shake=Math.max(0,shake-dt);
+ if(FIGHT.on&&!q)coleStep(dt);
+ guards(dt);fight(dt);bloodStep(dt);shake=Math.max(0,shake-dt);
+ for(const d of DEC)d.a=Math.max(.35,d.a-dt*.02);
  if(sc.key==='valve'){steamA=steamOn?1:Math.max(0,steamA-dt/3)}
  if(A.ctx)setVol('steps',moving?.4:0,.06);
  draw(moving)}
 const glow=(x,y,r,c,a)=>{const gr=g.createRadialGradient(x,y,1,x,y,r);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)};
-function drawPerson(spr,x,y,h,frame,flip,filter,shadow=true,alpha=1,sy=1,bob=0){if(!spr.complete||!spr.naturalWidth)return;const fw=spr.naturalWidth/NF,w=h*fw/spr.naturalHeight;
+function drawPerson(spr,x,y,h,frame,flip,filter,shadow=true,alpha=1,sy=1,bob=0,body=1){if(!spr.complete||!spr.naturalWidth)return;const fw=spr.naturalWidth/NF,th=h/body,w=th*fw/spr.naturalHeight;
  g.save();g.globalAlpha=alpha;
- if(shadow){g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(x,y,w*.42,w*.12,0,0,7);g.fill()}
- g.translate(x,y-bob);g.scale(flip,1);g.filter=filter;g.drawImage(spr,frame*fw,0,fw,spr.naturalHeight,-w/2,-h*sy,w,h*sy);g.filter='none';g.restore()}
+ if(shadow){const sw=h*.2;g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(x,y,sw,sw*.28,0,0,7);g.fill()}
+ g.translate(x,y-bob);g.scale(flip,1);g.filter=filter;g.drawImage(spr,frame*fw,0,fw,spr.naturalHeight,-w/2,-th*sy,w,th*sy);g.filter='none';g.restore()}
+const CAM={z:1,x:W/2,y:H/2};
+function camStep(){const tz=FIGHT.on&&sc.key===FIGHT.key?1.45:1;CAM.z+=(tz-CAM.z)*.06;const h=sc.height?sc.height(cy):300;let x=CAM.z>1.01?cx:W/2,y=CAM.z>1.01?cy-h*.45:H/2;
+ const hw=W/2/CAM.z,hh=H/2/CAM.z;x=Math.max(hw,Math.min(W-hw,x));y=Math.max(hh,Math.min(H-hh,y));CAM.x+=(x-CAM.x)*.12;CAM.y+=(y-CAM.y)*.12;CAM.x=Math.max(hw,Math.min(W-hw,CAM.x));CAM.y=Math.max(hh,Math.min(H-hh,CAM.y))}
 function draw(moving){
- const bg=IMG[sc.bg];g.save();if(shake>0)g.translate((Math.random()-.5)*24*shake/.3,(Math.random()-.5)*16*shake/.3);
+ const bg=IMG[sc.bg];g.save();camStep();if(shake>0)g.translate((Math.random()-.5)*28*shake/.3,(Math.random()-.5)*18*shake/.3);g.translate(W/2,H/2);g.scale(CAM.z,CAM.z);g.translate(-CAM.x,-CAM.y);
  const outside=sc.key==='dock'||sc.key==='dawn'||sc.key==='win';
  const wk=wakeT>=0?cl((time-wakeT)/4):1;
  g.filter=`brightness(${(outside?1.05:1.2)-dim}) contrast(1.05)`+(wk<1?` blur(${(1-wk)*10}px)`:'');if(bg.complete)g.drawImage(bg,0,0,W,H);
  if(sc.key==='valve'&&steamA>0&&IMG.steam.complete){g.globalAlpha=steamA*(.93+.07*Math.sin(time*9));g.drawImage(IMG.steam,0,0,W,H);g.globalAlpha=1}
  g.filter='none';
+ // blood on the floor
+ for(const d of DEC){g.fillStyle=`rgba(90,0,4,${d.a})`;g.beginPath();g.ellipse(d.x,d.y,d.r*1.6,d.r*.55,0,0,7);g.fill()}
  g.globalCompositeOperation='screen';
  if(sc.key==='win')glow(1650,140,180,'255,40,40',.16+.08*Math.sin(time*3));
  if(sc.key==='dock'){glow(310*K,100*K,90,'255,190,110',.18);glow(965*K,410*K,120,'255,150,40',.25+.2*Math.max(0,Math.sin(time*6)))}
  if(sc.key==='tunA'&&!hasWrench)glow(170*K,320*K,60,'255,255,255',.22+.18*Math.sin(time*3));
  if(FIGHT.on&&FIGHT.flareT>0){const a=Math.min(1,FIGHT.flareT)*(.8+.2*Math.random());glow(FIGHT.flareX,FIGHT.flareY,900,'255,40,20',.42*a);glow(FIGHT.flareX,FIGHT.flareY,60,'255,220,200',.9*a)}
  g.globalCompositeOperation='source-over';
+ // the wristband glints on the ground until Cole picks it up
+ for(const s of sc.spots||[]){if(!s.glint||s.seen)continue;const p=.5+.5*Math.sin(time*4);g.save();g.globalCompositeOperation='lighter';glow(s.mx,s.my,46,'255,255,255',.25+.35*p);g.translate(s.mx,s.my);g.rotate(time*.8);g.fillStyle=`rgba(255,255,255,${.5+.5*p})`;for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(0,-26-8*p);g.lineTo(3,0);g.lineTo(-3,0);g.fill()}g.restore()}
  // valve tags
  if(sc.key==='valve'){for(const s of sc.spots){if(!s.tag)continue;const on=near===s;g.save();g.font='600 26px Oswald,sans-serif';const tw=g.measureText(s.n).width;g.globalAlpha=on?1:.55;g.fillStyle='rgba(240,232,210,.92)';g.fillRect(s.tag[0]-tw/2-10,s.tag[1]+44,tw+20,38);g.fillStyle='#2a1a10';g.textAlign='center';g.fillText(s.n,s.tag[0],s.tag[1]+72);g.restore()}}
  // item glow
  if(ctl&&near&&!q&&(!near.seen||near.use)){const pu=.5-.5*Math.cos(time*2.6),gl=g.createRadialGradient(near.mx,near.my,2,near.mx,near.my,80);gl.addColorStop(0,`rgba(255,235,205,${.22+.38*pu})`);gl.addColorStop(.45,`rgba(255,225,190,${.08+.16*pu})`);gl.addColorStop(1,'rgba(255,235,200,0)');g.save();g.globalCompositeOperation='lighter';g.fillStyle=gl;g.fillRect(near.mx-80,near.my-80,160,160);g.restore()}
  // late hint
- if(ctl&&!FIGHT.on&&prog>20&&sc.spots){let hs=null,hd=1e9;for(const s2 of sc.spots){if(s2.seen||s2.use||s2.end||!avail(s2))continue;const d=spotDist(s2,cx,cy);if(d<hd){hd=d;hs=s2}}
-  if(!hs&&sc.key==='valve'&&steamOn)hs=sc.spots[2];
-  if(!hs){const ex=(sc.exits||[]).find(e=>!(e.lock&&e.lock()));if(ex)hs={mx:ex.x,my:ex.y-120}}
-  if(!hs)hs=sc.spots.find(s2=>s2.end&&avail(s2));
-  if(hs){const fa=Math.min(1,(prog-20)/3),pu=.5-.5*Math.cos(time*2);g.save();g.globalAlpha=fa*pu*.8;g.fillStyle='#bff6ff';g.shadowColor='#33e4ff';g.shadowBlur=20;g.translate(hs.mx,hs.my);g.rotate(Math.PI/4);g.fillRect(-8,-8,16,16);g.restore()}}
+ if(ctl&&!FIGHT.on&&prog>20&&sc.spots){let hs2=null,hd=1e9;for(const s2 of sc.spots){if(s2.seen||s2.use||s2.end||!avail(s2))continue;const d=spotDist(s2,cx,cy);if(d<hd){hd=d;hs2=s2}}
+  if(!hs2&&sc.key==='valve'&&steamOn)hs2=sc.spots[2];
+  if(!hs2){const ex=(sc.exits||[]).find(e=>!(e.lock&&e.lock()));if(ex)hs2={mx:ex.x,my:ex.y-120}}
+  if(!hs2)hs2=sc.spots.find(s2=>s2.end&&avail(s2));
+  if(hs2){const fa=Math.min(1,(prog-20)/3),pu=.5-.5*Math.cos(time*2);g.save();g.globalAlpha=fa*pu*.8;g.fillStyle='#bff6ff';g.shadowColor='#33e4ff';g.shadowBlur=20;g.translate(hs2.mx,hs2.my);g.rotate(Math.PI/4);g.fillRect(-8,-8,16,16);g.restore()}}
  // people, back to front
  const people=[];
- if(showCole&&sc.spots){const spr=SH[dir],hid=sc===S.dock&&hidden,sw=time-swingT<.25;people.push({y:cy,f:()=>{drawPerson(spr,cx,cy,sc.height(cy),moving?Math.floor(time*(crouch?6:9))%NF:(dir==='side'?(sw?6:3):0),dir==='side'?face:1,`brightness(${(outside?.9:.85)-(hid?.3:0)}) saturate(.9)`,true,1,crouch?.66:1);
-   if(sw&&FIGHT.on){const h=sc.height(cy),p=(time-swingT)/.25;g.save();g.strokeStyle=`rgba(255,240,220,${.55*(1-p)})`;g.lineWidth=10;g.beginPath();g.arc(cx+face*h*.12,cy-h*.62,h*.42,face>0?-1.3+p*1.6:Math.PI+1.3-p*1.6,face>0?-.9+p*1.6:Math.PI+.9-p*1.6,face<0);g.stroke();g.restore()}}})}
- if(sc===S.dock&&G.on){const [gx,gy]=gPos(),h=S.dock.height(gy)*1.04,walking=G.st==='walk',spr=walking?RS.side:RS.front;
-  people.push({y:gy,f:()=>{if(G.sight>0){g.save();g.globalCompositeOperation='screen';glow(gx,gy-h*.8,120,'255,60,60',Math.min(.5,G.sight*.6));g.restore()}drawPerson(spr,gx,gy,h,walking?Math.floor(time*7)%NF:0,walking?G.dirn*-1:1,'brightness(.78) saturate(1)',true,1,1,walking?Math.abs(Math.sin(time*7*Math.PI/4))*h*.01:0)}})}
- if(FIGHT.on||FIGHT.E.some(e=>e.dead>0||e.st==='leave'))for(const e of FIGHT.E){if(e.dead<=0&&e.hp<=0)continue;const h=sc.height(e.y)*1.05,s=h/560,walking=['in','chase','scared','leave'].includes(e.st);const side=true,fl=e.face||1;
-  const al=(e.st==='in'||e.st==='leave'?e.a:1)*(e.hp<=0?Math.max(0,e.dead/1.6):1),sy=e.hp<=0?Math.max(.25,e.dead/1.6):1;
-  people.push({y:e.y,f:()=>{g.save();g.globalAlpha=al;g.globalCompositeOperation='screen';glow(e.x+fl*h*.55,e.y+20*s,200*s,'235,240,255',.18);glow(e.x+fl*h*.22,e.y-h*.43,30*s,'255,255,255',e.st==='wind'?1:.65);g.restore();
-   drawPerson(CS.side,e.x,e.y,h,walking?Math.floor(time*8)%NF:(e.st==='wind'?6:3),fl,e.flash>0?'brightness(2.2)':(e.st==='wind'?'brightness(.8) sepia(.4) saturate(2)':'brightness(.65) saturate(.85)'),true,al,sy,walking?Math.abs(Math.sin(time*8*Math.PI/4))*h*.012:0)}})}
+ if(showCole&&sc.spots){const hid=sc===S.dock&&hidden,h=sc.height(cy),flt=`brightness(${(outside?.9:.85)-(hid?.3:0)}) saturate(.9)`+(C.iv>0&&C.st==='hurt'?' sepia(.6) hue-rotate(-30deg) saturate(3)':'');
+  people.push({y:cy,f:()=>{
+   if(FIGHT.on&&C.st==='swing'){const D=SWD[C.combo-1],fr=Math.min(7,Math.floor(C.t/D*8));drawPerson(CW.swing,cx,cy,h,fr,face,flt,true,1,1,0,BODY.swing);
+    if(fr>=3&&fr<=5){const p=(C.t/D-.375)/.375;g.save();g.globalCompositeOperation='lighter';g.strokeStyle=`rgba(255,230,200,${.35*(1-p)})`;g.lineWidth=h*.06;g.beginPath();const ax=cx+face*h*.1,ay=cy-h*.72;if(face>0)g.arc(ax,ay,h*.5,-1.9+p*.4,-.1+p*.9);else g.arc(ax,ay,h*.5,Math.PI+1.9-p*.4,Math.PI+.1-p*.9,true);g.stroke();g.restore()}}
+   else if(FIGHT.on&&C.st==='hurt')drawPerson(CW.hurt,cx,cy,h,Math.min(2,Math.floor(C.t/.12)),face,flt,true,1,1,0,BODY.hurt);
+   else if(FIGHT.on&&C.st==='dodge')drawPerson(CW.hurt,cx,cy,h,3+Math.min(4,Math.floor(C.t/.08)),face,flt,true,.85,1,0,BODY.hurt);
+   else if(FIGHT.on&&C.st==='down')drawPerson(CW.hurt,cx,cy,h,2,face,flt,true,Math.max(0,1-C.t),1,0,BODY.hurt);
+   else{const set=hasWrench?CW:SH,spr=set[dir];drawPerson(spr,cx,cy,h,moving?Math.floor(time*(crouch?6:9))%NF:(dir==='side'?3:0),dir==='side'?face:1,flt,true,1,crouch?.66:1)}}})}
+ if(sc===S.dock&&GD.on){
+  const Lg=GD.L,[lx,ly]=lPos(),lh=S.dock.height(ly)*1.04,walking=Lg.st==='walk';
+  people.push({y:ly,f:()=>{if(Lg.sight>0){g.save();g.globalCompositeOperation='screen';glow(lx,ly-lh*.8,120,'255,60,60',Math.min(.5,Lg.sight*.6));g.restore()}drawPerson(walking?RS.side:RS.back,lx,ly,lh,walking?Math.floor(time*7)%NF:0,walking?(Lg.dirn>0?-1:1):1,'brightness(.78)',true,1,1,walking?Math.abs(Math.sin(time*7*Math.PI/4))*lh*.01:0)}});
+  const Wt=GD.Wt,wh=S.dock.height(Wt.y)*1.04;
+  people.push({y:Wt.y,f:()=>{g.save();g.globalCompositeOperation='screen';glow(Wt.x+(Wt.look?-wh*.22:wh*.12),Wt.y-wh*.42,170,'255,170,80',.35+.05*Math.sin(time*7));if(Wt.look)glow(Wt.x-wh*1.1,Wt.y,260,'255,170,80',.12);if(Wt.sight>0)glow(Wt.x,Wt.y-wh*.8,120,'255,60,60',Math.min(.5,Wt.sight*.6));g.restore();
+   drawPerson(Wt.look?RS.side:RS.back,Wt.x,Wt.y,wh,0,Wt.look?-1:1,'brightness(.8)',true)}})}
+ for(const e of FIGHT.E){if(e.st==='down'&&e.t>4)continue;const h=sc.height(e.y)*1.05*(e.big?1.25:1),s=h/560,walking=['in','chase','scared','leave'].includes(e.st),fl=e.face||1;
+  const al=(e.st==='in'||e.st==='leave'?e.a:1)*(e.st==='down'?Math.max(0,1-(e.t-3)):1);if(al<=0)continue;
+  const base=e.big?'brightness(.42) sepia(.35) contrast(1.2)':'brightness(.65) saturate(.85)';const flt=e.flash>0?'brightness(2.4)':(e.st==='wind'?(e.big?'brightness(.6) sepia(.7) saturate(2.5)':'brightness(.85) sepia(.5) saturate(2.2)'):base);
+  let spr=CS.side,fr=walking?Math.floor(time*8)%NF:3,body=1;
+  if(e.st==='wind'){spr=CS.fight;fr=e.t<.15?0:1;body=BODY.fight}
+  else if(e.st==='strike'){spr=CS.fight;fr=e.t<.08?2:3;body=BODY.fight}
+  else if(e.st==='recover'){spr=CS.fight;fr=3;body=BODY.fight}
+  else if(e.st==='stag'){spr=CS.fight;fr=e.t<.2?4:5;body=BODY.fight}
+  else if(e.st==='down'){spr=CS.fight;fr=Math.min(7,5+Math.floor(e.t/.25));body=BODY.fight}
+  people.push({y:e.y,f:()=>{if(e.st!=='down'){g.save();g.globalAlpha=al;g.globalCompositeOperation='screen';glow(e.x+fl*h*.55,e.y+20*s,200*s,'235,240,255',.16);const tel=e.st==='wind';glow(e.x+fl*h*.2,e.y-h*.45,(tel?90:30)*s,'255,255,255',tel?.6+.4*Math.sin(time*40):.6);if(tel)glow(e.x,e.y-h*.5,h*.6,'255,40,40',.18);g.restore()}
+   drawPerson(spr,e.x,e.y,h,fr,fl,flt,true,al,1,walking?Math.abs(Math.sin(time*8*Math.PI/4))*h*.012:0,body)}})}
  people.sort((a,b)=>a.y-b.y).forEach(p=>p.f());
- const vg=g.createRadialGradient(910,560,420,910,560,1150);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${outside?.45:.6})`);g.fillStyle=vg;g.fillRect(-40,-40,W+80,H+80);
+ // blood in the air
+ for(const b of BL){g.fillStyle='rgba(150,0,8,.9)';g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill()}
+ g.setTransform(1,0,0,1,0,0);const vg=g.createRadialGradient(910,560,420,910,560,1150);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${outside?.45:.6})`);g.fillStyle=vg;g.fillRect(-40,-40,W+80,H+80);
  g.restore()}
 requestAnimationFrame(loop);
-window.__L3={get:()=>({sc:sc&&sc.key,cx:cx/K,cy:cy/K,ctl,busy,q:!!q,line:q?q[qi][1]:'',hasWrench,steamOn,fight:FIGHT.on,n:FIGHT.n,hp:FIGHT.hp,E:FIGHT.E.map(e=>({x:e.x/K,y:e.y/K,hp:e.hp,st:e.st})),fight1Done,fight2Done,G:{...G},hidden,ending,flares}),go:(x,y)=>{cx=x*K;cy=y*K;tx=null},act:()=>act(),crouch:v=>setCrouch(v),flare:()=>fireFlare(),god:()=>{FIGHT.hp=-99}};
+window.__L3={get:()=>({sc:sc&&sc.key,cx:cx/K,cy:cy/K,ctl,busy,q:!!q,line:q?q[qi][1]:'',hasWrench,steamOn,fight:FIGHT.on,key:FIGHT.key,hp:C.hp,cst:C.st,E:FIGHT.E.map(e=>({x:e.x/K,y:e.y/K,hp:e.hp,st:e.st,big:e.big})),DONE:{...DONE},L:{...GD.L},Wt:{look:GD.Wt.look,sight:GD.Wt.sight},hidden,ending,flares,goal:goalTxt}),go:(x,y)=>{cx=x*K;cy=y*K;tx=null},act:()=>act(),swing:()=>swing(),dodge:()=>dodge(),crouch:v=>setCrouch(v),flare:()=>fireFlare(),god:()=>{C.hp=-99},face:f=>{face=f},slow:v=>{TS=v}};
 }
 </script>
 </body>
