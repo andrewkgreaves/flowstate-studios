@@ -171,7 +171,7 @@ const S={
    {n:'Truck',mx:880,my:445,pts:[[770,478],[760,455]],r:85,again:"Better than nothing.",lines:[["Cole","Better than nothing."]],fn:()=>{hasIron=true;setGoal('Follow her. Stay out of sight')}},
    {n:'Wristband',mx:232,my:468,pts:[[250,470],[230,440]],r:85,glint:.45,again:"Eligible. Same word as Maya's file.",againImg:'band.jpg',lines:[["Cole","That's her. The girl from the news.",'band.jpg'],["Cole","Eligible. Same word as Maya's file.",'band.jpg']]},
    {n:'Van',mx:505,my:226,pts:[[505,262]],r:85,glint:.45,again:"No plates. Engine's still warm.",lines:[["Cole","No plates. Engine's still warm."]]},
-   {n:'Door',mx:310,my:145,pts:[[312,222],[290,232]],r:85,lock:()=>!screamed,end:true,lines:[]}],
+   {n:'Window',mx:310,my:145,pts:[[312,222],[290,232]],r:85,lock:()=>!GD.clear,end:true,lines:[]}],
   hide:[[630,258],[285,312],[822,294],[555,414],[770,455],[460,414]]},
  tunA:{bg:'tunA',name:'Steam tunnels',start:[470,470],face:1,dir:'front',walk:(x,y)=>inPoly(x,y,POLY.tunA),height:y=>150+cl((y-470)/554)*470,
   spots:[{n:'Wrench',mx:150,my:325,pts:[[300,455],[330,400]],r:85,again:"That'll do.",lines:[["Cole","That'll do."]],fn:async()=>{hasWrench=true;busy=true;await wait(500);await sayP([['Crew',"Check the east side."]]);await wait(900);busy=false;startFight('tunA')}}],
@@ -240,6 +240,8 @@ function lLook(){const L=GD.L;return L.fall>=0||L.st!=='walk'?0:lFace()}
 function guards(dt){if(sc!==S.dock||!GD.on){if(A.g.os)setVol('os',0,.2);return}
  hidden=crouch&&S.dock.hide.some(h=>Math.hypot(cx-h[0],cy-h[1])<90*K*Math.max(.55,S.dock.height(cy)/400));$('crouch').textContent=crouch?(hidden?'HIDDEN':'STAND'):'CROUCH';$('crouch').classList.toggle('safe',crouch&&hidden);
  for(const gd of [GD.L,GD.Wt])if(gd.fall>=0)gd.fall+=dt;
+ runners(dt);if(GD.R){$('hurt').style.opacity=0;if(!screamed){}}
+ if(GD.R)return;
  if(q||busy||!ctl)return;
  const Lg=GD.L;
  if(Lg.fall<0){const [lx,ly]=lPos(),ls=S.dock.height(ly)/400;
@@ -260,7 +262,22 @@ function guards(dt){if(sc!==S.dock||!GD.on){if(A.g.os)setVol('os',0,.2);return}
  if(!screamed&&inPoly(cx,cy,STAIRS)){screamed=true;screamNow()}
  // no going in empty-handed
  if(!hasIron){const ax=760*K,ay=468*K,d=Math.hypot(cx-ax,cy-ay),R=230*K;if(d>R){cx=ax+(cx-ax)/d*(R-4);cy=ay+(cy-ay)/d*(R-4);tx=null;if(time-ironWarn>3){ironWarn=time;say([['Cole',"Not without something in my hand."]])}}}}
-async function screamNow(){busy=true;tx=null;oneShot('scream_in',.75);shake=.2;await wait(2600);await sayP([['Cole',"Hang on, kid. I'm coming."]]);busy=false;setGoal('Get to the door')}
+const RUNP=sk([[385,392],[200,410],[180,404],[92,298],[180,276],[285,246],[318,218]]);
+function runner(x,y,path){return {x,y,path,i:0,gone:false}}
+async function screamNow(){busy=true;tx=null;setCrouch(true);oneShot('scream_in',.75);shake=.2;$('hurt').style.opacity=0;GD.Wt.sight=GD.L.sight=0;
+ // both guards drop what they are doing and run for the door
+ GD.R=[];const L=GD.L;
+ if(L.fall<0&&L.st!=='inside'){const [lx,ly]=lPos(),i=lSeg();GD.R.push(runner(lx,ly,LPATH.slice(i+1)))}
+ const Wt=GD.Wt;if(Wt.fall<0){const p=[[Wt.x,Wt.y-0.01]].concat(Wt.x>460*K&&Wt.y<300*K?[[620*K,330*K]]:[]).concat(RUNP);GD.R.push(runner(Wt.x,Wt.y,p.slice(1)))}
+ if(L.fall<0)L.run=true;if(Wt.fall<0)Wt.run=true;
+ setTimeout(()=>bark('Crew',"Somebody's out here!",.5),400);
+ await wait(2600);await sayP([['Cole',"Hang on, kid. I'm coming."]]);busy=false;
+ if(!GD.R.some(r=>!r.gone)){GD.clear=true;setGoal('Look through the window in the door')}else setGoal('Wait for them to go in')}
+function runners(dt){if(!GD.R)return;for(const r of GD.R){if(r.gone)continue;const [px,py]=r.path[r.i],dx=px-r.x,dy=py-r.y,d=Math.hypot(dx,dy),sp=(150+160*S.dock.height(r.y)/400)*dt;
+  if(Math.abs(dx)>2)r.face=Math.sign(dx);
+  if(d<=sp){r.x=px;r.y=py;r.i++;if(r.i>=r.path.length){r.gone=true;oneShot('thud',.35)}}else{r.x+=dx/d*sp;r.y+=dy/d*sp}}
+ if(!GD.clear&&GD.R.every(r=>r.gone)){GD.clear=true;if(!busy)setGoal('Look through the window in the door')}
+ if(GD.clear&&goalTxt==='Wait for them to go in')setGoal('Look through the window in the door')}
 // a takedown is possible from behind or while a guard is turned away
 function takeTarget(){if(!hasIron||sc!==S.dock||!GD.on)return null;const out=[];const Lg=GD.L;
  if(Lg.fall<0&&Lg.st!=='inside'){const [lx,ly]=lPos();out.push({gd:Lg,x:lx,y:ly,look:lLook()})}
@@ -275,7 +292,7 @@ async function takedown(o){busy=true;tx=null;face=o.x>=cx?1:-1;dir='side';TK.t=0
 let caught=0;const CAUGHT=["Hey! Who the fuck are you?","Somebody's out here!","Don't you move!"];
 async function spotted(){busy=true;ctl=false;tx=null;caught++;$('hurt').style.opacity=.6;oneShot('bell',.5);await sayP([['Crew',CAUGHT[(caught-1)%3]]]);document.body.classList.add('hidectl');await fadeTo(1,500);$('hurt').style.opacity=0;
  enter('dock');[cx,cy]=[742*K,470*K];setCrouch(false);resetGuards();await wait(500);await fadeTo(0,700);document.body.classList.remove('hidectl');if(caught===1)await sayP([['Cole',"Too close. Stay out of their light."]]);else bark('Cole',"Too close. Stay out of their light.");busy=false;ctl=true}
-function resetGuards(){GD.on=true;Object.assign(GD.L,{sight:0});if(GD.L.fall<0)Object.assign(GD.L,{d:LLEN*.05,dirn:1,st:'walk',t:0});if(GD.Wt.fall<0)Object.assign(GD.Wt,{x:WPATH[0][0],y:WPATH[0][1],i:0,st:'pause',act:'sweep',look:-1,t:3,sight:0})}
+function resetGuards(){GD.on=true;GD.R=null;GD.clear=false;GD.L.run=GD.Wt.run=false;Object.assign(GD.L,{sight:0});if(GD.L.fall<0)Object.assign(GD.L,{d:LLEN*.05,dirn:1,st:'walk',t:0});if(GD.Wt.fall<0)Object.assign(GD.Wt,{x:WPATH[0][0],y:WPATH[0][1],i:0,st:'pause',act:'sweep',look:-1,t:3,sight:0})}
 // view cones on the ground so you can see where they are looking
 function cone(x,y,look,s,a){if(!look)return;const R=SIGHT(s),ang=look<0?Math.PI:0;g.save();g.globalCompositeOperation='screen';const gr=g.createRadialGradient(x,y,10,x,y,R);gr.addColorStop(0,`rgba(255,180,90,${a})`);gr.addColorStop(1,'rgba(255,180,90,0)');g.fillStyle=gr;g.beginPath();g.moveTo(x,y);g.ellipse(x,y,R,R*.42,0,ang-.62,ang+.62);g.closePath();g.fill();g.restore()}
 
@@ -604,14 +621,15 @@ function draw(moving){
  if(sc===S.dock&&GD.on){
   const Lg=GD.L;
   if(Lg.fall>=0){const x=Lg.fx,y=Lg.fy,hh=hAt(x,y)*1.04;people.push({y,f:()=>drawPerson(CS.fight,x,y,hh,Math.min(7,5+Math.floor(Lg.fall/.18)),Lg.ff,'brightness(.75)',true,1,1,0,BODY.fight)})}
-  else if(Lg.st!=='inside'){const [lx,ly]=lPos(),lh=hAt(lx,ly)*1.04,walking=Lg.st==='walk',lk=lLook();
+  else if(Lg.st!=='inside'&&!Lg.run){const [lx,ly]=lPos(),lh=hAt(lx,ly)*1.04,walking=Lg.st==='walk',lk=lLook();
    people.push({y:ly,f:()=>{cone(lx,ly,lk,S.dock.height(ly)/400,.10);if(Lg.sight>0){g.save();g.globalCompositeOperation='screen';glow(lx,ly-lh*.8,120,'255,60,60',Math.min(.5,Lg.sight*.6));g.restore()}drawPerson(walking?CS.side:CS.back,lx,ly,lh,walking?Math.floor(time*7)%NF:0,walking?lFace():1,'brightness(.78)',true,1,1,walking?Math.abs(Math.sin(time*7*Math.PI/4))*lh*.01:0)}})}
   const Wt=GD.Wt,wh=hAt(Wt.x,Wt.y)*1.04;
   if(Wt.fall>=0)people.push({y:Wt.y,f:()=>drawPerson(CS.fight,Wt.x,Wt.y,wh,Math.min(7,5+Math.floor(Wt.fall/.18)),Wt.ff,'brightness(.75)',true,1,1,0,BODY.fight)});
-  else people.push({y:Wt.y,f:()=>{const wk=Wt.st==='walk',smk=Wt.st!=='walk'&&Wt.act==='smoke';cone(Wt.x,Wt.y,Wt.look,S.dock.height(Wt.y)/400*1.1,.16);g.save();g.globalCompositeOperation='screen';
+  else if(!Wt.run)people.push({y:Wt.y,f:()=>{const wk=Wt.st==='walk',smk=Wt.st!=='walk'&&Wt.act==='smoke';cone(Wt.x,Wt.y,Wt.look,S.dock.height(Wt.y)/400*1.1,.16);g.save();g.globalCompositeOperation='screen';
    if(!smk)glow(Wt.x+(Wt.look||1)*wh*.2,Wt.y-wh*.42,170,'255,170,80',.35+.05*Math.sin(time*7));else glow(Wt.x+wh*.04,Wt.y-wh*.86,40+12*Math.sin(time*2.2),'255,110,40',.35+.25*Math.max(0,Math.sin(time*1.4)));
    if(Wt.sight>0)glow(Wt.x,Wt.y-wh*.8,120,'255,60,60',Math.min(.5,Wt.sight*.6));g.restore();
    drawPerson(Wt.look?CS.side:CS.back,Wt.x,Wt.y,wh,wk?Math.floor(time*7)%NF:0,Wt.look||1,'brightness(.8)',true,1,1,wk?Math.abs(Math.sin(time*7*Math.PI/4))*wh*.01:0)}});
+  for(const r of (GD.R||[])){if(r.gone)continue;const rh=hAt(r.x,r.y)*1.04;people.push({y:r.y,f:()=>drawPerson(CS.side,r.x,r.y,rh,Math.floor(time*13)%NF,r.face||-1,'brightness(.8)',true,1,1,Math.abs(Math.sin(time*13*Math.PI/4))*rh*.015)})}
   for(const k in OCC){const o=OCC[k];people.push({y:o.base,f:()=>{if(o.img.complete)g.drawImage(o.img,o.x,o.y)}})}}
  for(const e of FIGHT.E){if(e.st==='down'&&e.t>4)continue;const h=sc.height(e.y)*1.05*(e.big?1.25:1),s=h/560,walking=['in','chase','scared','leave'].includes(e.st),fl=e.face||1;
   const al=(e.st==='in'||e.st==='leave'?e.a:1)*(e.st==='down'?Math.max(0,1-(e.t-3)):1);if(al<=0)continue;
