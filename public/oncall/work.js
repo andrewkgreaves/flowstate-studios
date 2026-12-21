@@ -158,7 +158,7 @@ function finish(){U.done=1;const g=G();api.sayNow('Cal','Fan\u2019s running, hea
  if(good.length)L.push(`<li><b>Good work:</b> ${good.join(', ')}.</li>`);if(!U.did.verified)L.push(`<li><b>Next time:</b> meter the line side for zero volts after you open the disconnect. Test before you touch.</li>`);
  L.push(`<li><b>Walk-in:</b> ${g.box.toFixed(1)} \u00B0F and coming down. ${g.boxMax>=50?'It got up past 50 \u00B0F, so some of the insulin will have to be checked.':'It never went past 50 \u00B0F. The medicine is safe.'}</li>`);
  $('wSum').innerHTML=`<ul>${L.join('')}</ul>`;setTimeout(()=>{$('wDone').hidden=false},2600)}
-function open(){U.open=1;root.hidden=false;LV.drag=null;PT2.clear();powerUI();document.body.classList.add('working');setTool(U.tool);if(!U.seen){U.seen=1;say('Cal','Panels off. Let\u2019s see what you\u2019re doing.',2.4);say('Dispatch','Hall cameras are clear and the hatch is shut. Nothing can get to you up there. Take your time.',4);say('Cal','Pick a tool. The red circles show where it goes. The disconnect works any time: swipe the handle.',3)}}
+function open(){U.open=1;root.hidden=false;LV.drag=null;PT2.clear();powerUI();document.body.classList.add('working');setTool(U.tool);if(!U.seen){U.seen=1;say('Cal','Panels off. Let\u2019s see what you\u2019re doing.',2.4);say('Dispatch','Hall cameras are clear and the hatch is shut. Nothing can get to you up there. Take your time.',4);say('Cal','Okay. One thing at a time.',2)}}
 function close(fixed){U.open=0;root.hidden=true;document.body.classList.remove('working');api.onClose(fixed&&U.done)}
 powerUI();
 return{open,tick,U,flip,setPower,get isOpen(){return!!U.open}}}
