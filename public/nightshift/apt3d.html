@@ -75,7 +75,7 @@ const P={x:880,y:215,vx:0,vy:0,yaw:-Math.PI/2,ph:0,walk:0,moving:false};
 let busy=true,ctl=false,time=0,flags={},goalTxt='';
 const SPOTS=[
  {id:'bills',x:660,y:390,r:150,label:'LOOK'},
- {id:'coffee',x:230,y:270,r:110,label:'LOOK'},
+ {id:'coffee',x:640,y:115,r:105,label:'LOOK'},
  {id:'photo',x:52,y:402,r:105,label:'LOOK'},
  {id:'door',x:950,y:210,r:95,label:'LOOK',need:()=>flags.tv},
  {id:'maya',x:1380,y:520,r:95,label:'OPEN',need:()=>allDone()}];
@@ -238,7 +238,7 @@ box(2.3,.42,.8,mPlaid,2.3,.21,4.1);box(2.3,.5,.22,mPlaid,2.3,.6,4.45);box(.2,.62
 box(.7,.12,.5,lam({color:0x6e6a62}),1.8,.47,4.0); // a blanket thrown over the seat
 // coffee table, cold coffee
 box(1.3,.08,.7,lam({map:T.cab}),2.3,.42,2.7);for(const[a,b]of[[1.7,2.4],[2.9,2.4],[1.7,3.0],[2.9,3.0]])box(.06,.38,.06,mDark,a,.19,b);
-box(.08,.1,.08,lam({color:0xd8d2c4}),2.55,.51,2.62);box(.3,.03,.22,lam({color:0x7a1c1c}),2.05,.475,2.8);
+box(.3,.03,.22,lam({color:0x7a1c1c}),2.05,.475,2.8);
 // side table with her photo
 box(.6,.6,.7,lam({map:T.cab}),.52,.3,4.02);
 const photoTex=imgTex('photo.jpg');const pf=box(.24,.3,.03,lam({color:0x2a1d12}),.52,.76,3.95);const pp=plane(.2,.25,lam({map:photoTex}),.52,.76,3.967);pp.rotation.y=0;pf.rotation.y=.25;pp.rotation.y=.25;
@@ -248,6 +248,11 @@ box(.55,.02,.4,lam({color:0x595f63}),5.6,.95,.34);box(.6,.02,.55,lam({color:0x1c
 for(const[a,b]of[[7.05,.25],[7.35,.25],[7.05,.45],[7.35,.45]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.01,10),lam({color:0x333333}));c.position.set(a,.965,b);scene.add(c)}
 box(3.1,.7,.35,lam({map:T.cab}),6.4,1.95,.18);
 box(1.0,1.85,.75,lam({map:T.fridge}),8.6,.925,.4);
+// the coffee maker on the counter, the pot half full and the mug beside it
+box(.22,.32,.22,lam({color:0x1b1b1d}),6.35,1.1,.28);box(.22,.04,.26,lam({color:0x1b1b1d}),6.35,1.28,.3);box(.2,.02,.2,lam({color:0x2a2a2c}),6.35,.955,.33);
+{const pot=new THREE.Mesh(new THREE.CylinderGeometry(.075,.08,.14,10),new THREE.MeshLambertMaterial({color:0x2b1a10,transparent:true,opacity:.85}));pot.position.set(6.35,1.035,.36);pot.castShadow=true;scene.add(pot)}
+box(.035,.02,.02,new THREE.MeshBasicMaterial({color:0xff3020}),6.29,1.0,.39,{cast:false});
+{const mug=new THREE.Mesh(new THREE.CylinderGeometry(.045,.04,.1,10),lam({color:0xd8d2c4}));mug.position.set(6.62,1.0,.42);mug.castShadow=true;scene.add(mug);const h=new THREE.Mesh(new THREE.TorusGeometry(.03,.009,5,8),lam({color:0xd8d2c4}));h.position.set(6.67,1.0,.42);scene.add(h)}
 const kettle=box(.16,.18,.16,lam({color:0x4f5a5e}),7.35,1.05,.3);
 // dining table, chairs, bills, the lamp
 const mTab=lam({map:T.cab});
@@ -391,7 +396,7 @@ async function tvScene(){if(flags.tv)return;flags.tv=true;busy=true;
 async function windowBeat(){flags.window=true;busy=true;P.moving=false;
  // a green light sweeps over the roof outside, then the thunder catches up
  for(let i=0;i<30;i++){L.green=Math.sin(i/30*Math.PI)*.9;await wait(33)}L.green=0;await wait(900);play('thunder.mp3',{x:210,y:-200,vol:.55,lp:900,range:900});
- await say([['Cole',"That green. Same as the overpass."],['Cole',"Nothing up there."],['Cole',"Nothing up there, Cole. Get a grip."]]);busy=false}
+ await say([['Cole',"That green. Same as the overpass."],['Cole',"Nothing up there, Cole. Get a grip."]]);busy=false}
 async function hallBeat(){flags.hall=true;await wait(2600);
  // the humming stops dead; then something tries the front door behind him
  A.em.hum.duck=0;musVol(0,.3);ambVol(.35,.4);await wait(2300);play('a/rattle.mp3',{x:955,y:210,vol:1.1,verb:.25});await wait(3800);
