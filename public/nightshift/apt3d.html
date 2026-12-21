@@ -62,9 +62,9 @@ const VO={"Cole|Twenty-three grand. They billed me for her dying.":"vo/c_apt_00.
 const M=v=>v/100;
 // ---------- the floor plan ----------
 // living room and kitchen: x 0..960, y 0..640. Hallway runs off to the right: x 960..1480, y 510..620
-const OBST=[{r:[70,0,350,38]},{r:[345,0,475,70]},{r:[105,355,355,470]},{r:[160,232,300,308]},{r:[15,360,90,445]},{r:[485,0,795,72]},{r:[805,0,915,82]},{c:[660,390,92]}];
+const OBST=[{r:[55,0,330,34]},{r:[345,0,475,70]},{r:[105,355,355,470]},{r:[160,232,300,308]},{r:[15,360,90,445]},{r:[485,0,795,72]},{r:[805,0,915,82]},{c:[660,390,92]}];
 function inRect(x,y,r,p=0){return x>r[0]-p&&x<r[2]+p&&y>r[1]-p&&y<r[3]+p}
-function walkable(x,y){const room=x>28&&x<932&&y>28&&y<612,hall=x>880&&x<1452&&y>532&&y<600;if(!room&&!hall)return false;
+function walkable(x,y){const room=x>28&&x<932&&y>28&&y<612,hall=x>880&&x<1452&&y>532&&y<613;if(!room&&!hall)return false;
  for(const o of OBST){if(o.r&&inRect(x,y,o.r,22))return false;if(o.c&&Math.hypot(x-o.c[0],y-o.c[1])<o.c[2]+20)return false}return true}
 const inHall=()=>P.x>960;
 const RUG=[90,180,385,500],TILE=[480,0,960,245],RUNNER=[960,500,1480,640];
@@ -213,19 +213,20 @@ const run=plane(4.8,.62,lam({map:T.runner}),12.3,.004,5.68,-Math.PI/2);run.mater
 function wallX(x0,x1,z,h=WH,face=1){const w=x1-x0;const m=box(w,h,.16,lam({map:wallTex(w,h)}),(x0+x1)/2,h/2,z+face*-.08);box(w,.12,.02,mTrim,(x0+x1)/2,.06,z+face*.01,{cast:false});return m}
 function wallZ(z0,z1,x,h=WH,face=1){const d=z1-z0;box(.16,h,d,lam({map:wallTex(d,h)}),x+face*-.08,h/2,(z0+z1)/2);box(.02,.12,d,mTrim,x+face*.01,.06,(z0+z1)/2,{cast:false})}
 // back wall with the window hole
-wallX(0,.75,0);wallX(3.45,9.6,0);box(2.7,.85,.16,mWall,2.1,.425,-.08);box(2.7,.1,.16,mWall,2.1,WH-.05,-.08);
+wallX(0,.35,0);wallX(3.45,9.6,0);box(3.1,.62,.16,mWall,1.9,.31,-.08);box(3.1,.1,.16,mWall,1.9,WH-.05,-.08);
 wallZ(0,6.4,0,WH,-1);
 wallZ(0,1.55,9.6);wallZ(2.65,5.1,9.6);box(.16,.35,1.1,mWall,9.68,WH-.175,2.1); // over the front door
 wallX(9.6,14.85,5.1);wallZ(5.1,6.25,14.85);
 box(9.6,.3,.16,mWall,4.8,.15,6.48);box(5.25,.3,.16,mWall,12.22,.15,6.33); // cut-down front walls
 // window: frame, cross bars (they throw the shadow grid), sill, city and rain outside
 const mFrame=lam({color:0x2b2420});
-box(2.7,.08,.12,mFrame,2.1,.89,0);box(2.7,.08,.12,mFrame,2.1,2.5,0);box(.08,1.7,.12,mFrame,.79,1.7,0);box(.08,1.7,.12,mFrame,3.41,1.7,0);box(.05,1.6,.06,mFrame,2.1,1.7,0);box(2.6,.05,.06,mFrame,2.1,1.7,0);
-box(2.8,.05,.25,mTrim,2.1,.86,.08);
-plane(5,2.6,new THREE.MeshBasicMaterial({map:T.city,fog:false}),2.1,1.6,-1.2);
-const rainGlass=plane(2.6,1.6,new THREE.MeshBasicMaterial({map:T.rain,transparent:true,opacity:.55,depthWrite:false}),2.1,1.7,.02);rainGlass.receiveShadow=false;
+box(3.1,.08,.12,mFrame,1.9,.62,0);box(3.1,.08,.12,mFrame,1.9,2.5,0);box(.08,1.9,.12,mFrame,.39,1.56,0);box(.08,1.9,.12,mFrame,3.41,1.56,0);box(.05,1.85,.06,mFrame,1.9,1.56,0);box(3.0,.05,.06,mFrame,1.9,1.62,0);
+box(3.2,.05,.25,mTrim,1.9,.6,.08);
+const cityT=new THREE.TextureLoader().load('tx_city.jpg');cityT.colorSpace=THREE.SRGBColorSpace;
+const cityM=new THREE.MeshBasicMaterial({map:cityT,fog:false,color:0xb8b8c8});const city=plane(6.2,3.5,cityM,1.9,1.55,-1.6);
+const rainGlass=plane(3.0,1.85,new THREE.MeshBasicMaterial({map:T.rain,transparent:true,opacity:.55,depthWrite:false}),1.9,1.56,.02);rainGlass.receiveShadow=false;
 // radiator under the window
-const rad=box(2.4,.5,.14,lam({color:0x3c3a36}),2.1,.3,.1);
+const rad=box(2.6,.4,.14,lam({color:0x3c3a36}),1.9,.25,.1);
 // TV on its stand
 box(1.15,.5,.55,lam({map:T.cab}),4.1,.25,.33);
 box(.66,.5,.5,lam({color:0x1d1b19}),4.1,.75,.32);
@@ -276,7 +277,7 @@ const hemi=new THREE.HemisphereLight(0x3a4868,0x140e0a,1.1);scene.add(hemi);
 const lamp=new THREE.PointLight(0xffa860,3.2,10,1.15);lamp.position.set(6.82,1.2,4.12);lamp.castShadow=true;lamp.shadow.mapSize.set(512,512);lamp.shadow.bias=-.004;lamp.shadow.radius=1;scene.add(lamp);
 // streetlight and neon coming through the glass; the window bars throw their grid across the room
 const street=new THREE.SpotLight(0x8f7cff,26,16,.55,.5,1.3);street.position.set(2.6,4.2,-4.2);street.target.position.set(2.4,0,2.6);street.castShadow=true;street.shadow.mapSize.set(512,512);street.shadow.bias=-.002;scene.add(street,street.target);
-const neonP=new THREE.PointLight(0xff3c9a,2.2,5,1.6);neonP.position.set(1.0,1.8,-.35);scene.add(neonP);
+const neonP=new THREE.PointLight(0xff3c9a,2.2,5,1.6);neonP.position.set(.9,1.8,-.35);scene.add(neonP);
 const neonB=new THREE.PointLight(0x3a7bff,1.6,5,1.6);neonB.position.set(3.2,2.1,-.35);scene.add(neonB);
 const tvL=new THREE.PointLight(0xa8bfff,0,5,1.5);tvL.position.set(4.1,.85,.9);scene.add(tvL);
 const green=new THREE.SpotLight(0x5aff8c,0,22,.42,.35,1);green.position.set(2.1,7,-6);green.target.position.set(0,0,2);green.castShadow=true;green.shadow.mapSize.set(512,512);scene.add(green,green.target);
@@ -340,8 +341,8 @@ const dgeo=new THREE.BufferGeometry();dgeo.setAttribute('position',new THREE.Buf
 const dustP=new THREE.Points(dgeo,new THREE.PointsMaterial({color:0xffe2b8,size:.016,transparent:true,opacity:.38,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(dustP);
 const beamM=new THREE.MeshBasicMaterial({color:0x9a8cff,transparent:true,opacity:.055,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
 function dust(dt){for(let i=0;i<DN;i++){const v=dvel[i];v[3]+=dt*.4;dpos[i*3]+=(v[0]+Math.sin(v[3])*.01)*dt;dpos[i*3+1]+=v[1]*dt;dpos[i*3+2]+=(v[2]+Math.cos(v[3])*.01)*dt;if(dpos[i*3+1]<.15)dpos[i*3+1]=2.3}dgeo.attributes.position.needsUpdate=true;
- beamM.opacity=.014*(1+L.flash*3)+L.green*.018;beamM.color.set(L.green>.05?0x6aff9a:0x9a8cff)}
-{const g=new THREE.BufferGeometry();const v=new Float32Array([.8,2.5,0, 3.4,2.5,0, 3.4,.9,0, .8,.9,0, 1.2,0,3.0, 3.6,0,3.0, 3.6,0,1.4, 1.2,0,1.4]);g.setAttribute('position',new THREE.BufferAttribute(v,3));
+ beamM.opacity=.014*(1+L.flash*3)+L.green*.007;beamM.color.set(L.green>.05?0x6aff9a:0x9a8cff)}
+{const g=new THREE.BufferGeometry();const v=new Float32Array([.4,2.5,0, 3.4,2.5,0, 3.4,.65,0, .4,.65,0, .8,0,3.0, 3.6,0,3.0, 3.6,0,1.3, .8,0,1.3]);g.setAttribute('position',new THREE.BufferAttribute(v,3));
  g.setIndex([0,1,5,0,5,4, 1,2,6,1,6,5, 3,0,4,3,4,7, 2,3,7,2,7,6]);scene.add(new THREE.Mesh(g,beamM))}
 
 // ---------- camera ----------
@@ -383,7 +384,7 @@ async function tvScene(){if(flags.tv)return;flags.tv=true;busy=true;
  musVol(0,.6);play('tvon.mp3',{x:410,y:40,vol:.9,verb:.3});L.tvMode='static';for(let i=0;i<16;i++){L.tv=Math.min(1,i/6);await wait(30)}A.em.static.on=true;await wait(1700);
  L.tvMode='news';A.em.static.base=.12;await wait(600);
  await say([['News',"Police say the vehicle was found abandoned on the Route 9 access road with the engine still running.",'news.jpg'],['News',"A mother and her young daughter are now the latest to be reported missing near the overpass this month.",'news.jpg'],['Cole',"I didn't touch the remote."],['Cole',"Okay. That's creepy."],['Cole',"That's the car from tonight.",'news.jpg'],['Cole',"A mom and her little girl. Gone.",'news.jpg'],['Cole',"And what am I supposed to tell the cops? A light took 'em?",'news.jpg']]);
- L.tvMode='static';A.em.static.base=.5;await wait(400);play('a/tvoff.mp3',{x:410,y:40,vol:.6});A.em.static.on=false;for(let i=10;i>=0;i--){L.tv=i/10;await wait(25)}L.tvMode='';
+ L.tvMode='static';A.em.static.base=.32;
  await wait(1400);
  // humming starts behind Maya's door down the hall
  flags.hum=true;A.em.hum.on=true;await wait(2600);
@@ -438,14 +439,14 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  if(ctl&&!busy&&!flags.window&&Math.hypot(P.x-210,P.y-95)<95)windowBeat();
  if(ctl&&!busy&&flags.tv&&!flags.hall&&inHall()&&P.x>1100)hallBeat();
  // the TV only comes on once he's done with the mail and the photo and walks in front of it
- if(ctl&&!busy&&!q&&flags.bills&&flags.photo&&!flags.tv&&P.x>300&&P.x<540&&P.y<250)tvScene();
+ if(ctl&&!busy&&!q&&flags.photo&&!flags.tv&&!inHall()&&P.x>440&&P.prevX<=440)tvScene();P.prevX=P.x;
  if(ctl){ambience();fridge()}
  // light: the old bulb flickers, the neon breathes, the TV jumps
  const fl=L.lamp*(1+.04*Math.sin(time*9.1)+.03*Math.sin(time*23.7)+(Math.random()<.004?-.35:0));lamp.intensity=3.2*fl;shade.material.emissiveIntensity=.9*fl;
  const nb=.75+.25*Math.sin(time*.7)+(Math.random()<.01?-.5:0);neonP.intensity=2.2*nb*L.neon;neonB.intensity=1.6*L.neon*(1-.25*Math.sin(time*.9));
  tvL.intensity=L.tv*(L.tvMode==='news'?2.6:3.4)*(.7+.3*Math.random());tvL.color.set(L.tvMode==='news'?0x9fb4ff:0xd0d8e8);
- hemi.intensity=1.1+L.flash*3.5;hallL.intensity=L.hallOff?0:2.2;nl.visible=!L.hallOff;L.shake=Math.max(0,(L.shake||0)-dt);street.intensity=26+L.flash*120;
- green.intensity=L.green*110;green.target.position.set(.5+L.green*2.5,0,1+L.green*3.5);
+ hemi.intensity=1.1+L.flash*3.5;cityM.color.setRGB(.72+L.flash*.5,.72+L.flash*.5+L.green*.15,.78+L.flash*.5);hallL.intensity=L.hallOff?0:2.2;nl.visible=!L.hallOff;L.shake=Math.max(0,(L.shake||0)-dt);street.intensity=26+L.flash*120;
+ green.intensity=L.green*42;green.target.position.set(.5+L.green*2.5,0,1+L.green*3.5);
  const hum=flags.hum&&!(A&&A.em.hum&&A.em.hum.duck===0);const db=.6+.4*Math.sin(time*2.1)*Math.sin(time*.37);mayaL.intensity=hum?1.6*db:0;crack.material.opacity=hum?.8*db:0;
  updEmitters(dt);drawRain(dt);drawTV();poseCole(dt);camUpdate(dt);grade.uniforms.time.value=time;dust(dt);composer.render()}
 requestAnimationFrame(loop);
