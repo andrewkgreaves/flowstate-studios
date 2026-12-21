@@ -1,0 +1,14 @@
+#!/bin/sh
+# Copies a Night Shift build into the live site. Usage: ./sync-nightshift.sh /path/to/nightshift-source
+# Copies the level pages plus every art, sound and voice file they use. Then commit and push: Cloudflare Pages deploys main by itself.
+set -e
+S="$1"; D="$(cd "$(dirname "$0")" && pwd)/public/nightshift"
+[ -f "$S/index.html" ] || { echo "No index.html in '$S'"; exit 1; }
+cd "$S"; cat index.html level*.html > /tmp/ns_all.html
+cp index.html level*.html "$D"/
+for f in *.mp3 *.jpg *.png *.webp vo/*.mp3; do
+  [ -f "$f" ] || continue
+  b=$(basename "$f" .mp3)
+  if grep -q -F "$(basename "$f")" /tmp/ns_all.html || grep -q -F "'$b'" /tmp/ns_all.html; then mkdir -p "$D/$(dirname "$f")"; cp "$f" "$D/$f"; fi
+done
+cd "$D/../.." && ./inject.sh
