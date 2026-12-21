@@ -7,7 +7,7 @@ S="$1"; D="$(cd "$(dirname "$0")" && pwd)/public/nightshift"
 cd "$S"; cat index.html level*.html apartment.html apt3d.html > /tmp/ns_all.html 2>/dev/null || true
 cp index.html level*.html "$D"/
 for h in apartment.html apt3d.html; do [ -f "$h" ] && cp "$h" "$D"/; done
-[ -d js ] && mkdir -p "$D/js" && cp js/* "$D/js"/
+[ -d js ] && mkdir -p "$D/js" && cp -r js/. "$D/js"/
 [ -d a ] && mkdir -p "$D/a" && cp a/* "$D/a"/
 for f in *.mp3 *.jpg *.png *.webp vo/*.mp3; do
   [ -f "$f" ] || continue
