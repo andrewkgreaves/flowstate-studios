@@ -1,4 +1,4 @@
-// Andrew's feedback inbox: /inbox?admin=ADMIN_KEY (remembers the key in a cookie after the first visit).
+// Andrew's feedback inbox: /inbox?admin=KEY (only the key's SHA-256 is stored here; remembers the key in a cookie after the first visit).
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 function cookie(req, n) {
@@ -19,11 +19,17 @@ function device(ua) {
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const given = url.searchParams.get("admin");
-  const ok = given === env.ADMIN_KEY || cookie(request, "fss_admin") === env.ADMIN_KEY;
+  const good = async (k) => {
+    if (!k || !env.ADMIN_KEY_SHA256) return false;
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(k));
+    return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("") === env.ADMIN_KEY_SHA256;
+  };
+  const byLink = await good(given);
+  const ok = byLink || await good(cookie(request, "fss_admin"));
   if (!ok) return new Response("Not found", { status: 404 });
   const headers = { "Content-Type": "text/html; charset=utf-8" };
-  if (given === env.ADMIN_KEY) {
-    headers["Set-Cookie"] = `fss_admin=${env.ADMIN_KEY}; Max-Age=31536000; Path=/inbox; Secure; HttpOnly; SameSite=Lax`;
+  if (byLink) {
+    headers["Set-Cookie"] = `fss_admin=${given}; Max-Age=31536000; Path=/inbox; Secure; HttpOnly; SameSite=Lax`;
   }
   const game = url.searchParams.get("game");
   const q = game
