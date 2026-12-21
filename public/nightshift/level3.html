@@ -218,7 +218,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 // Cover objects are painted into the alley. Their footprints block walking, they block the guards' view,
 // and their cut-out pictures are drawn over Cole when he is behind them.
 const BLOCK=[[566,265,692,303],[225,318,346,354],[760,300,886,348],[423,422,684,470],[890,250,1045,306]].map(r=>r.map(v=>v*K));
-const OCC={"pallets": {"x": 939, "y": 327, "base": 499}, "drums": {"x": 371, "y": 477, "base": 587}, "dumpster": {"x": 1262, "y": 386, "base": 574}, "crates": {"x": 701, "y": 547, "base": 779}};for(const k in OCC){OCC[k].img=img('occ_'+k+'.png')}
+const OCC={"pallets": {"x": 939, "y": 327, "base": 499, "src": "occ_pallets.png"}, "drums": {"x": 371, "y": 477, "base": 587, "src": "occ_drums.png"}, "dumpster": {"x": 1262, "y": 386, "base": 574, "src": "occ_dumpster.png"}, "crates": {"x": 701, "y": 547, "base": 779, "src": "occ_crates.png"}};for(const k in OCC){OCC[k].img=img(OCC[k].src)}
 const STAIRS=sk([[52,296],[128,294],[218,404],[150,428]]),PLAT=sk([[58,292],[150,262],[250,228],[330,213],[408,206],[418,230],[320,256],[210,286],[124,304]]);
 const inBlock=(x,y)=>BLOCK.some(r=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3]);
 function dockWalk(x,y){return (inPoly(x,y,POLY.dock)&&!inBlock(x,y))||inPoly(x,y,STAIRS)||inPoly(x,y,PLAT)}
