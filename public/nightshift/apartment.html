@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Night Shift - apartment style test</title>
+<meta name="claude:search" content="Style test for the Night Shift horror game: Cole Briggs' apartment as a top-down pixelated survival horror room with positional sound, moving light, a TV that turns itself on and his daughter humming behind her door.">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:"Helvetica Neue",Arial,sans-serif;color:#e8e2d6}
+canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#ui{position:fixed;inset:0;pointer-events:none}
+#goal{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#cfe3e8;opacity:0;transition:opacity .6s;border-left:2px solid #5fd3e6;padding:4px 12px;background:rgba(0,0,0,.35)}
+#act{position:absolute;right:26px;bottom:26px;width:84px;height:84px;border-radius:50%;border:2px solid #e85a8a;background:rgba(80,10,35,.55);color:#fff;font-weight:700;letter-spacing:.08em;font-size:14px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;pointer-events:auto}
+#act.on{opacity:1}
+#stick{position:absolute;width:110px;height:110px;border-radius:50%;border:2px solid rgba(255,255,255,.18);display:none}
+#knob{position:absolute;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22);left:32px;top:32px}
+#dlg{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,rgba(0,0,0,.92) 35%);display:none;pointer-events:auto}
+#por{position:absolute;left:0;bottom:0;height:100%;max-width:34%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
+#who{position:absolute;left:36%;bottom:52%;font-size:12px;letter-spacing:.35em;color:#e85a8a;text-transform:uppercase;font-weight:700;border-bottom:1px solid rgba(232,90,138,.5);padding-bottom:6px;right:6%}
+#txt{position:absolute;left:36%;right:6%;top:52%;font-size:19px;line-height:1.35}
+#tap{position:absolute;right:22px;bottom:14px;font-size:11px;color:#999;opacity:0;transition:opacity .4s}
+#big{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
+#big img{max-height:62%;max-width:70%;box-shadow:0 0 40px #000}
+#fade{position:fixed;inset:0;background:#000;opacity:1;pointer-events:none;transition:opacity 1.2s}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;z-index:5;text-align:center}
+#title h1{font-size:42px;letter-spacing:.18em;color:#e85a8a;margin:0 0 6px}
+#title p{color:#aaa;font-size:13px;letter-spacing:.2em;text-transform:uppercase;margin:0 0 28px}
+#title button{background:none;border:1px solid #e85a8a;color:#fff;padding:12px 34px;font-size:15px;letter-spacing:.3em}
+#title small{margin-top:22px;color:#777;font-size:12px;max-width:440px;line-height:1.5}
+#card{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000;z-index:6;text-align:center}
+#card h1{color:#e85a8a;letter-spacing:.2em}
+#card p{color:#aaa;max-width:460px;line-height:1.5}
+#card button{background:none;border:1px solid #e85a8a;color:#fff;padding:10px 28px;letter-spacing:.25em;margin-top:14px}
+#sound{position:absolute;left:12px;top:10px;font-size:11px;letter-spacing:.15em;color:#aaa;border:1px solid #555;padding:5px 8px;pointer-events:auto}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ui">
+ <div id="goal"></div><div id="sound">HEADPHONES</div>
+ <div id="stick"><div id="knob"></div></div>
+ <div id="act">LOOK</div>
+ <div id="big"><img id="bigimg" alt=""></div>
+ <div id="dlg"><img id="por" alt=""><div id="who"></div><div id="txt"></div><div id="tap">Tap to continue</div></div>
+</div>
+<div id="fade"></div>
+<div id="title"><h1>NIGHT SHIFT</h1><p>Apartment style test</p><button id="start">START</button>
+<small>Headphones on. Move with the left side of the screen (or WASD). Look with the button (or E).</small></div>
+<div id="card"><h1>END OF THE TEST</h1><p>That's the apartment in the new style. Tell me how the movement, the light and the sound feel.</p><button onclick="location.reload()">PLAY AGAIN</button></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const W=1280,H=720,ZOOM=1.7;
+const cv=$('c'),ctx=cv.getContext('2d');
+const world=document.createElement('canvas');world.width=W;world.height=H;const g=world.getContext('2d');
+const pix=document.createElement('canvas'),pg=pix.getContext('2d');
+const img=s=>{const i=new Image();i.src=s;return i};
+const BG=img('apt_td.jpg');
+const SPR={side:img('td_side.webp'),front:img('td_front.webp'),back:img('td_back.webp')};
+const BODY={side:.978,front:.966,back:.942};const NF=8;
+const PIC={Cole:'cole.jpg',Maya:'maya.jpg',News:'news.jpg'};
+const VO={"Cole|Twenty-three grand. They billed me for her dying.":"vo/c_apt_00.mp3","Cole|Wait. What's this?":"vo/c_apt_01.mp3","Cole|Twenty-four hundred a month. To sleep.":"vo/c_apt_02.mp3","Cole|Shit. That's the minimum payment.":"vo/c_apt_03.mp3","Cole|I'm keeping this.":"vo/c_apt_04.mp3","Cole|Coffee's cold.":"vo/c_apt_06.mp3","Cole|Whatever. Can't stop shaking anyway.":"vo/c_apt_07.mp3","Cole|That green. Same as the overpass.":"vo/c_apt_09.mp3","Cole|Nothing up there.":"vo/c_apt_10.mp3","Cole|Nothing up there, Cole. Get a grip.":"vo/c_apt_11.mp3","Cole|Hey, babe.":"vo/c_apt_13.mp3","Cole|She wouldn't let go of your hand that whole day.":"vo/c_apt_14.mp3","Cole|You'd know what to do. You always knew.":"vo/c_apt_15.mp3","Cole|I didn't touch the remote.":"vo/c_tv_00.mp3","Cole|That's the car from tonight.":"vo/c_tv_01.mp3","Cole|A mom and her little girl. Gone.":"vo/c_tv_02.mp3","Cole|And what am I supposed to tell the cops? A light took 'em?":"vo/c_tv_03.mp3","Cole|Should check on Maya.":"vo/c_tv_04.mp3","Cole|Okay. That's creepy.":"vo/c_creepy_00.mp3","Cole|Bug? What are you doing up?":"vo/c_maya_00.mp3","Cole|Not yet. Lay back down.":"vo/c_maya_01.mp3","Cole|Just lightning. Close your eyes.":"vo/c_maya_02.mp3","Cole|That's her. And a cat.":"vo/c_calm_04.mp3","Cole|I am not allowed to wake up.":"vo/c_calm_05.mp3","Cole|What the hell does that mean?":"vo/c_calm_06.mp3","Cole|When did she draw this?":"vo/c_maya_07.mp3","Maya|Daddy? Did you find the people in the car?":"vo/maya_00.mp3","Maya|There was a big light outside my window. A green one.":"vo/maya_01.mp3","News|Police say the vehicle was found abandoned on the Route 9 access road with the engine still running.":"vo/news_00.mp3","Cole|Chain's on. Nobody's getting in.":"a/vo_chain.mp3","News|A mother and her young daughter are now the latest to be reported missing near the overpass this month.":"vo/news_01.mp3"};
+
+// ---------- the floor plan (world pixels of the painting) ----------
+const MAIN=[[265,340],[445,336],[448,280],[545,290],[560,300],[705,302],[712,332],[835,332],[838,430],[905,440],[900,500],[868,720],[330,720],[340,650],[420,600],[415,480],[330,460],[300,400]];
+const HALL=[[1035,720],[1185,720],[1190,322],[1120,300],[1060,318],[1040,480]];
+const BLOCKS=[{r:[345,358,482,500]},{e:[745,418,112,98]}];
+const RUG=[[295,342],[455,332],[636,494],[365,668],[320,600]],TILE=[[445,262],[645,300],[645,410],[560,416],[445,338]],RUNNER=[[1010,330],[1190,330],[1190,720],[1010,720]];
+const CREAKS=[[560,575],[735,650],[1110,505],[1120,640]];
+function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function blocked(x,y){for(const b of BLOCKS){if(b.r&&x>b.r[0]&&x<b.r[2]&&y>b.r[1]&&y<b.r[3])return true;if(b.e){const dx=(x-b.e[0])/b.e[2],dy=(y-b.e[1])/b.e[3];if(dx*dx+dy*dy<1)return true}}return false}
+const inHall=()=>P.x>990;
+function walkable(x,y){return ((inPoly(x,y,MAIN)&&!blocked(x,y))||inPoly(x,y,HALL))}
+const hAt=y=>126+Math.max(0,Math.min(1,(y-300)/420))*66;
+
+// ---------- player ----------
+const P={x:880,y:470,vx:0,vy:0,dir:'back',face:1,dist:0,frame:0,lastF:0,idle:0};
+let busy=true,ctl=false,time=0,flags={},goalTxt='';
+// things to look at
+const SPOTS=[
+ {id:'bills',x:772,y:512,r:72,label:'LOOK'},
+ {id:'coffee',x:585,y:318,r:70,label:'LOOK'},
+ {id:'photo',x:335,y:680,r:80,label:'LOOK'},
+ {id:'door',x:870,y:462,r:55,label:'LOOK',need:()=>flags.tv},
+ {id:'maya',x:1150,y:335,r:70,label:'OPEN',need:()=>flags.tv}];
+let near=null;
+
+// ---------- audio ----------
+let A=null;const BUF={};
+async function loadBuf(n){if(BUF[n])return BUF[n];try{const r=await fetch(n);const b=await r.arrayBuffer();BUF[n]=await A.ctx.decodeAudioData(b);return BUF[n]}catch(e){return null}}
+function makeIR(ctx,sec,decay){const n=Math.floor(ctx.sampleRate*sec),b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay)}return b}
+function initAudio(){const ctx=new (window.AudioContext||window.webkitAudioContext)();
+ const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;comp.connect(ctx.destination);
+ const master=ctx.createGain();master.gain.value=.95;master.connect(comp);
+ const amb=ctx.createGain();amb.connect(master);const sfx=ctx.createGain();sfx.connect(master);const vo=ctx.createGain();vo.gain.value=1.1;vo.connect(master);const mus=ctx.createGain();mus.gain.value=0;mus.connect(master);
+ // a small, dark room reverb for footsteps and sounds inside the apartment
+ const verb=ctx.createConvolver();verb.buffer=makeIR(ctx,.9,3.2);const vlp=ctx.createBiquadFilter();vlp.type='lowpass';vlp.frequency.value=2600;const vg=ctx.createGain();vg.gain.value=.55;verb.connect(vlp).connect(vg).connect(master);
+ A={ctx,master,amb,sfx,vo,mus,verb,em:{}};}
+// a looping sound that lives at a spot in the room
+function emitter(name,file,x,y,o){const ctx=A.ctx,src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),gn=ctx.createGain(),pan=ctx.createStereoPanner?ctx.createStereoPanner():null;
+ f.type='lowpass';f.frequency.value=18000;gn.gain.value=0;src.loop=true;src.connect(f).connect(gn);if(pan){gn.connect(pan).connect(A.amb)}else gn.connect(A.amb);
+ const e={name,x,y,base:o.base||.5,range:o.range||500,floor:o.floor||0,on:o.on!==false,src,f,gn,pan,wall:o.wall||0,cur:0,lpOpen:o.lpOpen||18000,lpFar:o.lpFar||1200};
+ loadBuf(file).then(b=>{if(!b)return;src.buffer=b;src.start(0,Math.random()*b.duration)});A.em[name]=e;return e}
+function updEmitters(dt){if(!A)return;const lx=P.x,ly=P.y,now=A.ctx.currentTime;
+ for(const k in A.em){const e=A.em[k];const dx=e.x-lx,dy=(e.y-ly)*1.2,d=Math.hypot(dx,dy);
+  let v=e.on?e.floor+e.base/(1+Math.pow(d/e.range,2)*4):0;let lp=e.lpFar+(e.lpOpen-e.lpFar)*Math.max(0,1-d/(e.range*1.6));
+  // a wall between Cole and the sound muffles it
+  const across=(e.x>990)!==inHall();if(across){v*=.32;lp=Math.min(lp,650)}
+  if(e.duck)v*=e.duck;e.cur+=(v-e.cur)*Math.min(1,dt*3);
+  e.gn.gain.setTargetAtTime(e.cur,now,.08);e.f.frequency.setTargetAtTime(lp,now,.15);if(e.pan)e.pan.pan.setTargetAtTime(Math.max(-.85,Math.min(.85,dx/520)),now,.1)}}
+// a one-shot sound at a spot in the room
+async function play(file,o={}){if(!A)return;const b=await loadBuf(file);if(!b)return;const ctx=A.ctx,s=ctx.createBufferSource(),gn=ctx.createGain(),f=ctx.createBiquadFilter();s.buffer=b;s.playbackRate.value=o.rate||1;
+ let v=o.vol==null?.8:o.vol,pan=0,lp=o.lp||20000;if(o.x!=null){const dx=o.x-P.x,dy=(o.y-P.y)*1.2,d=Math.hypot(dx,dy);v*=1/(1+Math.pow(d/(o.range||550),2)*3);pan=Math.max(-.85,Math.min(.85,dx/520));if((o.x>990)!==inHall()){v*=.4;lp=Math.min(lp,700)}}
+ f.type='lowpass';f.frequency.value=lp;gn.gain.value=v;s.connect(f).connect(gn);let out=gn;if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;gn.connect(p);out=p}
+ out.connect(o.bus||A.sfx);if(o.verb){const sg=ctx.createGain();sg.gain.value=o.verb;out.connect(sg).connect(A.verb)}s.start(0,o.off||0,o.dur);return s}
+// footsteps: real recorded steps, picked by the floor under Cole
+let STEPS=null;
+function step(){if(!A||!STEPS)return;const surf=inPoly(P.x,P.y,RUG)||inPoly(P.x,P.y,RUNNER)?'steprug':inPoly(P.x,P.y,TILE)?'steptile':'stepwood';const L=STEPS[surf];if(!L)return;
+ let k;do{k=Math.floor(Math.random()*L.length)}while(L.length>1&&k===STEPS['_last'+surf]);STEPS['_last'+surf]=k;const [off,dur]=L[k];
+ play('a/'+surf+'.mp3',{off,dur,vol:(surf==='steprug'?.42:.5)*(0.85+Math.random()*.3),rate:.94+Math.random()*.12,verb:surf==='steprug'?.12:.35,bus:A.sfx});
+ for(const c of CREAKS){if(Math.hypot(P.x-c[0],P.y-c[1])<34&&time-(c.t||-99)>9){c.t=time;play('a/creak'+Math.floor(Math.random()*4)+'.mp3',{vol:.55,verb:.3,x:c[0],y:c[1]})}}}
+// music bed
+let musSrc=null;
+async function music(off,vol,fade){if(!A)return;const b=await loadBuf('a/score.mp3');if(!b)return;const now=A.ctx.currentTime;
+ if(musSrc){const old=musSrc;A.mus.gain.setTargetAtTime(0,now,.4);setTimeout(()=>{try{old.stop()}catch(e){}},1600)}
+ setTimeout(()=>{const s=A.ctx.createBufferSource();s.buffer=b;s.loop=true;s.connect(A.mus);s.start(0,off);musSrc=s;A.mus.gain.cancelScheduledValues(A.ctx.currentTime);A.mus.gain.setTargetAtTime(vol,A.ctx.currentTime,fade/3)},musSrc?1500:0)}
+function musVol(v,t=1.5){if(A)A.mus.gain.setTargetAtTime(v,A.ctx.currentTime,t/3)}
+function ambVol(v,t=.5){if(A)A.amb.gain.setTargetAtTime(v,A.ctx.currentTime,t/3)}
+
+// ---------- dialogue ----------
+let q=null,qi=0,qres=null,voSrc=null,typing=null;
+function say(lines){return new Promise(r=>{q=lines;qi=0;qres=r;$('dlg').style.display='block';show()})}
+async function show(){const [w,t,im]=q[qi];$('who').textContent=w==='News'?'Channel 6 News':w;$('por').src=im||PIC[w]||'cole.jpg';const el=$('txt');el.textContent='';$('tap').style.opacity=0;
+ if(voSrc){try{voSrc.stop()}catch(e){}voSrc=null}
+ const f=VO[w+'|'+t];if(f&&A){ambVol(.55);musVol(A.mus.gain.value*.6);const b=await loadBuf(f);if(b&&q&&q[qi]&&q[qi][1]===t){const s=A.ctx.createBufferSource();s.buffer=b;let out=A.vo;if(w==='News'){const bp=A.ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1700;bp.Q.value=.7;bp.connect(A.vo);out=bp;const p=A.ctx.createStereoPanner?A.ctx.createStereoPanner():null;if(p){p.pan.value=Math.max(-.8,Math.min(.8,(350-P.x)/520));s.connect(p).connect(bp)}else s.connect(bp)}else s.connect(out);s.start();voSrc=s}}
+ let i=0;clearInterval(typing);typing=setInterval(()=>{i++;el.textContent=t.slice(0,i);if(i>=t.length){clearInterval(typing);typing=null;$('tap').style.opacity=1}},22)}
+function next(){if(!q)return;if(typing){clearInterval(typing);typing=null;$('txt').textContent=q[qi][1];$('tap').style.opacity=1;return}
+ qi++;if(qi>=q.length){q=null;$('dlg').style.display='none';ambVol(1);if(voSrc){try{voSrc.stop()}catch(e){}}const r=qres;qres=null;r&&r();return}show()}
+$('dlg').addEventListener('pointerdown',e=>{e.stopPropagation();next()});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function setGoal(t){goalTxt=t;const gl=$('goal');gl.style.opacity=0;setTimeout(()=>{gl.textContent=t;gl.style.opacity=t?1:0},600)}
+function big(src){const b=$('big');if(!src){b.style.display='none';return}$('bigimg').src=src;b.style.display='flex'}
+const fade=(v,ms=1200)=>{const f=$('fade');f.style.transition='opacity '+ms+'ms';f.style.opacity=v;return wait(ms)};
+
+// ---------- light ----------
+const L={lamp:1,tv:0,tvMode:'',green:0,flash:0,door:.0,neon:1};
+function glow(x,y,r,col,a){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+function lightAt(x,y){const dl=Math.hypot(x-760,(y-330)*1.15);let b=.5+.62/(1+Math.pow(dl/210,2));if(L.tv>0){const dt=Math.hypot(x-352,(y-250)*1.2);b+=L.tv*.35/(1+Math.pow(dt/220,2))}b+=L.flash*.6+L.green*.25;return Math.min(1.25,b)}
+
+// ---------- drawing ----------
+function drawCole(){const dir=P.dir,spr=SPR[dir];if(!spr.complete||!spr.naturalWidth)return;const fw=spr.naturalWidth/NF,fh=spr.naturalHeight;const h=hAt(P.y)/BODY[dir];const w=h*fw/fh;
+ const fr=P.moving?P.frame:0;const flip=dir==='side'&&P.face<0;const br=lightAt(P.x,P.y);
+ // shadow from the lamp, falling away from it
+ const lx=760,ly=318,dx=P.x-lx,dy=(P.y-ly),dd=Math.hypot(dx,dy)||1;const len=Math.min(1.25,.35+dd/420)*(L.lamp*.9+.1);
+ g.save();g.globalAlpha=.32*Math.min(1,180/dd+.35);g.translate(P.x,P.y);g.rotate(Math.atan2(dy,dx)+Math.PI/2);g.scale(.62,len*.55);g.filter='brightness(0)';
+ g.drawImage(spr,fr*fw,0,fw,fh,flip?w/2:-w/2,-h,flip?-w:w,h);g.restore();
+ // soft contact shadow
+ g.save();g.globalAlpha=.45;g.fillStyle='#000';g.beginPath();g.ellipse(P.x,P.y-2,w*.23,h*.045,0,0,Math.PI*2);g.fill();g.restore();
+ // Cole, drawn small then scaled up so his pixels match the room
+ const sc=1/2.6;pix.width=Math.ceil(w*sc);pix.height=Math.ceil(h*sc);pg.clearRect(0,0,pix.width,pix.height);pg.imageSmoothingEnabled=true;pg.filter=`brightness(${br}) contrast(1.05) saturate(.85)`;
+ pg.save();if(flip){pg.translate(pix.width,0);pg.scale(-1,1)}pg.drawImage(spr,fr*fw,0,fw,fh,0,0,pix.width,pix.height);pg.restore();
+ const bob=P.moving?0:Math.sin(time*1.7)*.6;g.imageSmoothingEnabled=false;g.drawImage(pix,P.x-w/2,P.y-h+bob,w,h);g.imageSmoothingEnabled=true}
+function drawWorld(){g.clearRect(0,0,W,H);if(BG.complete)g.drawImage(BG,0,0,W,H);
+ g.save();g.globalCompositeOperation='screen';
+ // lamp, with a tiny flicker from the old bulb
+ const fl=L.lamp*(1+.035*Math.sin(time*9.1)+.025*Math.sin(time*23.7)+(Math.random()<.004?-.25:0));glow(760,322,260,'255,170,90',.22*fl);glow(760,322,90,'255,205,140',.22*fl);
+ // neon through the rain
+ const nb=.55+.25*Math.sin(time*.7)+(Math.random()<.01?-.4:0);glow(255,150,230,'255,60,150',.16*nb*L.neon);glow(200,140,150,'60,120,255',.12*L.neon*(1-.3*Math.sin(time*.9)));glow(260,330,170,'255,70,160',.05*nb*L.neon);
+ if(L.green>0){glow(200,150,420,'90,255,140',.5*L.green);glow(500,420,700,'90,255,140',.12*L.green)}
+ if(L.tv>0){const tf=L.tv*(.75+.25*Math.random());glow(352,236,340,L.tvMode==='news'?'150,180,255':'200,210,230',.22*tf);g.globalCompositeOperation='source-over';
+  // the picture tube
+  g.fillStyle=L.tvMode==='news'?`rgba(110,140,200,${.8*L.tv})`:`rgba(170,175,185,${.75*L.tv})`;g.beginPath();g.moveTo(318,203);g.lineTo(390,214);g.lineTo(386,262);g.lineTo(316,252);g.closePath();g.fill();
+  g.fillStyle=`rgba(0,0,0,${.35*L.tv})`;for(let i=0;i<26;i++){g.fillRect(316+Math.random()*72,205+Math.random()*55,2+Math.random()*4,1.5)}
+  if(L.tvMode==='news'){g.fillStyle=`rgba(220,40,40,${.8*L.tv})`;g.fillRect(320,246,30,5)}g.globalCompositeOperation='screen'}
+ if(flags.hum){const db=.5+.5*Math.sin(time*2.1)*Math.sin(time*.37);glow(1148,284,90,'255,160,90',.25*(.6+db*.4))}
+ g.restore();
+ drawCole();
+ // lightning wash
+ if(L.flash>0){g.save();g.globalCompositeOperation='screen';g.fillStyle=`rgba(190,210,255,${L.flash*.5})`;g.fillRect(0,0,W,H);g.restore()}
+ // grain
+ g.save();g.globalAlpha=.05;for(let i=0;i<140;i++){g.fillStyle=Math.random()<.5?'#fff':'#000';g.fillRect(Math.random()*W,Math.random()*H,2,2)}g.restore();
+ // vignette
+ const vg=g.createRadialGradient(P.x,P.y-60,160,P.x,P.y-60,760);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=vg;g.fillRect(0,0,W,H)}
+const CAM={x:P.x,y:P.y};
+function render(){const cw=cv.width,ch=cv.height;ctx.fillStyle='#000';ctx.fillRect(0,0,cw,ch);
+ const ar=cw/ch;let vh=H/ZOOM,vw=vh*ar;if(vw>W){vw=W;vh=vw/ar}CAM.x+=(P.x-CAM.x)*.06;CAM.y+=((P.y-70)-CAM.y)*.06;const cx=Math.max(vw/2,Math.min(W-vw/2,CAM.x)),cy=Math.max(vh/2,Math.min(H-vh/2,CAM.y));
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(world,cx-vw/2,cy-vh/2,vw,vh,0,0,cw,ch)}
+function resize(){const d=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d}addEventListener('resize',resize);resize();
+
+// ---------- input ----------
+const key={};addEventListener('keydown',e=>{key[e.key.toLowerCase()]=true;if(e.key==='e'||e.key===' '||e.key==='Enter'){if(q)next();else act()}});addEventListener('keyup',e=>{key[e.key.toLowerCase()]=false});
+let jx=0,jy=0,jid=null,jo=null;const stick=$('stick'),knob=$('knob');
+addEventListener('pointerdown',e=>{if(q||e.target.id==='act'||e.target.id==='start')return;if(e.clientX<innerWidth*.6&&jid===null){jid=e.pointerId;jo=[e.clientX,e.clientY];stick.style.display='block';stick.style.left=(e.clientX-55)+'px';stick.style.top=(e.clientY-55)+'px'}});
+addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;let dx=e.clientX-jo[0],dy=e.clientY-jo[1];const m=Math.hypot(dx,dy),R=48;if(m>R){dx*=R/m;dy*=R/m}jx=dx/R;jy=dy/R;knob.style.left=(32+dx)+'px';knob.style.top=(32+dy)+'px'});
+const up=e=>{if(e.pointerId!==jid)return;jid=null;jx=jy=0;stick.style.display='none';knob.style.left='32px';knob.style.top='32px'};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+$('act').addEventListener('pointerdown',e=>{e.stopPropagation();act()});
+
+// ---------- the night ----------
+async function act(){if(busy||q||!near)return;const id=near.id;busy=true;P.moving=false;
+ if(id==='bills'){await say([['Cole',"Twenty-three grand. They billed me for her dying."],['Cole',"Wait. What's this?"]]);play('a/paper.mp3',{vol:.5});big('flyer.jpg');await wait(500);
+  await say([['Cole',"Twenty-four hundred a month. To sleep.",'flyer.jpg'],['Cole',"Shit. That's the minimum payment.",'flyer.jpg'],['Cole',"I'm keeping this.",'flyer.jpg']]);big(null);flags.bills=true;afterLook()}
+ else if(id==='coffee'){await say([['Cole',"Coffee's cold."],['Cole',"Whatever. Can't stop shaking anyway."]]);flags.coffee=true}
+ else if(id==='photo'){musVol(.22,3);big('photo.jpg');await say([['Cole',"Hey, babe.",'photo.jpg'],['Cole',"She wouldn't let go of your hand that whole day.",'photo.jpg'],['Cole',"You'd know what to do. You always knew.",'photo.jpg']]);big(null);musVol(.12,4);flags.photo=true;afterLook()}
+ else if(id==='door'){await say([['Cole',"Chain's on. Nobody's getting in."]]);}
+ else if(id==='maya'){await mayaScene();return}
+ busy=false}
+function afterLook(){if(flags.bills&&flags.photo&&!flags.tv)setTimeout(tvScene,1800);else if(!flags.tv)setGoal(flags.bills?'Wind down':'Go through the mail')}
+async function tvScene(){if(flags.tv)return;flags.tv=true;busy=true;
+ // the TV clicks on by itself across the room
+ musVol(0,.6);play('tvon.mp3',{x:352,y:250,vol:.9,verb:.3});L.tvMode='static';for(let i=0;i<16;i++){L.tv=Math.min(1,i/6);await wait(30)}A.em.static.on=true;await wait(1700);
+ L.tvMode='news';A.em.static.base=.12;await wait(600);
+ await say([['News',"Police say the vehicle was found abandoned on the Route 9 access road with the engine still running.",'news.jpg'],['News',"A mother and her young daughter are now the latest to be reported missing near the overpass this month.",'news.jpg'],['Cole',"I didn't touch the remote."],['Cole',"Okay. That's creepy."],['Cole',"That's the car from tonight.",'news.jpg'],['Cole',"A mom and her little girl. Gone.",'news.jpg'],['Cole',"And what am I supposed to tell the cops? A light took 'em?",'news.jpg']]);
+ L.tvMode='static';A.em.static.base=.5;await wait(400);play('a/tvoff.mp3',{x:352,y:250,vol:.6});A.em.static.on=false;for(let i=10;i>=0;i--){L.tv=i/10;await wait(25)}L.tvMode='';
+ await wait(1400);
+ // humming starts behind Maya's door down the hall
+ flags.hum=true;A.em.hum.on=true;await wait(2600);
+ await say([['Cole',"Should check on Maya."]]);music(96,.14,6);setGoal('Check on Maya');busy=false}
+async function windowBeat(){flags.window=true;busy=true;P.moving=false;
+ // a green light sweeps over the roof outside, then the thunder catches up
+ for(let i=0;i<30;i++){L.green=Math.sin(i/30*Math.PI)*.9;await wait(33)}L.green=0;await wait(900);play('thunder.mp3',{x:200,y:150,vol:.55,lp:900,range:900});
+ await say([['Cole',"That green. Same as the overpass."],['Cole',"Nothing up there."],['Cole',"Nothing up there, Cole. Get a grip."]]);busy=false}
+async function hallBeat(){flags.hall=true;await wait(3200);
+ // the humming stops dead; then something tries the front door behind him
+ A.em.hum.duck=0;musVol(0,.3);ambVol(.35,.4);await wait(2300);play('a/rattle.mp3',{x:870,y:300,vol:1.1,verb:.25});await wait(3800);
+ play('heart.mp3',{vol:.5});ambVol(1,2);await wait(4000);A.em.hum.duck=1;musVol(.1,6)}
+async function mayaScene(){busy=true;play('a/knob.mp3',{x:1150,y:300,vol:.6});A.em.hum.duck=0;await fade(1,900);musVol(.0,1);
+ await say([['Cole',"Bug? What are you doing up?",'maya.jpg'],['Maya',"Daddy? Did you find the people in the car?"],['Cole',"Not yet. Lay back down.",'maya.jpg'],['Maya',"There was a big light outside my window. A green one."],['Cole',"Just lightning. Close your eyes.",'maya.jpg']]);
+ big('drawing.jpg');await say([['Cole',"That's her. And a cat.",'drawing.jpg'],['Cole',"I am not allowed to wake up.",'drawing.jpg'],['Cole',"What the hell does that mean?",'drawing.jpg'],['Cole',"When did she draw this?",'drawing.jpg']]);big(null);
+ ambVol(0,2);musVol(0,2);await wait(1500);$('card').style.display='flex'}
+// background life of the building: never on a fixed clock, never two at once
+let nextAmb=25;
+function ambience(){if(time<nextAmb||q||busy)return;const r=Math.random();
+ if(r<.25)play(Math.random()<.5?'a/pipes.mp3':'a/pipes2.mp3',{x:Math.random()<.5?40:980,y:420,vol:.6,verb:.4});
+ else if(r<.45)play('a/upstairs.mp3',{vol:.45,lp:700,verb:.2});
+ else if(r<.65)play('a/siren.mp3',{x:180,y:150,vol:.5,lp:1600,range:900});
+ else if(r<.85){L.flash=.7;setTimeout(()=>play('thunder.mp3',{x:200,y:150,vol:.5,lp:1100,range:1000}),900+Math.random()*1200)}
+ else play('a/creak'+Math.floor(Math.random()*4)+'.mp3',{x:Math.random()*1200,y:400,vol:.35,verb:.4});
+ nextAmb=time+22+Math.random()*26}
+// the fridge cycles on and off like a real one
+let fridgeT=38;
+function fridge(){if(time<fridgeT||!A)return;const e=A.em.fridge;if(e.on){e.on=false;play('a/clunk.mp3',{x:495,y:190,vol:.7,verb:.3});fridgeT=time+18+Math.random()*10}else{e.on=true;fridgeT=time+40+Math.random()*20}}
+
+// ---------- loop ----------
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
+ L.flash=Math.max(0,L.flash-dt*2.2);
+ let mx=0,my=0;if(ctl&&!busy&&!q){mx=(key.d||key.arrowright?1:0)-(key.a||key.arrowleft?1:0)+jx;my=(key.s||key.arrowdown?1:0)-(key.w||key.arrowup?1:0)+jy}
+ const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
+ // eased acceleration so he starts and stops like a person, not a cursor
+ const sp=118*(hAt(P.y)/160);const tvx=mx*sp,tvy=my*sp*.8;P.vx+=(tvx-P.vx)*Math.min(1,dt*9);P.vy+=(tvy-P.vy)*Math.min(1,dt*9);
+ const nx=P.x+P.vx*dt,ny=P.y+P.vy*dt;let moved=0;
+ if(walkable(nx,ny)){moved=Math.hypot(nx-P.x,ny-P.y);P.x=nx;P.y=ny}else if(walkable(nx,P.y)){moved=Math.abs(nx-P.x);P.x=nx;P.vy*=.5}else if(walkable(P.x,ny)){moved=Math.abs(ny-P.y);P.y=ny;P.vx*=.5}else{P.vx*=.3;P.vy*=.3}
+ P.moving=Math.hypot(P.vx,P.vy)>14;
+ if(P.moving){if(Math.abs(P.vx)>Math.abs(P.vy)*1.1){P.dir='side';P.face=P.vx>0?1:-1}else P.dir=P.vy>0?'front':'back';
+  // feet stay planted: the walk cycle advances with distance, not with time
+  P.dist+=moved;const stride=hAt(P.y)*.95;const f=Math.floor((P.dist/stride)*NF)%NF;if(f!==P.frame){if((f===2||f===6))step();P.frame=f}}
+ // walking off the bottom right of the living room leads round into the hallway
+ if(!busy&&P.x>760&&P.x<880&&P.y>705&&!inHall()){goHall(true)}else if(!busy&&inHall()&&P.y>708){goHall(false)}
+ near=null;if(ctl&&!busy&&!q)for(const s of SPOTS){if(s.need&&!s.need())continue;if(Math.hypot(P.x-s.x,(P.y-s.y)*1.2)<s.r){near=s;break}}
+ $('act').classList.toggle('on',!!near);if(near)$('act').textContent=near.label;
+ if(ctl&&!busy&&!flags.window&&Math.hypot(P.x-285,P.y-350)<70)windowBeat();
+ if(ctl&&!busy&&flags.tv&&!flags.hall&&inHall()&&P.y<620)hallBeat();
+ if(ctl){ambience();fridge()}
+ updEmitters(dt);drawWorld();render()}
+async function goHall(into){busy=true;P.moving=false;await fade(1,260);if(into){P.x=1100;P.y=700;P.dir='back'}else{P.x=830;P.y=690;P.dir='back'}P.vx=P.vy=0;CAM.x=P.x;CAM.y=P.y-70;await wait(120);await fade(0,320);busy=false}
+requestAnimationFrame(loop);
+
+$('start').onclick=async()=>{initAudio();$('title').style.display='none';
+ const sj=await fetch('a/steps.json').then(r=>r.json()).catch(()=>null);STEPS=sj;
+ for(const f of ['a/stepwood.mp3','a/steprug.mp3','a/steptile.mp3','a/creak0.mp3','tvon.mp3','thunder.mp3','a/rattle.mp3'])loadBuf(f);
+ // the room, as it sounds at 3am
+ emitter('tone','a/tone.wav',640,360,{base:.0,floor:.42,range:9999});
+ emitter('rain','a/rain.wav',200,165,{base:.55,floor:.1,range:420,lpFar:900});
+ emitter('neon','a/neon.wav',235,140,{base:.32,range:260,lpFar:2500});
+ emitter('fridge','a/fridge.wav',495,195,{base:.55,range:300,lpFar:1500});
+ emitter('static','a/static.wav',352,245,{base:.5,range:420,on:false});
+ emitter('hum','a/hum.wav',1150,270,{base:.55,range:300,on:false,lpFar:1400});
+ await wait(300);play('chain.mp3',{x:880,y:430,vol:.7,verb:.3});await fade(0,2200);
+ setGoal('Go through the mail');music(0,.12,10);busy=false;ctl=true};
+window.__APT={P,flags,L,go:(x,y)=>{P.x=x;P.y=y},act:()=>act(),next:()=>next(),near:()=>near&&near.id,busy:()=>busy,q:()=>!!q};
+}
+</script>
+</body></html>

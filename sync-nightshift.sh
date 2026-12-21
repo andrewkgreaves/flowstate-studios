@@ -4,8 +4,10 @@
 set -e
 S="$1"; D="$(cd "$(dirname "$0")" && pwd)/public/nightshift"
 [ -f "$S/index.html" ] || { echo "No index.html in '$S'"; exit 1; }
-cd "$S"; cat index.html level*.html > /tmp/ns_all.html
+cd "$S"; cat index.html level*.html apartment.html > /tmp/ns_all.html 2>/dev/null || true
 cp index.html level*.html "$D"/
+[ -f apartment.html ] && cp apartment.html "$D"/
+[ -d a ] && mkdir -p "$D/a" && cp a/* "$D/a"/
 for f in *.mp3 *.jpg *.png *.webp vo/*.mp3; do
   [ -f "$f" ] || continue
   b=$(basename "$f" .mp3)
