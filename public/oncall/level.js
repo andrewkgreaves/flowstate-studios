@@ -1,12 +1,12 @@
 // Builds the facility. Used by the game and by the light baker, so both see the same building.
 // Units are metres. x runs along the corridor, z goes south into the shop and the air handler room.
 export function build(T,{RoundedBoxGeometry,merge}){
- const parts={},bake=[],solid=[],lamps=[],col=new T.Color(),M4=new T.Matrix4(),SZ={wall:1.6,floor:1.2,conc:2.4,ceil:.6,metal:1.3,paint:1.7,wrap:.8,wood:1.2,plain:1,rubber:1,gloss:1};
+ const parts={},bake=[],nray=[],solid=[],lamps=[],col=new T.Color(),M4=new T.Matrix4(),SZ={wall:1.6,floor:1.2,conc:2.4,ceil:.6,metal:1.3,paint:1.7,wrap:.8,wood:1.2,plain:1,rubber:1,gloss:1};
  const push=(mat,g,tint,temp,m,uvSize)=>{g=g.index?g.toNonIndexed():g;if(m)g.applyMatrix4(m);const p=g.attributes.position,n=g.attributes.normal,c=p.count,uv=new Float32Array(c*2),cl=new Float32Array(c*3),tp=new Float32Array(c),s=uvSize||SZ[mat]||1;col.set(tint);
   for(let i=0;i<c;i+=3){const ax=Math.abs(n.getX(i)+n.getX(i+1)+n.getX(i+2)),ay=Math.abs(n.getY(i)+n.getY(i+1)+n.getY(i+2)),az=Math.abs(n.getZ(i)+n.getZ(i+1)+n.getZ(i+2));for(let k=i;k<i+3;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k);uv[k*2]=(ay>=ax&&ay>=az?x:ax>az?z:x)/s;uv[k*2+1]=(ay>=ax&&ay>=az?z:y)/s;cl[k*3]=col.r;cl[k*3+1]=col.g;cl[k*3+2]=col.b;tp[k]=temp}}
   const o=new T.BufferGeometry();o.setAttribute('position',p);o.setAttribute('normal',n);o.setAttribute('uv',new T.BufferAttribute(uv,2));o.setAttribute('color',new T.BufferAttribute(cl,3));o.setAttribute('temp',new T.BufferAttribute(tp,1));(parts[mat]??=[]).push(o)};
  const ALB={wall:.8,floor:.62,conc:.36,ceil:.72,metal:.55,paint:.75,wrap:.7,wood:.35,plain:.8,rubber:.8,gloss:.8};
- let NB=false;const toBake=(mat,tint,x0,x1,y0,y1,z0,z1)=>{if(NB)return;col.set(tint);const a=ALB[mat]??.5;bake.push([x0,x1,y0,y1,z0,z1,col.r*a,col.g*a,col.b*a])};
+ let NB=false,NR=false;const toBake=(mat,tint,x0,x1,y0,y1,z0,z1)=>{if(NR)nray.push([x0,x1,y0,y1,z0,z1]);if(NB)return;col.set(tint);const a=ALB[mat]??.5;bake.push([x0,x1,y0,y1,z0,z1,col.r*a,col.g*a,col.b*a])};
  // axis aligned box by its corners
  const box=(mat,tint,x0,x1,y0,y1,z0,z1,o={})=>{const w=x1-x0,h=y1-y0,d=z1-z0,m=M4.makeTranslation((x0+x1)/2,(y0+y1)/2,(z0+z1)/2).clone();push(mat,o.r?new RoundedBoxGeometry(w,h,d,2,Math.min(o.r,w/2.01,h/2.01,d/2.01)):new T.BoxGeometry(w,h,d),tint,o.t??70,m,o.uv);if(o.bake!==false&&Math.max(w,h,d)>.22)toBake(mat,tint,x0,x1,y0,y1,z0,z1);if(o.s)solid.push([x0,x1,z0,z1,y0,y1])};
  // turned box: centre, size, yaw, pitch, roll
@@ -194,9 +194,9 @@ export function build(T,{RoundedBoxGeometry,merge}){
  box('metal','#a1a7a9',66.6,68.1,0,1.9,2.9,3.5,{s:1});box('plain','#c9c6bd',66.7,68,1.0,1.04,2.95,3.45);
  // walk-in cooler box against the north east corner
  const WI=[68.5,72.5,-3.5,.6],BX='#80837d',IN='#a9aca6';
- box('metal',BX,68.5,68.6,0,2.5,-3.5,-1.95,{s:1,t:C});box('metal',BX,68.5,68.6,0,2.5,-.85,.6,{s:1,t:C});box('metal',BX,68.5,68.6,2.1,2.5,-1.95,-.85,{t:C});
- box('metal',BX,68.5,72.5,0,2.5,.5,.6,{s:1,t:C});box('metal',BX,72.4,72.5,0,2.5,-3.5,.6,{s:1,t:C});box('metal',BX,68.5,72.5,2.5,2.6,-3.5,.6,{t:C});box('metal',IN,68.6,72.4,2.4,2.5,-3.5,.5,{t:C});
- box('metal',IN,68.6,72.4,.01,.04,-3.5,.5,{t:C});box('metal','#d8d9d4',68.48,68.5,2.08,2.12,-1.98,-.82);
+ box('paint',BX,68.5,68.6,0,2.5,-3.5,-1.95,{s:1,t:C});box('paint',BX,68.5,68.6,0,2.5,-.85,.6,{s:1,t:C});box('paint',BX,68.5,68.6,2.1,2.5,-1.95,-.85,{t:C});
+ box('paint',BX,68.5,72.5,0,2.5,.5,.6,{s:1,t:C});box('paint',BX,72.4,72.5,0,2.5,-3.5,.6,{s:1,t:C});box('paint',BX,68.5,72.5,2.5,2.6,-3.5,.6,{t:C});box('paint',IN,68.6,72.4,2.4,2.5,-3.5,.5,{t:C});
+ box('paint',IN,68.6,72.4,.01,.04,-3.5,.5,{t:C});box('metal','#d8d9d4',68.48,68.5,2.08,2.12,-1.98,-.82);
  // vapor proof light inside the box
  box('plain','#e8e6dc',70.2,70.8,2.32,2.4,-1.6,-1.2,{r:.01});
  // evaporator coil on the east wall, two fans facing in
@@ -240,9 +240,81 @@ export function build(T,{RoundedBoxGeometry,merge}){
  box('plain','#d8d5c8',86.3,86.4,-.42,-.3,-.13,.13,{r:.01});push('lamp_c',new T.BoxGeometry(.04,.1,.2),'#ff2a12',86,M4.makeTranslation(86.29,-.36,0).clone());
  solid.push([77.6,86.6,1.25,1.6,-3,3.2],[77.6,86.6,-1.6,-1.25,-3,3.2],[77.4,77.8,-1.4,1.4,-3,3.2],[86.4,86.8,-1.4,1.4,-3,3.2],[84.8,85.8,-.95,-.45,-3,1])}
  }NB=false;
+ /* ===== stop 5: third floor isolation wing. far east again, lit in the shader, not baked. NR keeps a list of boxes so the flashlight knows where the walls are ===== */
+ NB=true;NR=true;{const TP='#b9bfb8',LW='#5f7a86',H=2.9,W=.15;
+ // floor and ceilings
+ box('floor','#a9b0ac',99.6,122.3,-.2,0,-1.45,1.45,{});box('floor','#a3a99f',104.9,115.3,-.2,0,-5.4,-1.45,{});box('floor','#a3a99f',104.9,115.3,-.2,0,1.45,5.4,{});box('conc','#8f8d87',115.3,121.8,-.2,0,-6,-1.45,{});
+ box('ceil','#a9aca2',99.6,122.3,H,H+.1,-1.45,1.45,{uv:.6});box('ceil','#a9aca2',104.9,115.3,H,H+.1,-5.4,-1.45,{uv:.6});box('ceil','#a9aca2',104.9,115.3,H,H+.1,1.45,5.4,{uv:.6});box('conc','#6f6d68',115.3,121.8,H,H+.1,-6,-1.45,{});
+ // corridor walls with doorways, room walls, room to room openings
+ wall(0,99.8,122,-1.45,W,H,[[106.4,107.6,2.2],[111.4,112.6,2.2],[117,119.6,2.5]],TP,LW);wall(0,99.8,122,1.3,W,H,[[106.9,108.1,2.2],[112,113.2,2.2]],TP,LW);
+ wall(1,-1.45,1.45,99.7,W,H,[],TP,LW);wall(1,-1.45,1.45,122,W,H,[],TP,LW);
+ wall(0,104.9,115.3,-5.4,W,H,[],TP,LW);wall(0,104.9,115.3,5.25,W,H,[[106.6,108.4,2.1,1],[111.7,113.5,2.1,1]],TP,LW);
+ for(const[a,b]of[[-5.25,-1.45],[1.45,5.25]]){const op=a<0?[[-4.7,-3.6,2.2]]:[[3.6,4.7,2.2]];wall(1,a,b,104.9,W,H,[],TP,LW);wall(1,a,b,110,W,H,op,TP,LW);wall(1,a,b,115.15,W,H,[],TP,LW)}
+ wall(0,115.3,121.7,-6,W,H,[],'#a19f94','#6c7274');wall(1,-6,-1.45,121.6,W,H,[],'#a19f94','#6c7274');wall(1,-6,-5.4,115.15,W,H,[],'#a19f94','#6c7274');
+ for(const[a,b]of[[106.4,107.6],[111.4,112.6]])frame(0,a-.02,b+.02,-1.45,W,2.22);for(const[a,b]of[[106.9,108.1],[112,113.2]])frame(0,a-.02,b+.02,1.3,W,2.22);
+ // open room doors, folded back against the walls inside
+ for(const[x,z]of[[106.35,-1.52],[111.35,-1.52],[108.15,1.52],[113.25,1.52]]){const s=z<0?-1:1,l=x===106.35||x===111.35?-1:1;box('wood','#8f7352',Math.min(x,x+l*1.05),Math.max(x,x+l*1.05),.012,2.13,Math.min(z,z+s*.045),Math.max(z,z+s*.045),{r:.008});box('metal',STEEL,Math.min(x+l*.05,x+l*1),Math.max(x+l*.05,x+l*1),.03,.25,Math.min(z,z+s*.05),Math.max(z,z+s*.05),{bake:false})}
+ // handrails and bumper strips
+ for(const[z,runs]of[[-1.27,[[100.2,103.8],[104.5,106.3],[107.7,111.3],[112.7,116.9],[119.7,121.8]]],[1.27,[[100.2,102.9],[104.5,106.8],[108.2,109.2],[110.4,111.9],[113.3,121.8]]]])for(const[a,b]of runs){tb('wood','#8d7455',(a+b)/2,.92,z,b-a,.13,.04,0,0,0,{r:.015});}
+ // ceiling grid, light fittings, missing tiles hanging down
+ for(let x=100;x<122;x+=1.2)box('plain','#8e9088',x-.012,x+.012,H-.012,H,-1.3,1.3,{bake:false});for(const z of[-.65,0,.65])box('plain','#8e9088',99.8,122,H-.012,H,z-.012,z+.012,{bake:false});
+ push('lamp_b',new T.BoxGeometry(1.15,.03,.55),'#eef8ee',86,M4.makeTranslation(108.6,H-.03,0).clone());box('plain','#c9ccc4',107.98,109.22,H-.02,H-.002,-.32,.32,{bake:false});
+ for(const x of[101.4,114.6])box('plain','#5c605c',x-.6,x+.6,H-.03,H-.005,-.3,.3,{bake:false});tb('plain','#8b8f88',114.9,2.55,.12,1.15,.03,.55,.1,0,.5);
+ for(const[x,z,r]of[[105.6,.6,.4],[113.6,-.7,1.1],[120.6,.4,.2]])tb('ceil','#a7a698',x,.02,z,.58,.02,.55,r,0,0,{uv:.6});tb('ceil','#a7a698',110.9,2.6,-.3,.58,.02,.58,.2,.8,.2,{uv:.6});
+ pipe('wrap','#bdb8a8',.06,[[99.9,2.72,-1.12],[121.9,2.72,-1.12]],{joint:'metal'});
+ // stair door at the west end, exit sign, wing door frame, red lights
+ box('paint','#4a5552',99.85,99.9,0,2.2,-.62,-.56);box('paint','#4a5552',99.85,99.9,0,2.2,.56,.62);box('paint','#4a5552',99.85,99.9,2.14,2.2,-.62,.62);box('paint','#55605e',99.85,99.88,0,2.14,-.56,.56);box('metal',STEEL,99.88,99.94,.95,1.0,-.48,.3);box('gloss','#10161a',99.88,99.89,1.35,1.75,-.2,.2);
+ box('paint','#4a5552',104,104.2,0,2.3,-1.3,-1.18);box('paint','#4a5552',104,104.2,0,2.3,1.18,1.3);box('wall',TP,104,104.2,2.24,H,-1.3,1.3,{});solid.push([104,104.2,-1.3,-1.2,0,H],[104,104.2,1.2,1.3,0,H]);
+ for(const[x,z]of[[104.26,0],[121.94,0]]){box('plain','#cfccc0',x-.05,x+.05,2.38,2.5,-.13,.13,{r:.01});push('glow',new T.BoxGeometry(.05,.09,.2),'#ff2a12',86,M4.makeTranslation(x+(x<110?.05:-.05),2.44,0).clone())}
+ // what is left of the seal: chain and padlock on the floor, strips of tape on the frame
+ for(let i=0;i<15;i++)ring('metal','#8d9395',103.2+i*.052,.014+(i%3)*.004,-.35+Math.sin(i*.7)*.13,.036,.009,i%2?'x':'y',{n:10});tb('metal','#b59a3a',103.06,.03,-.2,.1,.05,.09,.5,0,0,{r:.012});
+ for(let k=0;k<2;k++)for(let i=0;i<9;i++){const z=k?1.16:-1.16;tb('plain',i%2?'#a8201c':'#d8d4c4',103.97-(i%3)*.012,.35+i*.21,z+(i%2)*.02*(k?-1:1),.006,.215,.06,.15*(i%3-1),0,.12*Math.sin(i*2))}
+ for(let i=0;i<7;i++)tb('plain',i%2?'#a8201c':'#d8d4c4',103.7-i*.11,.006,.85+Math.sin(i)*.08,.12,.004,.055,.2*i);
+ // vestibule: gown cart, bin, boxes of gloves
+ box('plain','#7f9298',100.5,101.4,.12,1.05,.78,1.24,{r:.02,s:1});for(let i=0;i<4;i++)box('plain','#64777d',100.54,101.36,.17+i*.22,.35+i*.22,.765,.785,{r:.008});box('plain','#d5d2c6',100.6,100.86,1.05,1.17,.9,1.1,{r:.006});box('plain','#5d86a0',100.95,101.2,1.05,1.14,.92,1.12,{r:.006});tb('plain','#aebfb2',101.9,.03,.9,.6,.05,.4,.6,0,0,{r:.02});cyl('plain','#a8201c',102.25,.3,-1.02,.17,.6,'y',{r2:.2,s:1});
+ box('plain','#262b2d',103.3,103.62,1.36,1.62,1.255,1.3,{r:.008,bake:false});
+ // corridor dressing
+ gurney(105.32,-.92,.03);chair(120.9,.75,-2.2);
+ cyl('metal','#c4c9cb',113.7,.95,1.02,.012,1.8);tb('metal','#c4c9cb',113.7,1.85,1.02,.3,.012,.012);for(const a of[0,1.05,2.1])tb('metal','#b5babc',113.7,.05,1.02,.5,.025,.03,a);tb('plain','#8d2420',113.82,1.66,1.02,.11,.2,.03,0,0,0,{r:.014});
+ for(const[x,z,r]of[[106.4,.5,.3],[109.3,-.6,1.2],[112.2,.4,.8],[116,-.3,.2],[118.2,.7,2],[120.2,-.8,.5]])tb('plain','#b9b5a5',x,.004,z,.21,.003,.29,r);
+ // stacked beds across the far end
+ tb('metal','#9ea4a6',121.55,.5,-.1,.7,.06,2.1,.12,0,.5,{r:.02});tb('rubber','#38505a',121.35,.75,.1,.6,.13,1.9,.12,0,1.1,{r:.05});tb('metal','#8f9597',121.6,1.3,-.2,.08,1.6,.06,.1,.3,0);solid.push([121.1,122,-1.3,1.3,0,1.6]);
+ // hide lockers: hall, and by the mechanical alcove
+ const lk=(x0,x1,z0,z1,dir)=>{box('paint','#6d8079',x0,x1,.06,2.05,z0,z1,{r:.012});solid.push([x0-.02,x1+.02,z0-.02,z1+.02,0,2.1]);for(let k=0;k<7;k++)dir?box('plain','#15191a',x1-.005,x1+.008,1.45+k*.055,1.472+k*.055,z0+.12,z1-.12,{bake:false}):box('plain','#15191a',x0+.12,x1-.12,1.45+k*.055,1.472+k*.055,z0-.008,z0+.005,{bake:false});dir?box('metal',STEEL,x1,x1+.04,1,1.18,z1-.14,z1-.1,{bake:false}):box('metal',STEEL,x1-.14,x1-.1,1,1.18,z0-.04,z0,{bake:false})};
+ lk(109.3,110.2,.66,1.3,0);lk(115.32,115.96,-3.3,-2.4,1);
+ // patient rooms
+ const bed=(x,z,s)=>{gurney(x,z,Math.PI/2,s);box('metal','#8d9496',x-.36,x+.36,.6,1.15,z<0?-5.24:5.2,z<0?-5.2:5.24,{bake:false})};bed(108.6,-4.1,1);bed(113.6,-4.1,0);bed(106.1,3.9,0);bed(114.3,3.95,1);
+ for(const[x,z]of[[107.6,-4.9],[112.6,-4.9],[107,4.95],[113.35,4.9]]){box('plain','#a9a493',x-.22,x+.22,0,.72,z-.2,z+.2,{r:.02,s:1});for(const y of[.2,.45])box('metal',STEEL,x-.06,x+.06,y,y+.02,z<0?z+.2:z-.22,z<0?z+.22:z-.2,{bake:false})}
+ for(const[x,z]of[[109.4,-4.6],[105.3,4.7],[111,-2.6]]){cyl('metal','#c4c9cb',x,.95,z,.012,1.8);tb('metal','#c4c9cb',x,1.85,z,.3,.012,.012);for(const a of[0,1.05,2.1])tb('metal','#b5babc',x,.05,z,.5,.025,.03,a);tb('plain','#c9d3d0',x+.12,1.68,z,.11,.2,.03,0,0,0,{r:.014})}
+ for(const[x,z]of[[108.6,-5.2],[113.6,-5.2]]){box('plain','#1d2325',x-.95,x-.6,1.45,1.75,z,z+.12,{r:.012});box('gloss','#0a1012',x-.92,x-.63,1.49,1.72,z+.12,z+.125)}
+ // privacy curtains, folded
+ const curt=(x0,x1,z,c)=>{for(let x=x0,i=0;x<x1;x+=.09,i++)tb('plain',c,x,1.35,z+(i%2?.025:-.025),.1,2.0,.012,i%2?.5:-.5);box('metal','#8f9698',x0-.1,x1+.6,2.4,2.42,z-.01,z+.01,{bake:false})};curt(109.0,109.65,-3.0,'#7f9690');curt(114.0,114.65,-3.0,'#8b8a78');curt(110.35,110.9,2.9,'#7f9690');curt(105.3,105.75,2.9,'#8b8a78');for(const[x0,x1,z]of[[108.95,109.7,-3],[113.95,114.7,-3],[110.3,110.95,2.9],[105.25,105.8,2.9]]){nray.push([x0,x1,.35,2.35,z-.04,z+.04]);solid.push([x0,x1,z-.04,z+.04,0,2.3])}
+ // windows on the south side, night outside
+ for(const[a,b]of[[106.6,108.4],[111.7,113.5]]){box('gloss','#131c2a',a,b,1,2.1,5.33,5.36);box('paint','#5d6663',a,b,.98,1.03,5.22,5.3);box('paint','#5d6663',(a+b)/2-.02,(a+b)/2+.02,1,2.1,5.29,5.33);for(let i=0;i<9;i++)tb('plain','#8e8d80',(a+b)/2,2.05-i*.06,5.24,1.75,.003,.05,0,.6,i>6?.1:0)}solid.push([106.6,108.4,5.25,5.4,0,2.9],[111.7,113.5,5.25,5.4,0,2.9]);
+ tb('plain','#23343d',109.2,.2,3,.46,.04,.44,.6,1.3,0,{r:.015});for(const[x,z,r]of[[107.4,-2.6,.2],[108.1,3.1,1.4],[112.7,-3.6,.7],[111.2,3.4,2.1]])tb('plain','#c2beb0',x,.012,z,.7,.02,.45,r,0,0,{r:.008});
+ // mechanical alcove. air comes down from the wing, through the damper, into the fan, and up to the roof
+ box('conc','#a5a29b',118.2,121,0,.12,-5.75,-4.05,{});solid.push([118.2,121,-5.8,-4.05,0,2]);
+ const D='#8f9899';box('paint',D,115.6,116.35,1.0,H,-5.3,-4.55,{t:66});box('paint',D,115.6,118.55,1.0,1.75,-5.3,-4.55,{t:66});for(const x of[116.4,117.6,118.1])box('metal','#90979a',x,x+.05,.97,1.78,-5.33,-4.52,{bake:false});for(const y of[2.0,2.5])box('metal','#90979a',115.57,116.38,y,y+.05,-5.33,-4.52,{bake:false});
+ for(const x of[116,117.9])box('metal','#6d7476',x-.03,x+.03,0,1,-4.95,-4.89);box('rubber','#2c3133',118.3,118.45,.95,1.8,-5.35,-4.5,{bake:false});
+ // fan housing, discharge, motor and guard
+ cyl('paint','#5b7f80',119.05,1.32,-4.92,.72,.9,'x',{n:36,t:78});for(const x of[118.6,119.5])ring('paint','#476566',x,1.32,-4.92,.72,.018,'x',{n:36});box('paint','#5b7f80',118.6,119.5,1.32,2.2,-5.64,-5.0,{t:76});box('paint',D,118.65,119.45,2.2,H,-5.6,-5.04,{t:70});box('metal','#4c5254',118.45,120.8,.12,.3,-5.5,-4.35);tb('paint','#4a6768',118.8,.5,-4.92,.5,.5,1.0);
+ cyl('paint','#3b6172',120.35,.62,-4.92,.21,.55,'x',{t:104});for(let i=0;i<9;i++)ring('paint','#3b6172',120.13+i*.055,.62,-4.92,.215,.008,'x',{t:104,n:22});box('paint','#c79a1c',119.6,119.8,.42,1.55,-5.2,-4.62,{r:.03});box('metal','#4c5254',120.1,120.6,.3,.42,-5.1,-4.74);
+ // damper section on the side facing the tech: frame, shaft hub, end switch, actuator shelf
+ box('paint','#a3abab',116.6,117.45,.98,1.77,-4.56,-4.5);box('metal','#5b6164',116.55,116.6,.95,1.8,-4.6,-4.47);box('metal','#5b6164',117.45,117.5,.95,1.8,-4.6,-4.47);cyl('metal','#c2c7c9',117.18,1.42,-4.46,.022,.12,'z');box('plain','#20262a',117.24,117.36,1.52,1.66,-4.5,-4.42,{r:.008});pipe('metal','#9ca2a4',.012,[[117.3,1.66,-4.46],[117.3,2.7,-4.46],[121.5,2.7,-4.46],[121.5,2.7,-3.5]]);
+ box('metal','#777d7f',116.62,116.98,1.02,1.06,-4.5,-4.34,{bake:false});
+ // east wall: conduit down to the drive and the disconnect
+ pipe('metal','#9ca2a4',.018,[[121.52,2.7,-3.2],[121.52,1.95,-3.2]]);pipe('metal','#9ca2a4',.018,[[121.52,2.7,-2.45],[121.52,1.95,-2.45]]);pipe('metal','#9ca2a4',.018,[[121.52,2.75,-2.45],[121.52,2.75,-4.9]]);
+ box('paint','#8d9596',121.42,121.6,1.35,1.92,-2.65,-2.25,{r:.012});box('plain','#c9a227',121.415,121.42,1.76,1.86,-2.6,-2.32);
+ box('paint','#3b4144',121.36,121.6,1.12,1.95,-3.42,-2.98,{r:.012});box('plain','#d3d5d0',121.35,121.362,1.15,1.92,-3.4,-3.0,{r:.004});for(let i=0;i<6;i++)box('plain','#9b9e99',121.345,121.352,1.17+i*.022,1.178+i*.022,-3.36,-3.04);
+ box('plain','#262b2d',121.56,121.6,1.45,1.71,-2.0,-1.68,{r:.008});
+ // alcove light, hoses, junk
+ box('plain','#c6c9c2',118,119.2,H-.06,H-.03,-3.4,-3.2,{bake:false});push('lamp_a',new T.BoxGeometry(1.1,.03,.14),'#ffe9c4',86,M4.makeTranslation(118.6,H-.075,-3.3).clone());
+ for(let i=0;i<4;i++)ring('rubber','#22282a',116.0,.03+i*.022,-1.95,.2-i*.005,.012,'y',{n:28});ctn(120.7,121.35,0,.42,-1.95,-1.5);solid.push([120.65,121.4,-2,-1.45,0,.6]);cyl('metal','#3c4244',117.4,.004,-3.1,.12,.01);
+ for(const[x,z]of[[118.15,-3.75],[118.3,-3.68],[118.42,-3.78],[118.6,-3.7]])cyl('plain','#4a0d0a',x,.004,z,.05,.003,'y',{bk:false,n:10});
+ }NR=false;NB=false;
  // emergency beacons
  for(const[x,y,z,dz]of[[8,2.5,.06,1],[16.3,2.5,.06,1],[21.8,2.6,3.36,1],[13.2,2.6,3.36,1]]){box('plain','#d8d5c8',x-.13,x+.13,y-.06,y+.06,z-.05,z+.03,{r:.01});lamp('c',x-.09,x+.09,y-.1,z-.02,z+.1,'#ff2a12',46)}
  lamp('c',3.9,4.1,2.6,3.42,3.6,'#ff2a12',40);box('plain','#d8d5c8',3.85,4.15,2.63,2.75,3.3,3.5,{r:.01});
  const make=fn=>{const keep={...parts},b=bake.length,q=solid.length;for(const k in parts)delete parts[k];fn();const o={};for(const k in parts)o[k]=merge(parts[k]);for(const k in parts)delete parts[k];Object.assign(parts,keep);bake.length=b;solid.length=q;return o};
- return{make,kit:{box,tb,cyl,ball,ring,pipe,push,gurney},parts,bake,solid,lamps,merged:()=>{const o={};for(const k in parts)o[k]=merge(parts[k]);return o}}
+ return{make,kit:{box,tb,cyl,ball,ring,pipe,push,gurney},parts,bake,nray,solid,lamps,merged:()=>{const o={};for(const k in parts)o[k]=merge(parts[k]);return o}}
 }

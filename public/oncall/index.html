@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>On Call</title>
-<meta name="claude:search" content="A first-person survival horror game set in an abandoned hospital at night, in the spirit of chapter-based horror games. You play an HVAC tech walking a missing apprentice's maintenance route: an air handler filter change with lockout, a rooftop refrigeration repair on a close-up work screen, and a kitchen walk-in cooler PM, with infected to fight or hide from. Fully voiced, with inked comic panels for cutscenes and flashbacks that tell the apprentice's last night. Dark realistic 3D, landscape on phones.">
+<meta name="claude:search" content="A first-person survival horror game set in an abandoned hospital at night, in the spirit of chapter-based horror games. You play an HVAC tech walking a missing apprentice's maintenance route: an air handler filter change with lockout, a rooftop refrigeration repair on a close-up work screen, a kitchen walk-in cooler PM, and an isolation wing exhaust fan that won't start, with infected to fight or hide from. Fully voiced, with inked comic panels for cutscenes and flashbacks that tell the apprentice's last night. Dark realistic 3D, landscape on phones.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Barlow:wght@400;500;600&family=Caveat:wght@600;700&display=swap">
 <style>
@@ -134,11 +134,18 @@ body.cut #touch,body.cut #goal,body.cut #dot,body.cut #pick,body.cut #tip,body.c
 #fb .tag{position:absolute;top:14px;left:20px;font:700 13px Oswald,sans-serif;letter-spacing:.22em;color:#c0392b;text-transform:uppercase}
 #fb .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(236,231,218,.08)}#fb .bar i{display:block;height:100%;width:0;background:#a8201c}#fb .nx{position:absolute;bottom:12px;right:20px;font:600 12px Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.5}
 @media(max-height:480px){#fb{gap:8px}#fb .fr{height:72vh;border-width:4px}#fb p{font-size:15px}}
-#sheet .sb{display:block;margin:12px auto 0;font:600 17px Barlow,sans-serif;padding:10px 26px;border-radius:8px;border:0;background:#26241d;color:#ece7da;min-height:44px}
+#sheet .sb.go{background:#b3261e;color:#fff;box-shadow:0 0 0 0 rgba(179,38,30,.7);animation:sbp 1.4s infinite}@keyframes sbp{0%{box-shadow:0 0 0 0 rgba(179,38,30,.7)}70%{box-shadow:0 0 0 14px rgba(179,38,30,0)}100%{box-shadow:0 0 0 0 rgba(179,38,30,0)}}#bSheet.pulse{background:#b3261e!important;color:#fff!important;animation:sbp 1.4s infinite}
+.sb{display:block;margin:12px auto 0;font:600 17px Barlow,sans-serif;padding:10px 26px;border-radius:8px;border:0;background:#26241d;color:#ece7da;min-height:44px}
 #sheet .cs{display:inline-block;margin-top:6px;font:600 22px/1 Caveat,cursive;color:#26241d}
 #sheet .map{display:block;width:100%;height:auto;background:#ece8da;border:1px solid #b9b39c;margin:4px 0 6px}
 @media(max-height:480px){#sheet .map{max-height:54vh}#sheet .sb{margin-top:6px;padding:6px 20px;min-height:36px}}
 #sub .pn.memo .ln{font-style:italic}#sub .pn.memo .nm{color:#d9a21b!important}
+#pick{background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important}
+#pick svg{display:none}
+#pick::before{content:'';position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 6px rgba(0,0,0,.6),inset 0 0 4px rgba(0,0,0,.4);animation:ringb 2s ease-in-out infinite}
+#pick::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.7)}
+#pick:active::before{background:rgba(255,255,255,.25)}
+@keyframes ringb{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
 </style>
 <script src="/fs.js" defer></script></head>
 <body>
@@ -147,7 +154,7 @@ body.cut #touch,body.cut #goal,body.cut #dot,body.cut #pick,body.cut #tip,body.c
 <div id="sub" aria-live="polite"></div>
 <div id="touch" hidden><div id="look"></div><div id="stick"><i></i></div><div id="pads"><button id="bBag"><i></i><span>Flashlight</span><em>Change</em></button><button id="bLight">Light</button><button id="bDuck">Crouch</button><button id="bTherm" hidden>Flip</button><button id="bSheet" hidden>Sheet</button><button id="bUse">Use</button></div></div>
 <div id="bar" hidden><button class="grip" aria-label="Open toolbag"></button><div class="slots"></div></div><div id="hold" hidden><i></i><span></span><em>Press I to change</em></div><div id="inv" hidden><div class="box"><h3>What should Cal hold?</h3><div class="grid"></div><button class="close">Close</button></div></div><div id="sheet" hidden></div><div id="black"></div><div id="bars"></div><div id="fb" hidden></div>
-<div id="rot"><div>⟳</div><b>Turn your phone sideways</b><span>On Call plays in landscape.</span></div><div id="cover"><div id="ctoby" hidden></div><h1 id="ct">On Call</h1><p id="cp">Isaiah went out on his PM route nine nights ago and never came back. You trained him. Tonight you walk it yourself.</p><p id="keys"></p><button id="start" disabled>Loading...</button><div id="chap"><p>Or jump to a part</p><div><button data-n="2">1. The PM</button><button data-n="3">2. The infected</button><button data-n="5">3. Pharmacy call</button><button data-n="6">4. The roof</button><button data-n="7">5. Kitchen walk-in</button></div></div></div>
+<div id="rot"><div>⟳</div><b>Turn your phone sideways</b><span>On Call plays in landscape.</span></div><div id="cover"><div id="ctoby" hidden></div><h1 id="ct">On Call</h1><p id="cp">Isaiah went out on his PM route nine nights ago and never came back. You trained him. Tonight you walk it yourself.</p><p id="keys"></p><button id="start" disabled>Loading...</button><div id="chap"><p>Or jump to a part</p><div><button data-n="2">1. The PM</button><button data-n="3">2. The infected</button><button data-n="5">3. Pharmacy call</button><button data-n="6">4. The roof</button><button data-n="7">5. Kitchen walk-in</button><button data-n="8">6. Isolation wing</button></div></div></div>
 <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
 <script type="module" src="game.js"></script>
 </body>
