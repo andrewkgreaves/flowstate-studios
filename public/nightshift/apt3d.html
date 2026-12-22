@@ -52,6 +52,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 {
 const $=id=>document.getElementById(id);
 const PIC={Cole:'cole.jpg',Maya:'maya.jpg',News:'news.jpg',Phone:'cell.jpg'};
@@ -153,7 +154,7 @@ function big(src){const b=$('big');if(!src){b.style.display='none';return}$('big
 const fade=(v,ms=1200)=>{const f=$('fade');f.style.transition='opacity '+ms+'ms';f.style.opacity=v;return wait(ms)};
 
 
-const L={lamp:1,tv:0,tvMode:'',green:0,flash:0,neon:1};
+let baked=false;const L={lamp:1,tv:0,tvMode:'',green:0,flash:0,neon:1};
 
 // ---------- renderer: drawn small, blown up with hard pixels ----------
 const cv=$('c');
@@ -556,7 +557,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  const fl=L.lamp*(1+.04*Math.sin(time*9.1)+.03*Math.sin(time*23.7)+(Math.random()<.004?-.35:0));lamp.intensity=3.2*fl;shade.material.emissiveIntensity=.9*fl;
  const nb=.75+.25*Math.sin(time*.7)+(Math.random()<.01?-.5:0);neonP.intensity=2.2*nb*L.neon;neonB.intensity=1.6*L.neon*(1-.25*Math.sin(time*.9));
  tvL.intensity=L.tv*(L.tvMode==='news'?2.6:3.4)*(.7+.3*Math.random());tvL.color.set(L.tvMode==='news'?0x9fb4ff:0xd0d8e8);
- hemi.intensity=1.1+L.flash*3.5;const inKid=P.y<520&&P.x>1215;for(const w of HALLBACK){if(w.userData.header){w.visible=!inKid;continue}w.scale.y+=((inKid?.12:1)-w.scale.y)*Math.min(1,dt*5);w.position.y=w.userData.y0===undefined?(w.userData.y0=w.position.y):w.userData.y0*w.scale.y}
+ hemi.intensity=(baked?.2:1.1)+L.flash*3.5;const showKid=P.x>990;for(const o of MROOM)if(!o.userData.hb)o.visible=showKid;const inKid=P.y<520&&P.x>1215;for(const w of HALLBACK){if(w.userData.header){w.visible=!inKid;continue}w.scale.y+=((inKid?.12:1)-w.scale.y)*Math.min(1,dt*5);w.position.y=w.userData.y0===undefined?(w.userData.y0=w.position.y):w.userData.y0*w.scale.y}
  kidGreen.intensity=(L.kidGreen||0)*60;mdoorHinge.rotation.y+=((flags.doorOpen?1.55:0)-mdoorHinge.rotation.y)*Math.min(1,dt*2.5);cityM.color.setRGB(.72+L.flash*.5,.72+L.flash*.5+L.green*.15,.78+L.flash*.5);hallL.intensity=L.hallOff?0:2.2;nl.visible=!L.hallOff;L.shake=Math.max(0,(L.shake||0)-dt);street.intensity=26+L.flash*120;
  green.intensity=L.green*42;green.target.position.set(.5+L.green*2.5,0,1+L.green*3.5);
  const hum=flags.hum&&!(A&&A.em.hum&&A.em.hum.duck===0);const db=.6+.4*Math.sin(time*2.1)*Math.sin(time*.37);const gl=allDone()&&!flags.doorOpen;mayaL.intensity=gl?1.8*db:0;crack.material.opacity=gl?.85*db:0;
@@ -580,7 +581,22 @@ $('start').onclick=async()=>{initAudio();startMusicEls();$('title').style.displa
  setGoal('Go through the mail');music(0,.4,3);busy=false;ctl=true};
 camUpdate(0,true);poseCole(0);
 addEventListener('touchstart',()=>{if(A&&A.ctx.state!=='running')A.ctx.resume();},{passive:true});
-window.__APT={MY,mixInfo:()=>({th:thG&&+thG.gain.value.toFixed(2),dr:drG&&+drG.gain.value.toFixed(2),dread:!!dreadSrc,theme:!!musSrc,ctx:A.ctx.state,bus:+A.mus.gain.value.toFixed(2)}),P,flags,L,go:(x,y)=>{P.x=x;P.y=y;camUpdate(0,true)},act:()=>{act()},next:()=>next(),near:()=>near&&near.id,busy:()=>busy,q:()=>!!q,cam,R,scene};
+for(const o of [quiltTop,mdoorHinge,C.root,MY.root])o.userData.dyn=true;
+// ---------- the Blender pass: rounded-off room with light bounce rendered ahead of time ----------
+// swaps in for the hand-built room once it loads; if it can't load, the hand-built room stays
+const MROOM=[];
+const LMK=0.0451212115585804*48;
+{scene.children.forEach(o=>{if(o.userData.mroom)MROOM.push(o)});MROOM.push(MY.root,quiltTop);
+ const okStatic=o=>{if(o.userData.dyn)return false;let good=true,any=false;o.traverse(m=>{if(m.isMesh){any=true;if(!(m.material&&m.material.type==='MeshLambertMaterial'))good=false}if(m.isPoints||m.isSprite||m.isLight)good=false});return good&&any};
+ const handBuilt=scene.children.filter(o=>(o.isMesh||o.isGroup)&&okStatic(o));
+ const lm=new THREE.TextureLoader().load('lm_room.png');lm.colorSpace=THREE.SRGBColorSpace;lm.flipY=false;lm.channel=1;
+ new GLTFLoader().load('room.glb',g=>{
+  g.scene.traverse(m=>{if(!m.isMesh)return;const o=m.material;const map=o.map;if(map){map.magFilter=THREE.NearestFilter;map.colorSpace=THREE.SRGBColorSpace}
+   m.material=new THREE.MeshLambertMaterial({map,color:o.color,emissive:o.emissive,emissiveIntensity:o.emissiveIntensity||1,emissiveMap:o.emissiveMap,transparent:o.transparent,opacity:o.opacity,side:o.side,lightMap:lm,lightMapIntensity:LMK});
+   m.castShadow=m.receiveShadow=true});
+  g.scene.traverse(o=>{if(/^mroom/.test(o.name))MROOM.push(o)});
+  for(const o of handBuilt){o.visible=false;o.userData.hb=true}scene.add(g.scene);baked=true;hemi.intensity=.2},undefined,()=>{})}
+window.__APT={THREE,MY,mixInfo:()=>({th:thG&&+thG.gain.value.toFixed(2),dr:drG&&+drG.gain.value.toFixed(2),dread:!!dreadSrc,theme:!!musSrc,ctx:A.ctx.state,bus:+A.mus.gain.value.toFixed(2)}),P,flags,L,go:(x,y)=>{P.x=x;P.y=y;camUpdate(0,true)},act:()=>{act()},next:()=>next(),near:()=>near&&near.id,busy:()=>busy,q:()=>!!q,cam,R,scene};
 }
 
 </script>
