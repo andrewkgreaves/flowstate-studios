@@ -123,11 +123,15 @@ let musSrc=null,dreadSrc=null,thG=null,drG=null,mixState='';
 // two layers under one music fader: the sad theme and a dread bed. The night moves from one to the other
 function mixGains(){if(!thG){thG=A.ctx.createGain();drG=A.ctx.createGain();thG.connect(A.mus);drG.connect(A.mus);drG.gain.value=0}}
 function mix(theme,dread,t=4){if(!A)return;mixGains();const n=A.ctx.currentTime;thG.gain.setTargetAtTime(theme,n,t/3);drG.gain.setTargetAtTime(dread,n,t/3)}
-async function startDread(){if(!A||dreadSrc)return;mixGains();const b=await loadBuf('a/apt_dread.mp3');if(!b)return;const s=A.ctx.createBufferSource();s.buffer=b;s.loop=true;s.connect(drG);s.start();dreadSrc=s}
-async function music(off,vol,fade){if(!A)return;const b=await loadBuf('a/apt_theme.mp3');if(!b)return;const now=A.ctx.currentTime;
- if(musSrc){const old=musSrc;A.mus.gain.setTargetAtTime(0,now,.4);setTimeout(()=>{try{old.stop()}catch(e){}},1600)}
- mixGains();startDread();
- setTimeout(()=>{const s=A.ctx.createBufferSource();s.buffer=b;s.loop=true;s.connect(thG);s.start(0,off);musSrc=s;A.mus.gain.cancelScheduledValues(A.ctx.currentTime);A.mus.gain.setTargetAtTime(vol,A.ctx.currentTime,fade/3)},musSrc?1500:0);musBase=vol}
+// the music streams from the file as it plays (an iPhone won't unpack a 2-minute track into memory),
+// both tracks start silently inside the START tap so the phone allows them, then the faders bring them in
+let themeEl=null,dreadEl=null;
+function startMusicEls(){if(!A||themeEl)return;mixGains();
+ const mk=(src,g)=>{const el=new Audio(src);el.loop=true;el.preload='auto';el.playsInline=true;el.setAttribute('playsinline','');try{A.ctx.createMediaElementSource(el).connect(g)}catch(e){}el.play().catch(()=>{});return el};
+ themeEl=mk('a/apt_theme.mp3',thG);dreadEl=mk('a/apt_dread.mp3',drG);thG.gain.value=1;drG.gain.value=0}
+function startDread(){}
+async function music(off,vol,fade){if(!A)return;startMusicEls();if(themeEl&&themeEl.paused)themeEl.play().catch(()=>{});if(dreadEl&&dreadEl.paused)dreadEl.play().catch(()=>{});
+ A.mus.gain.cancelScheduledValues(A.ctx.currentTime);A.mus.gain.setTargetAtTime(vol,A.ctx.currentTime,fade/3);musBase=vol;musSrc=themeEl;dreadSrc=dreadEl}
 let musBase=0;function musVol(v,t=1.5){musBase=v;if(A)A.mus.gain.setTargetAtTime(v,A.ctx.currentTime,t/3)}
 function musDuck(on){if(A)A.mus.gain.setTargetAtTime(on?musBase*.5:musBase,A.ctx.currentTime,.25)}
 function ambVol(v,t=.5){if(A)A.amb.gain.setTargetAtTime(v,A.ctx.currentTime,t/3)}
@@ -555,7 +559,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  drawRain(dt);drawTV();poseCole(dt);camUpdate(dt);grade.uniforms.time.value=time;dust(dt);composer.render()}
 requestAnimationFrame(loop);
 
-$('start').onclick=async()=>{initAudio();$('title').style.display='none';
+$('start').onclick=async()=>{initAudio();startMusicEls();$('title').style.display='none';
  const sj=await fetch('a/steps.json').then(r=>r.json()).catch(()=>null);STEPS=sj;
  for(const f of ['call.mp3','a/knob.mp3','a/stepwood.mp3','a/steprug.mp3','a/steptile.mp3','a/creak0.mp3','tvon.mp3','thunder.mp3','a/rattle.mp3'])loadBuf(f);
  // the room, as it sounds at 3am
@@ -569,7 +573,8 @@ $('start').onclick=async()=>{initAudio();$('title').style.display='none';
  await wait(300);play('a/doorchain.mp3',{x:955,y:210,vol:.8,verb:.3});await fade(0,2200);
  setGoal('Go through the mail');music(0,.4,3);busy=false;ctl=true};
 camUpdate(0,true);poseCole(0);
-window.__APT={MY,mixInfo:()=>({th:thG&&+thG.gain.value.toFixed(2),dr:drG&&+drG.gain.value.toFixed(2),dread:!!dreadSrc,theme:!!musSrc,bus:+A.mus.gain.value.toFixed(2)}),P,flags,L,go:(x,y)=>{P.x=x;P.y=y;camUpdate(0,true)},act:()=>{act()},next:()=>next(),near:()=>near&&near.id,busy:()=>busy,q:()=>!!q,cam,R,scene};
+addEventListener('touchstart',()=>{if(A&&A.ctx.state!=='running')A.ctx.resume();for(const el of [themeEl,dreadEl])if(el&&el.paused)el.play().catch(()=>{})},{passive:true});
+window.__APT={MY,mixInfo:()=>({th:thG&&+thG.gain.value.toFixed(2),dr:drG&&+drG.gain.value.toFixed(2),dread:!!dreadSrc,theme:!!musSrc,tt:themeEl&&+themeEl.currentTime.toFixed(1),dt:dreadEl&&+dreadEl.currentTime.toFixed(1),paused:themeEl&&themeEl.paused,bus:+A.mus.gain.value.toFixed(2)}),P,flags,L,go:(x,y)=>{P.x=x;P.y=y;camUpdate(0,true)},act:()=>{act()},next:()=>next(),near:()=>near&&near.id,busy:()=>busy,q:()=>!!q,cam,R,scene};
 }
 
 </script>
