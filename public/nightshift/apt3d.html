@@ -56,14 +56,14 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 {
 const $=id=>document.getElementById(id);
 const PIC={Cole:'cole.jpg',Maya:'maya.jpg',News:'news.jpg',Phone:'cell.jpg'};
-const VO={"Cole|Jesus, Maya.":"a/vo_c_draw2a.mp3","Cole|Jesus.":"a/vo_c_draw2b.mp3","Cole|Yeah, bug. Close your eyes.":"a/vo_c_bug.mp3","Maya|Are you gonna sleep tonight?":"a/vo_m_sleep.mp3","Cole|Same bullshit.": "vo/c_apt_05.mp3", "Cole|Still cold.": "vo/c_apt_08.mp3", "Cole|Miss you, babe.": "vo/c_apt_16.mp3", "Cole|Out cold. Good.": "vo/c_maya_03.mp3", "Cole|Twenty-three grand. They billed me for her dying.": "vo/c_apt_00.mp3", "Cole|Wait. What's this?": "vo/c_apt_01.mp3", "Cole|Twenty-four hundred a month. To sleep.": "vo/c_apt_02.mp3", "Cole|Shit. That's the minimum payment.": "vo/c_apt_03.mp3", "Cole|I'm keeping this.": "vo/c_apt_04.mp3", "Cole|Coffee's cold.": "vo/c_apt_06.mp3", "Cole|Whatever. Can't stop shaking anyway.": "vo/c_apt_07.mp3", "Cole|That green. Same as the overpass.": "vo/c_apt_09.mp3", "Cole|Nothing up there.": "vo/c_apt_10.mp3", "Cole|Nothing up there, Cole. Get a grip.": "vo/c_apt_11.mp3", "Cole|Hey, babe.": "vo/c_apt_13.mp3", "Cole|She wouldn't let go of your hand that whole day.": "vo/c_apt_14.mp3", "Cole|You'd know what to do. You always knew.": "vo/c_apt_15.mp3", "Cole|I didn't touch the remote.": "vo/c_tv_00.mp3", "Cole|That's the car from tonight.": "vo/c_tv_01.mp3", "Cole|A mom and her little girl. Gone.": "vo/c_tv_02.mp3", "Cole|And what am I supposed to tell the cops? A light took 'em?": "vo/c_tv_03.mp3", "Cole|Should check on Maya.": "vo/c_tv_04.mp3", "Cole|Okay. That's creepy.": "vo/c_creepy_00.mp3", "Cole|Bug? What are you doing up?": "vo/c_maya_00.mp3", "Cole|Not yet. Lay back down.": "vo/c_maya_01.mp3", "Cole|Just lightning. Close your eyes.": "vo/c_maya_02.mp3", "Cole|That's her. And a cat.": "a/vo_draw0.mp3", "Cole|I am not allowed to wake up.": "a/vo_draw1.mp3", "Cole|What the hell does that mean?": "a/vo_draw2.mp3", "Cole|When did she draw this?": "a/vo_draw3.mp3", "Maya|Daddy? Did you find the people in the car?": "vo/maya_00.mp3", "Maya|There was a big light outside my window. A green one.": "vo/maya_01.mp3", "News|Police say the vehicle was found abandoned on the Route 9 access road with the engine still running.": "vo/news_00.mp3", "Cole|Chain's on. Nobody's getting in.": "a/vo_chain2.mp3", "News|A mother and her young daughter are now the latest to be reported missing near the overpass this month.": "vo/news_01.mp3", "Robed|Hush. She's still asleep.": "vo/co_vance_00.mp3", "Robed|It doesn't work if they're asleep.": "vo/co_vance_01.mp3", "Robed|Wake her.": "vo/co_vance_02.mp3", "Cole|Not allowed to wake up.": "vo/c_calm_07.mp3", "Cole|Barely. Whatcha got?": "vo/c_road_00.mp3", "Cole|Another one? That's three this week.": "vo/c_road_01.mp3", "Cole|Yeah. Copy.": "vo/c_road_02.mp3", "Cole|Hello?": "vo/c_road_03.mp3", "Cole|Keys are still in it. Heat's cranked all the way up.": "vo/c_road_04.mp3", "Cole|Nobody walks away from a running car out here. Not at two in the fucking morning.": "vo/c_road_05.mp3", "Cole|Engine's gotta be off before I tow it.": "vo/c_road_06.mp3", "Cole|Something's buzzing in the back seat.": "vo/c_road_07.mp3", "Cole|Engine's off. Still nobody.": "vo/c_road_08.mp3", "Cole|Can't tow it with the engine running. Gotta pull the keys first.": "vo/c_road_09.mp3", "Cole|Not hooking it up till I look around.": "vo/c_road_10.mp3", "Cole|Mom.": "vo/c_items_00.mp3", "Cole|Don't. Don't pick it up.": "vo/c_items_01.mp3", "Cole|Jesus Christ.": "vo/c_items_02.mp3", "Cole|Seven missed calls. Fuck.": "vo/c_items_03.mp3", "Cole|Oh, no.": "vo/c_items_04.mp3", "Cole|Maya had a pair just like these. Couple years back.": "vo/c_items_05.mp3", "Cole|Some other kid's dad is losing his mind tonight.": "vo/c_items_06.mp3", "Cole|Don't look at it. Just don't.": "vo/c_items_07.mp3", "Cole|Alright. Let's get you the hell out of here.": "vo/c_light_00.mp3", "Cole|What the fuck?": "vo/c_light_01.mp3", "Cole|No. No, no, no. Come on.": "vo/c_light_02.mp3", "Cole|Start, you piece of shit. Start!": "vo/c_light_03.mp3", "Cole|Oh my God.": "vo/c_light_04.mp3", "Cole|Holy shit.": "vo/c_light_05.mp3", "Cole|What the fuck was that?": "vo/c_light_06.mp3", "Cole|I gotta get home. I gotta get home right now.": "vo/c_light_07.mp3", "Cole|Just rain.": "vo/c_apt_12.mp3", "Cole|She's asleep. Let her sleep.": "vo/c_tv_05.mp3", "Cole|She drew our building.": "vo/c_maya_04.mp3", "Cole|Her window. And a big green light over the roof.": "vo/c_maya_05.mp3", "Cole|And who the hell are they supposed to be?": "vo/c_maya_06.mp3", "Cole|Our building. That light.": "vo/c_maya_08.mp3", "Cole|Twenty-four hundred a month.": "vo/c_calm_00.mp3", "Cole|Fuck it.": "vo/c_calm_01.mp3", "Cole|Come on. Pick up.": "vo/c_call_02.mp3", "Cole|Yeah, hi. I'm calling about the, uh, sleep study.": "vo/c_calm_02.mp3", "Cole|A daughter. She's nine.": "vo/c_calm_03.mp3", "Dispatch|Unit 7, you awake out there?": "vo/disp_00.mp3", "Dispatch|Abandoned car, Route 9 access road, under the overpass. Doors open, engine running.": "vo/disp_01.mp3", "Dispatch|Four. Hook it and bring it in. And Cole...": "vo/disp_02.mp3", "Dispatch|Don't hang around out there.": "vo/disp_03.mp3", "Phone|Halcyon Biotech, overnight intake. How can I help you?": "vo/halc_00.mp3", "Phone|Wonderful. Can I ask, do you have any dependents at home?": "vo/halc_01.mp3", "Phone|Perfect. We'll see you Thursday night.": "vo/halc_02.mp3", "Phone|And bring her paperwork too. Just for our records.": "vo/halc_03.mp3"};
+const VO={"Cole|Breakfast.":"a/vo_c_pizza1.mp3","Cole|Still breakfast.":"a/vo_c_pizza2.mp3","Cole|Jesus, Maya.":"a/vo_c_draw2a.mp3","Cole|Jesus.":"a/vo_c_draw2b.mp3","Cole|Yeah, bug. Close your eyes.":"a/vo_c_bug.mp3","Maya|Are you gonna sleep tonight?":"a/vo_m_sleep.mp3","Cole|Same bullshit.": "vo/c_apt_05.mp3", "Cole|Still cold.": "vo/c_apt_08.mp3", "Cole|Miss you, babe.": "vo/c_apt_16.mp3", "Cole|Out cold. Good.": "vo/c_maya_03.mp3", "Cole|Twenty-three grand. They billed me for her dying.": "vo/c_apt_00.mp3", "Cole|Wait. What's this?": "vo/c_apt_01.mp3", "Cole|Twenty-four hundred a month. To sleep.": "vo/c_apt_02.mp3", "Cole|Shit. That's the minimum payment.": "vo/c_apt_03.mp3", "Cole|I'm keeping this.": "vo/c_apt_04.mp3", "Cole|Coffee's cold.": "vo/c_apt_06.mp3", "Cole|Whatever. Can't stop shaking anyway.": "vo/c_apt_07.mp3", "Cole|That green. Same as the overpass.": "vo/c_apt_09.mp3", "Cole|Nothing up there.": "vo/c_apt_10.mp3", "Cole|Nothing up there, Cole. Get a grip.": "vo/c_apt_11.mp3", "Cole|Hey, babe.": "vo/c_apt_13.mp3", "Cole|She wouldn't let go of your hand that whole day.": "vo/c_apt_14.mp3", "Cole|You'd know what to do. You always knew.": "vo/c_apt_15.mp3", "Cole|I didn't touch the remote.": "vo/c_tv_00.mp3", "Cole|That's the car from tonight.": "vo/c_tv_01.mp3", "Cole|A mom and her little girl. Gone.": "vo/c_tv_02.mp3", "Cole|And what am I supposed to tell the cops? A light took 'em?": "vo/c_tv_03.mp3", "Cole|Should check on Maya.": "vo/c_tv_04.mp3", "Cole|Okay. That's creepy.": "vo/c_creepy_00.mp3", "Cole|Bug? What are you doing up?": "vo/c_maya_00.mp3", "Cole|Not yet. Lay back down.": "vo/c_maya_01.mp3", "Cole|Just lightning. Close your eyes.": "vo/c_maya_02.mp3", "Cole|That's her. And a cat.": "a/vo_draw0.mp3", "Cole|I am not allowed to wake up.": "a/vo_draw1.mp3", "Cole|What the hell does that mean?": "a/vo_draw2.mp3", "Cole|When did she draw this?": "a/vo_draw3.mp3", "Maya|Daddy? Did you find the people in the car?": "vo/maya_00.mp3", "Maya|There was a big light outside my window. A green one.": "vo/maya_01.mp3", "News|Police say the vehicle was found abandoned on the Route 9 access road with the engine still running.": "vo/news_00.mp3", "Cole|Chain's on. Nobody's getting in.": "a/vo_chain2.mp3", "News|A mother and her young daughter are now the latest to be reported missing near the overpass this month.": "vo/news_01.mp3", "Robed|Hush. She's still asleep.": "vo/co_vance_00.mp3", "Robed|It doesn't work if they're asleep.": "vo/co_vance_01.mp3", "Robed|Wake her.": "vo/co_vance_02.mp3", "Cole|Not allowed to wake up.": "vo/c_calm_07.mp3", "Cole|Barely. Whatcha got?": "vo/c_road_00.mp3", "Cole|Another one? That's three this week.": "vo/c_road_01.mp3", "Cole|Yeah. Copy.": "vo/c_road_02.mp3", "Cole|Hello?": "vo/c_road_03.mp3", "Cole|Keys are still in it. Heat's cranked all the way up.": "vo/c_road_04.mp3", "Cole|Nobody walks away from a running car out here. Not at two in the fucking morning.": "vo/c_road_05.mp3", "Cole|Engine's gotta be off before I tow it.": "vo/c_road_06.mp3", "Cole|Something's buzzing in the back seat.": "vo/c_road_07.mp3", "Cole|Engine's off. Still nobody.": "vo/c_road_08.mp3", "Cole|Can't tow it with the engine running. Gotta pull the keys first.": "vo/c_road_09.mp3", "Cole|Not hooking it up till I look around.": "vo/c_road_10.mp3", "Cole|Mom.": "vo/c_items_00.mp3", "Cole|Don't. Don't pick it up.": "vo/c_items_01.mp3", "Cole|Jesus Christ.": "vo/c_items_02.mp3", "Cole|Seven missed calls. Fuck.": "vo/c_items_03.mp3", "Cole|Oh, no.": "vo/c_items_04.mp3", "Cole|Maya had a pair just like these. Couple years back.": "vo/c_items_05.mp3", "Cole|Some other kid's dad is losing his mind tonight.": "vo/c_items_06.mp3", "Cole|Don't look at it. Just don't.": "vo/c_items_07.mp3", "Cole|Alright. Let's get you the hell out of here.": "vo/c_light_00.mp3", "Cole|What the fuck?": "vo/c_light_01.mp3", "Cole|No. No, no, no. Come on.": "vo/c_light_02.mp3", "Cole|Start, you piece of shit. Start!": "vo/c_light_03.mp3", "Cole|Oh my God.": "vo/c_light_04.mp3", "Cole|Holy shit.": "vo/c_light_05.mp3", "Cole|What the fuck was that?": "vo/c_light_06.mp3", "Cole|I gotta get home. I gotta get home right now.": "vo/c_light_07.mp3", "Cole|Just rain.": "vo/c_apt_12.mp3", "Cole|She's asleep. Let her sleep.": "vo/c_tv_05.mp3", "Cole|She drew our building.": "vo/c_maya_04.mp3", "Cole|Her window. And a big green light over the roof.": "vo/c_maya_05.mp3", "Cole|And who the hell are they supposed to be?": "vo/c_maya_06.mp3", "Cole|Our building. That light.": "vo/c_maya_08.mp3", "Cole|Twenty-four hundred a month.": "vo/c_calm_00.mp3", "Cole|Fuck it.": "vo/c_calm_01.mp3", "Cole|Come on. Pick up.": "vo/c_call_02.mp3", "Cole|Yeah, hi. I'm calling about the, uh, sleep study.": "vo/c_calm_02.mp3", "Cole|A daughter. She's nine.": "vo/c_calm_03.mp3", "Dispatch|Unit 7, you awake out there?": "vo/disp_00.mp3", "Dispatch|Abandoned car, Route 9 access road, under the overpass. Doors open, engine running.": "vo/disp_01.mp3", "Dispatch|Four. Hook it and bring it in. And Cole...": "vo/disp_02.mp3", "Dispatch|Don't hang around out there.": "vo/disp_03.mp3", "Phone|Halcyon Biotech, overnight intake. How can I help you?": "vo/halc_00.mp3", "Phone|Wonderful. Can I ask, do you have any dependents at home?": "vo/halc_01.mp3", "Phone|Perfect. We'll see you Thursday night.": "vo/halc_02.mp3", "Phone|And bring her paperwork too. Just for our records.": "vo/halc_03.mp3"};
 
 
 // ---------- units: game logic in centimetres (P.x across, P.y into the room); 3D in metres ----------
 const M=v=>v/100;
 // ---------- the floor plan ----------
 // living room and kitchen: x 0..960, y 0..640. Hallway runs off to the right: x 960..1480, y 510..620
-const OBST=[{r:[1220,160,1325,368]},{r:[1482,165,1545,225]},{r:[1475,275,1545,335]},{r:[1220,445,1285,495]},{r:[1435,285,1475,325]},{r:[55,0,330,34]},{r:[345,0,475,70]},{r:[105,355,355,470]},{r:[160,232,300,308]},{r:[15,360,90,445]},{r:[485,0,795,72]},{r:[805,0,915,82]},{c:[660,390,92]}];
+const OBST=[{r:[0,85,45,180]},{r:[1220,160,1325,368]},{r:[1482,165,1545,225]},{r:[1475,275,1545,335]},{r:[1220,445,1285,495]},{r:[1435,285,1475,325]},{r:[55,0,330,34]},{r:[345,0,475,70]},{r:[105,355,355,470]},{r:[160,232,300,308]},{r:[15,360,90,445]},{r:[485,0,795,72]},{r:[805,0,915,82]},{c:[660,390,92]}];
 function inRect(x,y,r,p=0){return x>r[0]-p&&x<r[2]+p&&y>r[1]-p&&y<r[3]+p}
 function walkable(x,y){const room=x>28&&x<932&&y>28&&y<612,hall=x>880&&x<1452&&y>532&&y<613,kid=flags.doorOpen&&((x>1238&&x<1522&&y>178&&y<492)||(x>1350&&x<1410&&y>470&&y<560));if(!room&&!hall&&!kid)return false;
  for(const o of OBST){if(o.r&&inRect(x,y,o.r,22))return false;if(o.c&&Math.hypot(x-o.c[0],y-o.c[1])<o.c[2]+20)return false}return true}
@@ -76,6 +76,7 @@ const P={x:880,y:215,vx:0,vy:0,yaw:-Math.PI/2,ph:0,walk:0,moving:false};
 let busy=true,ctl=false,time=0,flags={},goalTxt='';
 const SPOTS=[
  
+ {id:'pizza',x:262,y:330,r:95,label:'LOOK',need:()=>true},
  {id:'tv',x:410,y:135,r:110,label:'LOOK',need:()=>!flags.tv},
  {id:'bills',x:660,y:390,r:150,label:'LOOK'},
  {id:'coffee',x:640,y:115,r:105,label:'LOOK'},
@@ -229,7 +230,7 @@ const run=plane(4.8,.62,lam({map:T.runner}),12.3,.004,5.68,-Math.PI/2);run.mater
 function wallX(x0,x1,z,h=WH,face=1){const w=x1-x0;const m=box(w,h,.16,lam({map:wallTex(w,h)}),(x0+x1)/2,h/2,z+face*-.08);box(w,.12,.02,mTrim,(x0+x1)/2,.06,z+face*.01,{cast:false});return m}
 function wallZ(z0,z1,x,h=WH,face=1){const d=z1-z0;box(.16,h,d,lam({map:wallTex(d,h)}),x+face*-.08,h/2,(z0+z1)/2);box(.02,.12,d,mTrim,x+face*.01,.06,(z0+z1)/2,{cast:false})}
 // back wall with the window hole
-wallX(0,.35,0);wallX(3.45,9.6,0);box(3.1,.62,.16,mWall,1.9,.31,-.08);box(3.1,.1,.16,mWall,1.9,WH-.05,-.08);
+wallX(0,.35,0);wallX(3.45,9.6,0);box(3.1,.1,.16,mWall,1.9,WH-.05,-.08);
 wallZ(0,6.4,0,WH,-1);
 wallZ(0,1.55,9.6);wallZ(2.65,5.1,9.6);box(.16,.35,1.1,mWall,9.68,WH-.175,2.1); // over the front door
 const HALLBACK=[];{const before=scene.children.length;wallX(9.6,13.31,5.1);wallX(14.29,14.85,5.1);const hdr=box(.98,.55,.16,mWall,13.8,WH-.275,5.02);hdr.userData.header=true;for(let i=before;i<scene.children.length;i++)HALLBACK.push(scene.children[i])}
@@ -237,13 +238,22 @@ wallZ(5.1,6.25,14.85);
 box(9.6,.3,.16,mWall,4.8,.15,6.48);box(5.25,.3,.16,mWall,12.22,.15,6.33); // cut-down front walls
 // window: frame, cross bars (they throw the shadow grid), sill, city and rain outside
 const mFrame=lam({color:0x2b2420});
-box(3.1,.08,.12,mFrame,1.9,.62,0);box(3.1,.08,.12,mFrame,1.9,2.5,0);box(.08,1.9,.12,mFrame,.39,1.56,0);box(.08,1.9,.12,mFrame,3.41,1.56,0);box(.05,1.85,.06,mFrame,1.9,1.56,0);box(3.0,.05,.06,mFrame,1.9,1.62,0);
-box(3.2,.05,.25,mTrim,1.9,.6,.08);
+box(3.1,.06,.14,mFrame,1.9,.03,0);box(3.1,.08,.12,mFrame,1.9,2.5,0);box(.08,2.5,.12,mFrame,.39,1.25,0);box(.08,2.5,.12,mFrame,3.41,1.25,0);box(.06,2.45,.08,mFrame,1.9,1.25,0);
+box(.025,.22,.04,lam({color:0x8a8a86}),1.82,1.05,.05);// slider handle
+// the balcony outside: concrete slab, iron railing, a dead plant
+box(3.3,.08,1.2,lam({color:0x3a3a3e}),1.9,-.04,-.68,{cast:false});
+{const mR=lam({color:0x1a1a1c});box(3.3,.04,.04,mR,1.9,1.0,-1.25);for(let i=0;i<=16;i++)box(.02,1.0,.02,mR,.25+i*.206,.5,-1.25);box(.04,1.0,.04,mR,.25,.5,-.7);}
+box(.22,.24,.22,lam({color:0x6a3e28}),.75,.12,-.5);
 const cityT=new THREE.TextureLoader().load('tx_city.jpg');cityT.colorSpace=THREE.SRGBColorSpace;
 const cityM=new THREE.MeshBasicMaterial({map:cityT,fog:false,color:0xb8b8c8});const city=plane(6.2,3.5,cityM,1.9,1.55,-1.6);
-const rainGlass=plane(3.0,1.85,new THREE.MeshBasicMaterial({map:T.rain,transparent:true,opacity:.55,depthWrite:false}),1.9,1.56,.02);rainGlass.receiveShadow=false;
+const rainGlass=plane(3.0,2.42,new THREE.MeshBasicMaterial({map:T.rain,transparent:true,opacity:.55,depthWrite:false}),1.9,1.25,.02);rainGlass.receiveShadow=false;
 // radiator under the window
-const rad=box(2.6,.4,.14,lam({color:0x3c3a36}),1.9,.25,.1);
+
+// bookshelf on the left wall by the patio door: paperbacks, a few of hers, a trophy
+{const mS=lam({map:T.cab});const x=.17,z0=.9,z1=1.75,zc=(z0+z1)/2,w=z1-z0;box(.32,1.8,.04,mS,x,.9,z0);box(.32,1.8,.04,mS,x,.9,z1);box(.02,1.8,w,mS,.02,.9,zc);
+ for(const y of[.04,.48,.92,1.36,1.78])box(.32,.035,w,mS,x,y,zc);
+ const cols=[0x6b2a22,0x2a3d5a,0x3d4a2a,0x8a7a52,0x2a2a2a,0x5a3a5a,0x7a5a2a,0x3a5a5a];
+ for(const y of[.06,.5,.94,1.38]){let z=z0+.04;while(z<z1-.06){const t=rnd(.025,.05),h=rnd(.24,.36);const bk=box(.22,h,t,lam({color:cols[Math.floor(Math.random()*cols.length)]}),x+.02,y+h/2,z+t/2,{cast:false});if(Math.random()<.12)bk.rotation.x=.25;z+=t+.004;if(Math.random()<.08)z+=.12}}}
 // TV on its stand
 box(1.15,.5,.55,lam({map:T.cab}),4.1,.25,.33);
 box(.66,.5,.5,lam({color:0x1d1b19}),4.1,.75,.32);
@@ -281,7 +291,8 @@ chair(6.6,3.05,0);chair(7.4,4.25,-Math.PI/1.6);chair(5.85,4.4,Math.PI/1.4);
 const mPaper=lam({color:0x9c968a});for(let i=0;i<5;i++){const p=box(rnd(.18,.24),.004,rnd(.24,.3),mPaper,6.6+rnd(-.3,.25),.785+i*.002,3.95+rnd(-.25,.2),{cast:false});p.rotation.y=rnd(-.6,.6)}
 box(.08,.1,.08,lam({color:0xb04a3a}),6.3,.83,3.7);
 const shade=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,.24,10,1,true),new THREE.MeshLambertMaterial({color:0xe8c38a,emissive:0xb06a28,emissiveIntensity:.9,side:THREE.DoubleSide}));shade.position.set(6.82,1.12,4.12);scene.add(shade);
-box(.05,.34,.05,mDark,6.82,.95,4.12,{cast:false});
+{const b=new THREE.Mesh(new THREE.CylinderGeometry(.05,.085,.2,12),lam({color:0x6e5a44}));b.position.set(6.82,.88,4.12);b.castShadow=true;scene.add(b);
+ const n=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.16,6),lam({color:0x9a8a60}));n.position.set(6.82,1.06,4.12);scene.add(n)}
 // front door with the chain
 const fdoor=box(.06,2.1,1.0,lam({map:T.door}),9.55,1.05,2.1);box(.06,.06,.06,lam({color:0xb8a060}),9.5,1.0,2.45,{cast:false});
 for(let i=0;i<5;i++)box(.02,.02,.04,lam({color:0x9a9a9a}),9.5,1.38-i*.035,2.38-i*.05,{cast:false});
@@ -309,13 +320,12 @@ function bottle(x,z,kind='beer',lie=0,ry=0,y=0){const g=new THREE.Group();const 
  for(const[a,b]of[[.07,.05],[.1,-.03],[.02,.11],[.12,.08]]){const pp=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.006,8),lam({color:0x9a2a1e}));pp.position.set(2.62+a,.514,2.72+b);scene.add(pp)}
  const crust=new THREE.Mesh(new THREE.TorusGeometry(.06,.012,5,8,Math.PI*.6),lam({color:0xa8662c}));crust.rotation.x=-Math.PI/2;crust.position.set(2.1,.475,2.85);scene.add(crust)}
 bottle(1.95,2.55,'beer',0,0,.46);bottle(2.04,2.64,'green',0,0,.46);bottle(1.9,2.85,'beer',1,1.2,.46);
-// on the floor by the couch, one knocked over
-bottle(1.3,3.45);bottle(1.42,3.5,'green');bottle(3.0,3.35,'beer',1,.8);bottle(3.62,3.8);
+
 // whiskey: one on the counter next to the coffee maker, one by the bills, a glass
 bottle(6.85,.32,'whiskey',0,0,.94);bottle(6.35,3.62,'whiskey',0,.4,.78);
 {const gl=new THREE.Mesh(new THREE.CylinderGeometry(.035,.03,.08,10),new THREE.MeshLambertMaterial({color:0x8a6a40}));gl.position.set(6.3,.82,3.82);gl.castShadow=true;scene.add(gl)}
 // more empties by the TV and the bin by the fridge
-bottle(3.55,.75);bottle(4.7,.72,'beer',1,2.1);bottle(7.95,1.0);bottle(8.05,.95,'green');bottle(7.88,.88);
+for(const[x,z,k]of[[4.95,.22,'beer'],[5.06,.31,'green'],[5.16,.2,'beer'],[4.98,.44,'beer'],[6.02,.5,'green'],[6.12,.4,'beer'],[7.64,.24,'beer'],[7.74,.36,'green'],[7.84,.22,'beer']])bottle(x,z,k,0,0,.945);
 
 // ---------- Maya's room, behind her door ----------
 T.quilt=ctex(64,64,(g,w,h)=>{const c=['#c98fb0','#8fb3d9','#e8d48a','#9fcf9f','#d9a08f','#b8a6e0'];for(let i=0;i<4;i++)for(let j=0;j<4;j++){g.fillStyle=c[(i*3+j*5)%6];g.fillRect(i*16,j*16,16,16);g.fillStyle='rgba(255,255,255,.25)';if((i+j)%2){for(let k=2;k<16;k+=5)g.fillRect(i*16+k,j*16+2,2,12)}else{g.beginPath();g.arc(i*16+8,j*16+8,4,0,7);g.fill()}
@@ -454,7 +464,7 @@ function dust(dt){for(let i=0;i<DN;i++){const v=dvel[i];v[3]+=dt*.4;dpos[i*3]+=(
  g.setIndex([0,1,5,0,5,4, 1,2,6,1,6,5, 3,0,4,3,4,7, 2,3,7,2,7,6]);scene.add(new THREE.Mesh(g,beamM))}
 
 // ---------- things you can look at glow softly, only when he's close and only until he's looked ----------
-const GLOWPOS={mayabed:[12.85,.85,2.4],drawing:[15.05,.75,3.0],bills:[6.6,.86,3.9],coffee:[6.35,1.15,.34],photo:[.52,.82,3.95],door:[9.48,1.2,2.4],tv:[4.1,1.15,.45],maya:[13.8,1.1,5.22]};
+const GLOWPOS={mayabed:[12.85,.85,2.4],drawing:[15.05,.75,3.0],bills:[6.6,.86,3.9],coffee:[6.35,1.15,.34],photo:[.52,.82,3.95],door:[9.48,1.2,2.4],tv:[4.1,1.15,.45],pizza:[2.62,.62,2.72],maya:[13.8,1.1,5.22]};
 const glowTex=ctex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,236,200,1)');gr.addColorStop(.35,'rgba(255,210,150,.45)');gr.addColorStop(1,'rgba(255,200,140,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
 for(const s of SPOTS){const p=GLOWPOS[s.id];if(!p)continue;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sp.position.set(...p);sp.scale.setScalar(.7);scene.add(sp);
  const pl=new THREE.PointLight(0xffd8a8,0,1.6,1.5);pl.position.set(p[0],p[1]+.25,p[2]+.15);scene.add(pl);s.glow={sp,pl,v:0}}
@@ -488,7 +498,7 @@ $('act').addEventListener('pointerdown',e=>{e.stopPropagation();act()});
 // ---------- the night ----------
 async function act(){if(busy||q||!near)return;const id=near.id;const again=flags[id+'_seen'];flags[id+'_seen']=true;busy=true;P.moving=false;P.vx=P.vy=0;P.yaw=Math.atan2(near.x-P.x,near.y-P.y);
  // already been through it: one short line, not the whole thing again
- const AGAIN={bills:"Same bullshit.",coffee:"Still cold.",photo:"Miss you, babe.",door:"Chain's on. Nobody's getting in.",mayabed:"Out cold. Good.",drawing:"Jesus."};
+ const AGAIN={bills:"Same bullshit.",coffee:"Still cold.",photo:"Miss you, babe.",door:"Chain's on. Nobody's getting in.",mayabed:"Out cold. Good.",drawing:"Jesus.",pizza:"Still breakfast."};
  if(again&&AGAIN[id]){await say([['Cole',AGAIN[id]]]);busy=false;return}
  if(id==='bills'){await say([['Cole',"Twenty-three grand. They billed me for her dying."],['Cole',"Wait. What's this?"]]);play('a/paper.mp3',{vol:.5});big('flyer.jpg');await wait(500);
   await say([['Cole',"Twenty-four hundred a month. To sleep."],['Cole',"Shit. That's the minimum payment."],['Cole',"I'm keeping this."]]);big(null);flags.bills=true;afterLook()}
@@ -499,6 +509,7 @@ async function act(){if(busy||q||!near)return;const id=near.id;const again=flags
  else if(id==='mayabed'){await mayaTalk()}
  else if(id==='drawing'){big('drawing2.jpg');await wait(1200);await say([['Cole',"Jesus, Maya."]]);await wait(600);big(null);flags.drawing=true}
  else if(id==='tv'){await tvLook()}
+ else if(id==='pizza'){await say([['Cole',"Breakfast."]]);flags.pizza=true}
 
  busy=false}
 function afterLook(){if(!flags.tv)setGoal(flags.bills?'Wind down':'Go through the mail')}
@@ -610,7 +621,7 @@ for(const o of [quiltTop,mdoorHinge,C.root,MY.root])o.userData.dyn=true;
 // ---------- the Blender pass: rounded-off room with light bounce rendered ahead of time ----------
 // swaps in for the hand-built room once it loads; if it can't load, the hand-built room stays
 const MROOM=[];
-const LMK=0.044042814522981644*48;
+const LMK=0.043853193521499634*48;
 {scene.children.forEach(o=>{if(o.userData.mroom)MROOM.push(o)});MROOM.push(MY.root,quiltTop);
  const okStatic=o=>{if(o.userData.dyn)return false;let good=true,any=false;o.traverse(m=>{if(m.isMesh){any=true;if(!(m.material&&m.material.type==='MeshLambertMaterial'))good=false}if(m.isPoints||m.isSprite||m.isLight)good=false});return good&&any};
  const handBuilt=scene.children.filter(o=>(o.isMesh||o.isGroup)&&okStatic(o));
