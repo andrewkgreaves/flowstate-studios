@@ -1293,5 +1293,260 @@
 "vo_disp4",
 0,
 3.94
+],
+"Thank you. Doc’s been pacing for an hour.": [
+"vo_lclaire",
+0.1,
+3.34
+],
+"...I’ll put his name on the board.": [
+"vo_lclaire",
+4.33,
+5.74
+],
+"Kitchen?": [
+"vo_lclaire",
+6.5,
+7.16
+],
+"...Third floor exhaust fan’s alarming. I need you up there.": [
+"vo_lclaire",
+7.94,
+11.18
+],
+"I know what I said.": [
+"vo_lclaire",
+11.78,
+13.1
+],
+"Not here. Not in front of them.": [
+"vo_lclaire",
+13.71,
+15.97
+],
+"Boiler room, Cal. Then the mechanical room. Then you can hate me.": [
+"vo_lclaire",
+16.35,
+20.35
+],
+"If that walk-in goes, I’ve got a day before the insulin turns. Three diabetics, Cal.": [
+"vo_ldoc",
+0.02,
+5.98
+],
+"Then I owe you a drink I don’t have.": [
+"vo_ldoc",
+6.9,
+9.02
+],
+"Rosa hasn’t slept in nine days. If you get her talking, tell me.": [
+"vo_ldoc",
+9.94,
+14.3
+],
+"Nursery’s at sixty-one. Below sixty, I start losing them.": [
+"vo_ldoc",
+15.18,
+19.22
+],
+"Not now, Cal. The Henderson boy’s running a fever.": [
+"vo_lrosa",
+0.1,
+3.82
+],
+"I don’t go up there anymore. Nobody should.": [
+"vo_lrosa",
+5.06,
+8.14
+],
+"He came back for me.": [
+"vo_lrosa",
+8.98,
+10.54
+],
+"Third floor. The doors opened and everybody ran. He came back for me.": [
+"vo_lrosa",
+11.52,
+17.34
+],
+"I’m sorry. I’m so sorry.": [
+"vo_lrosa",
+18.18,
+21.06
+],
+"Is Isaiah with you?": [
+"vo_lmateo",
+0.01,
+1.66
+],
+"He said he’d show me how to fix the TV remote.": [
+"vo_lmateo",
+2.66,
+5.26
+],
+"Isaiah snuck me a pudding cup once. Don’t tell Claire.": [
+"vo_lmateo",
+6.42,
+9.74
+],
+"Are you gonna find him?": [
+"vo_lmateo",
+10.88,
+12.34
+],
+"Heard you’re running the kid’s route.": [
+"vo_lwalt",
+0.1,
+2.18
+],
+"That boy could hear a bad bearing two floors up.": [
+"vo_lwalt",
+3.38,
+6.62
+],
+"You look like you saw something down there.": [
+"vo_lwalt",
+7.78,
+10.14
+],
+"Who chains a man in a stairwell?": [
+"vo_lwalt",
+11.3,
+13.81
+],
+"Boiler’s next on his sheet. Flame sensor’s been dirty all winter.": [
+"vo_lwalt",
+14.66,
+18.94
+],
+"Bring two.": [
+"vo_lwalt",
+20.31,
+21.22
+],
+"Service hall door’s holding. I wedged it twice.": [
+"vo_ldez",
+0.23,
+3.82
+],
+"Two? ...Okay. Okay.": [
+"vo_ldez",
+4.7,
+7.26
+],
+"Claire’s been on that radio since you left. Whispering.": [
+"vo_ldez",
+7.94,
+10.97
+],
+"That’s what I’d like to know.": [
+"vo_ldez",
+10.9,
+12.54
+],
+"Heat’s dropping in here. Kids are sleeping in their coats.": [
+"vo_ldez",
+13.22,
+17.06
+],
+"Pharmacy’s holding at thirty-eight.": [
+"vo_lcal",
+0,
+2.19
+],
+"Pruitt was in the service hall.": [
+"vo_lcal",
+3.42,
+5.14
+],
+"Walk-in’s pulling down. Somebody chained the cook in the stairwell.": [
+"vo_lcal",
+6.0,
+9.99
+],
+"Nobody goes up there.": [
+"vo_lcal",
+10.82,
+12.3
+],
+"Claire.": [
+"vo_lcal",
+13.12,
+13.79
+],
+"Nine days.": [
+"vo_lcal",
+14.3,
+15.46
+],
+"It’s holding.": [
+"vo_lcal",
+16.24,
+17.07
+],
+"Boiler’s next.": [
+"vo_lcal",
+17.84,
+19.02
+],
+"Rosa.": [
+"vo_lcal",
+19.8,
+20.5
+],
+"You worked three, before.": [
+"vo_lcal",
+21.27,
+23.14
+],
+"What?": [
+"vo_lcal",
+23.92,
+24.33
+],
+"Not tonight, bud.": [
+"vo_lcal",
+25.04,
+26.21
+],
+"Your secret’s safe.": [
+"vo_lcal",
+26.93,
+28.17
+],
+"...I’m looking, bud.": [
+"vo_lcal",
+28.87,
+29.97
+],
+"Somebody has to.": [
+"vo_lcal",
+30.61,
+31.79
+],
+"The cook. Chained in the stairwell.": [
+"vo_lcal",
+32.66,
+34.94
+],
+"Somebody who couldn’t do anything else.": [
+"vo_lcal",
+35.65,
+37.79
+],
+"I’ll bring emery cloth.": [
+"vo_lcal",
+38.58,
+40.0
+],
+"Keep it that way. There were two in there.": [
+"vo_lcal",
+40.68,
+43.15
+],
+"To who?": [
+"vo_lcal",
+43.89,
+44.64
 ]
 }

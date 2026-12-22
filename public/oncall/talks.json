@@ -1,0 +1,254 @@
+{
+ "claire": [
+  [
+   [
+    "Cal",
+    "Pharmacy’s holding at thirty-eight."
+   ],
+   [
+    "Claire",
+    "Thank you. Doc’s been pacing for an hour."
+   ],
+   [
+    "Cal",
+    "Pruitt was in the service hall."
+   ],
+   [
+    "Claire",
+    "...I’ll put his name on the board."
+   ]
+  ],
+  [
+   [
+    "Claire",
+    "Kitchen?"
+   ],
+   [
+    "Cal",
+    "Walk-in’s pulling down. Somebody chained the cook in the stairwell."
+   ],
+   [
+    "Claire",
+    "...Third floor exhaust fan’s alarming. I need you up there."
+   ],
+   [
+    "Cal",
+    "Nobody goes up there."
+   ],
+   [
+    "Claire",
+    "I know what I said."
+   ]
+  ],
+  [
+   [
+    "Cal",
+    "Claire."
+   ],
+   [
+    "Claire",
+    "Not here. Not in front of them."
+   ],
+   [
+    "Cal",
+    "Nine days."
+   ],
+   [
+    "Claire",
+    "Boiler room, Cal. Then the mechanical room. Then you can hate me."
+   ]
+  ]
+ ],
+ "doc": [
+  [
+   [
+    "Doc",
+    "If that walk-in goes, I’ve got a day before the insulin turns. Three diabetics, Cal."
+   ],
+   [
+    "Cal",
+    "It’s holding."
+   ],
+   [
+    "Doc",
+    "Then I owe you a drink I don’t have."
+   ]
+  ],
+  [
+   [
+    "Doc",
+    "Rosa hasn’t slept in nine days. If you get her talking, tell me."
+   ]
+  ],
+  [
+   [
+    "Doc",
+    "Nursery’s at sixty-one. Below sixty, I start losing them."
+   ],
+   [
+    "Cal",
+    "Boiler’s next."
+   ]
+  ]
+ ],
+ "rosa": [
+  [
+   [
+    "Cal",
+    "Rosa."
+   ],
+   [
+    "Rosa",
+    "Not now, Cal. The Henderson boy’s running a fever."
+   ]
+  ],
+  [
+   [
+    "Cal",
+    "You worked three, before."
+   ],
+   [
+    "Rosa",
+    "I don’t go up there anymore. Nobody should."
+   ]
+  ],
+  [
+   [
+    "Rosa",
+    "He came back for me."
+   ],
+   [
+    "Cal",
+    "What?"
+   ],
+   [
+    "Rosa",
+    "Third floor. The doors opened and everybody ran. He came back for me."
+   ],
+   [
+    "Rosa",
+    "I’m sorry. I’m so sorry."
+   ]
+  ]
+ ],
+ "mateo": [
+  [
+   [
+    "Mateo",
+    "Is Isaiah with you?"
+   ],
+   [
+    "Cal",
+    "Not tonight, bud."
+   ],
+   [
+    "Mateo",
+    "He said he’d show me how to fix the TV remote."
+   ]
+  ],
+  [
+   [
+    "Mateo",
+    "Isaiah snuck me a pudding cup once. Don’t tell Claire."
+   ],
+   [
+    "Cal",
+    "Your secret’s safe."
+   ]
+  ],
+  [
+   [
+    "Mateo",
+    "Are you gonna find him?"
+   ],
+   [
+    "Cal",
+    "...I’m looking, bud."
+   ]
+  ]
+ ],
+ "walt": [
+  [
+   [
+    "Walt",
+    "Heard you’re running the kid’s route."
+   ],
+   [
+    "Cal",
+    "Somebody has to."
+   ],
+   [
+    "Walt",
+    "That boy could hear a bad bearing two floors up."
+   ]
+  ],
+  [
+   [
+    "Walt",
+    "You look like you saw something down there."
+   ],
+   [
+    "Cal",
+    "The cook. Chained in the stairwell."
+   ],
+   [
+    "Walt",
+    "Who chains a man in a stairwell?"
+   ],
+   [
+    "Cal",
+    "Somebody who couldn’t do anything else."
+   ]
+  ],
+  [
+   [
+    "Walt",
+    "Boiler’s next on his sheet. Flame sensor’s been dirty all winter."
+   ],
+   [
+    "Cal",
+    "I’ll bring emery cloth."
+   ],
+   [
+    "Walt",
+    "Bring two."
+   ]
+  ]
+ ],
+ "dez": [
+  [
+   [
+    "Dez",
+    "Service hall door’s holding. I wedged it twice."
+   ],
+   [
+    "Cal",
+    "Keep it that way. There were two in there."
+   ],
+   [
+    "Dez",
+    "Two? ...Okay. Okay."
+   ]
+  ],
+  [
+   [
+    "Dez",
+    "Claire’s been on that radio since you left. Whispering."
+   ],
+   [
+    "Cal",
+    "To who?"
+   ],
+   [
+    "Dez",
+    "That’s what I’d like to know."
+   ]
+  ],
+  [
+   [
+    "Dez",
+    "Heat’s dropping in here. Kids are sleeping in their coats."
+   ]
+  ]
+ ]
+}
