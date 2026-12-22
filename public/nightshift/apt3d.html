@@ -144,7 +144,7 @@ function say(lines){return new Promise(r=>{q=lines;qi=0;qres=r;$('dlg').style.di
 let lineDone=true;
 async function show(){const [w,t,im]=q[qi];lineDone=false;let hasVoice=false;$('who').textContent=w==='News'?'Channel 6 News':w;$('por').src=im||PIC[w]||'cole.jpg';const el=$('txt');el.textContent='';$('tap').style.opacity=0;
  if(voSrc){try{voSrc.stop()}catch(e){}voSrc=null}
- const f=VO[w+'|'+t];if(f&&A){ambVol(.55);musDuck(true);const b=await loadBuf(f);if(b&&q&&q[qi]&&q[qi][1]===t){const s=A.ctx.createBufferSource();s.buffer=b;let out=A.vo;if(w==='News'){const bp=A.ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1700;bp.Q.value=.7;bp.connect(A.vo);out=bp;const p=A.ctx.createStereoPanner?A.ctx.createStereoPanner():null;if(p){p.pan.value=Math.max(-.8,Math.min(.8,(410-P.x)/520));s.connect(p).connect(bp)}else s.connect(bp)}else s.connect(out);s.start();voSrc=s;hasVoice=true;s.onended=()=>{if(voSrc===s){lineDone=true;$('tap').style.opacity=1}}}}
+ const f=VO[w+'|'+t];if(f&&A){ambVol(.55);musDuck(true);const b=await loadBuf(f);if(b&&q&&q[qi]&&q[qi][1]===t){const s=A.ctx.createBufferSource();s.buffer=b;let out=A.vo;if(w==='News'){const bp=A.ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1700;bp.Q.value=.6;const cp=A.ctx.createDynamicsCompressor();cp.threshold.value=-20;cp.ratio.value=6;const lg=A.ctx.createGain();lg.gain.value=4.2;bp.connect(cp).connect(lg).connect(A.vo);out=bp;const p=A.ctx.createStereoPanner?A.ctx.createStereoPanner():null;if(p){p.pan.value=Math.max(-.8,Math.min(.8,(410-P.x)/520));s.connect(p).connect(bp)}else s.connect(bp)}else s.connect(out);s.start();voSrc=s;hasVoice=true;s.onended=()=>{if(voSrc===s){lineDone=true;$('tap').style.opacity=1}}}}
  let i=0;clearInterval(typing);typing=setInterval(()=>{i++;el.textContent=t.slice(0,i);if(i>=t.length){clearInterval(typing);typing=null;if(!hasVoice){setTimeout(()=>{lineDone=true;$('tap').style.opacity=1},500)}}},22)}
 function next(){if(!q||!lineDone||typing)return;
  qi++;if(qi>=q.length){q=null;$('dlg').style.display='none';ambVol(1);musDuck(false);if(voSrc){try{voSrc.stop()}catch(e){}}const r=qres;qres=null;r&&r();return}show()}
@@ -503,13 +503,17 @@ function afterLook(){if(!flags.tv)setGoal(flags.bills?'Wind down':'Go through th
 const allDone=()=>flags.bills&&flags.tv&&flags.window&&flags.photo&&flags.coffee;
 async function tvScene(){if(flags.tv)return;flags.tv=true;busy=true;P.vx=P.vy=0;P.yaw=Math.atan2(410-P.x,40-P.y);
  // the TV clicks on by itself across the room
- musVol(0,.6);play('tvon.mp3',{x:410,y:40,vol:.9,verb:.3});L.tvMode='static';for(let i=0;i<16;i++){L.tv=Math.min(1,i/6);await wait(30)}A.em.static.on=true;await wait(1700);
- L.tvMode='news';A.em.static.base=.12;await wait(600);
+ musVol(0,.15);play('a/sting.mp3',{vol:1.25});play('tvon.mp3',{x:410,y:40,vol:1.6,verb:.3});L.tvMode='static';for(let i=0;i<16;i++){L.tv=Math.min(1,i/6);await wait(30)}A.em.static.base=1.6;A.em.static.on=true;await wait(1700);
+ L.tvMode='news';A.em.static.base=.3;await wait(600);
  await say([['News',"Police say the vehicle was found abandoned on the Route 9 access road with the engine still running.",'news.jpg'],['News',"A mother and her young daughter are now the latest to be reported missing near the overpass this month.",'news.jpg'],['Cole',"I didn't touch the remote."],['Cole',"Okay. That's creepy."],['Cole',"That's the car from tonight.",'news.jpg'],['Cole',"A mom and her little girl. Gone.",'news.jpg'],['Cole',"And what am I supposed to tell the cops? A light took 'em?",'news.jpg']]);
  L.tvMode='static';A.em.static.base=.32;busy=false;musVol(.42,4);mix(0,1,8);setGoal('');
  // humming starts behind Maya's door down the hall
  await wait(4000);flags.hum=true;A.em.hum.on=true}
 async function windowBeat(){flags.window=true;busy=true;P.moving=false;
+ // he turns to the window and takes a slow step or two toward the glass, then stops
+ {const dx=210-P.x,dy=20-P.y,d=Math.hypot(dx,dy)||1,st=Math.min(55,Math.max(0,d-70));P.yaw=Math.atan2(dx,dy);
+  if(st>16){P.autoSpeed=.45;await new Promise(r=>{P.auto=[[P.x+dx/d*st,Math.max(60,P.y+dy/d*st)]];P.autoDone=r});P.autoSpeed=0}
+  P.vx=P.vy=0;P.yaw=Math.atan2(210-P.x,20-P.y)}
  // a green light sweeps over the roof outside, then the thunder catches up
  for(let i=0;i<30;i++){L.green=Math.sin(i/30*Math.PI)*.9;await wait(33)}L.green=0;await wait(900);play('thunder.mp3',{x:210,y:-200,vol:.55,lp:900,range:900});
  await say([['Cole',"That green. Same as the overpass."],['Cole',"Nothing up there, Cole. Get a grip."]]);if(!flags.tv)mix(.8,.45,6);busy=false}
@@ -553,7 +557,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  L.flash=Math.max(0,L.flash-dt*2.2);
  let mx=0,my=0;if(ctl&&!busy&&!q){mx=(key.d||key.arrowright?1:0)-(key.a||key.arrowleft?1:0)+jx;my=(key.s||key.arrowdown?1:0)-(key.w||key.arrowup?1:0)+jy}
  // the game can walk him somewhere on its own (the phone call): a list of points to follow
- if(P.auto&&P.auto.length){const [tx,ty]=P.auto[0],dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);if(d<14){P.auto.shift();if(!P.auto.length&&P.autoDone){const f=P.autoDone;P.autoDone=null;f()}}else{mx=dx/d*.8;my=dy/d*.8}}
+ if(P.auto&&P.auto.length){const [tx,ty]=P.auto[0],dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);if(d<14){P.auto.shift();if(!P.auto.length&&P.autoDone){const f=P.autoDone;P.autoDone=null;f()}}else{const sp=P.autoSpeed||.8;mx=dx/d*sp;my=dy/d*sp}}
  const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
  // he gets up to speed and slows down like a tired man, not a cursor
  const sp=165;P.vx+=(mx*sp-P.vx)*Math.min(1,dt*6);P.vy+=(my*sp-P.vy)*Math.min(1,dt*6);
@@ -609,7 +613,7 @@ for(const o of [quiltTop,mdoorHinge,C.root,MY.root])o.userData.dyn=true;
 // ---------- the Blender pass: rounded-off room with light bounce rendered ahead of time ----------
 // swaps in for the hand-built room once it loads; if it can't load, the hand-built room stays
 const MROOM=[];
-const LMK=0.03132389858365059*48;
+const LMK=0.044042814522981644*48;
 {scene.children.forEach(o=>{if(o.userData.mroom)MROOM.push(o)});MROOM.push(MY.root,quiltTop);
  const okStatic=o=>{if(o.userData.dyn)return false;let good=true,any=false;o.traverse(m=>{if(m.isMesh){any=true;if(!(m.material&&m.material.type==='MeshLambertMaterial'))good=false}if(m.isPoints||m.isSprite||m.isLight)good=false});return good&&any};
  const handBuilt=scene.children.filter(o=>(o.isMesh||o.isGroup)&&okStatic(o));
