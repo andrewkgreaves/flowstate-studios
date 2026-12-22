@@ -500,7 +500,9 @@ async function mayaTalk(){A.em.hum.duck=0;await wait(500);MY.target=1;await wait
  await say([['Cole',"Bug? What are you doing up?"],['Maya',"Daddy? Did you find the people in the car?"],['Cole',"Not yet. Lay back down."],['Maya',"There was a big light outside my window. A green one."],['Cole',"Just lightning. Close your eyes."]]);
  MY.target=0;await wait(1500);flags.mayabed=true;A.em.hum.on=false}
 // back at the table: the flyer, the phone, the call
-async function callHalcyon(){P.vx=P.vy=0;musVol(0,2);ambVol(.6,2);
+async function callHalcyon(){musVol(0,2);ambVol(.6,2);
+ // he walks himself to the table where the flyer is, and faces it
+ await new Promise(r=>{P.auto=[[720,560],[575,480]];P.autoDone=r});P.vx=P.vy=0;P.yaw=Math.atan2(660-P.x,390-P.y);await wait(500);
  await say([['Cole',"Twenty-four hundred a month.",'flyer.jpg'],['Cole',"Fuck it.",'cell.jpg']]);
  play('call.mp3',{vol:.55});await wait(10900);
  await say([['Phone',"Halcyon Biotech, overnight intake. How can I help you?"],['Cole',"Yeah, hi. I'm calling about the, uh, sleep study.",'cell.jpg'],['Phone',"Wonderful. Can I ask, do you have any dependents at home?"],['Cole',"A daughter. She's nine.",'cell.jpg'],['Phone',"Perfect. We'll see you Thursday night."],['Phone',"And bring her paperwork too. Just for our records."]]);
@@ -525,6 +527,8 @@ let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
  L.flash=Math.max(0,L.flash-dt*2.2);
  let mx=0,my=0;if(ctl&&!busy&&!q){mx=(key.d||key.arrowright?1:0)-(key.a||key.arrowleft?1:0)+jx;my=(key.s||key.arrowdown?1:0)-(key.w||key.arrowup?1:0)+jy}
+ // the game can walk him somewhere on its own (the phone call): a list of points to follow
+ if(P.auto&&P.auto.length){const [tx,ty]=P.auto[0],dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);if(d<14){P.auto.shift();if(!P.auto.length&&P.autoDone){const f=P.autoDone;P.autoDone=null;f()}}else{mx=dx/d*.8;my=dy/d*.8}}
  const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
  // he gets up to speed and slows down like a tired man, not a cursor
  const sp=165;P.vx+=(mx*sp-P.vx)*Math.min(1,dt*6);P.vy+=(my*sp-P.vy)*Math.min(1,dt*6);
