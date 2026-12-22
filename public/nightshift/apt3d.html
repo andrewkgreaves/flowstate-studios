@@ -503,7 +503,7 @@ function afterLook(){if(!flags.tv)setGoal(flags.bills?'Wind down':'Go through th
 const allDone=()=>flags.bills&&flags.tv&&flags.window&&flags.photo&&flags.coffee;
 async function tvScene(){if(flags.tv)return;flags.tv=true;busy=true;P.vx=P.vy=0;P.yaw=Math.atan2(410-P.x,40-P.y);
  // the TV clicks on by itself across the room
- musVol(0,.15);play('a/sting.mp3',{vol:1.25});play('tvon.mp3',{x:410,y:40,vol:1.6,verb:.3});L.tvMode='static';for(let i=0;i<16;i++){L.tv=Math.min(1,i/6);await wait(30)}A.em.static.base=1.6;A.em.static.on=true;await wait(1700);
+ musVol(0,.15);play('a/tv_scare.mp3',{vol:1.35});L.tvMode='static';for(let i=0;i<16;i++){L.tv=Math.min(1,i/6);await wait(30)}A.em.static.base=1.6;A.em.static.on=true;await wait(1700);
  L.tvMode='news';A.em.static.base=.3;await wait(600);
  await say([['News',"Police say the vehicle was found abandoned on the Route 9 access road with the engine still running.",'news.jpg'],['News',"A mother and her young daughter are now the latest to be reported missing near the overpass this month.",'news.jpg'],['Cole',"I didn't touch the remote."],['Cole',"Okay. That's creepy."],['Cole',"That's the car from tonight.",'news.jpg'],['Cole',"A mom and her little girl. Gone.",'news.jpg'],['Cole',"And what am I supposed to tell the cops? A light took 'em?",'news.jpg']]);
  L.tvMode='static';A.em.static.base=.32;busy=false;musVol(.42,4);mix(0,1,8);setGoal('');
