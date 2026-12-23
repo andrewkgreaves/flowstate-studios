@@ -31,12 +31,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #card button{background:none;border:1px solid #e85a8a;color:#fff;padding:10px 28px;letter-spacing:.25em;margin-top:14px}
 #sound{position:absolute;left:12px;top:10px;font-size:11px;letter-spacing:.15em;color:#aaa;border:1px solid #555;padding:5px 8px;pointer-events:auto}
 #big img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover;transform:none!important;border:0!important;box-shadow:none!important}
+#skip{position:fixed;top:12px;right:16px;z-index:9999;pointer-events:auto;font-size:10px;letter-spacing:.24em;color:rgba(220,230,235,.45);border:1px solid rgba(220,230,235,.22);padding:5px 10px;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#skip:active{color:#fff}
 </style>
 <script type="importmap">{"imports":{"three":"./js/three.module.min.js","three/addons/":"./js/addons/"}}</script>
 </head><body>
 <canvas id="c"></canvas>
 <div id="ui">
- <div id="goal"></div><div id="sound">HEADPHONES</div>
+ <div id="goal"></div><div id="skip">SKIP</div><div id="sound">HEADPHONES</div>
  <div id="stick"><div id="knob"></div></div>
  <div id="act">LOOK</div>
  <div id="big"><img id="bigimg" alt=""></div>
@@ -151,6 +153,8 @@ function next(){if(!q||!lineDone||typing)return;
  qi++;if(qi>=q.length){q=null;$('dlg').style.display='none';ambVol(1);musDuck(false);if(voSrc){try{voSrc.stop()}catch(e){}}const r=qres;qres=null;r&&r();return}show()}
 $('dlg').addEventListener('pointerdown',e=>{e.stopPropagation();next()});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// cut a scene's dialogue short: stop the voice, drop the box, carry on
+function skipSay(){if(!q)return;clearInterval(typing);typing=null;if(voSrc){try{voSrc.stop()}catch(e){}voSrc=null}q=null;lineDone=true;$('dlg').style.display='none';ambVol(1);musDuck(false);const r=qres;qres=null;r&&r()}
 function setGoal(t){goalTxt=t;const gl=$('goal');gl.style.opacity=0;setTimeout(()=>{gl.textContent=t;gl.style.opacity=t?1:0},600)}
 function big(src){const b=$('big');if(!src){b.style.display='none';return}$('bigimg').src=src;b.style.display='flex'}
 const fade=(v,ms=1200)=>{const f=$('fade');f.style.transition='opacity '+ms+'ms';f.style.opacity=v;return wait(ms)};
@@ -202,7 +206,10 @@ const ditch=plane(60,8,lam({map:T.mud,color:0x8a8a8a}),16,-.02,11.6,-Math.PI/2);
 {const yl=lam({color:0x8a7428,emissive:0x1a1404});for(let x=-10;x<44;x+=4.2)plane(2.2,.12,yl,x,.006,3.8,-Math.PI/2);
  plane(56,.1,lam({color:0x9a9a96}),16,.006,.15,-Math.PI/2);plane(56,.1,lam({color:0x9a9a96}),16,.006,7.45,-Math.PI/2)}
 // puddles that catch the light
-{const pm=lamS({color:0x0a0c10,roughness:.05,metalness:.6});for(const[x,z,w,d]of[[13.2,2.4,1.8,.9],[19.6,5.1,2.4,1.1],[22.5,1.3,1.4,.7],[10.2,5.6,1.6,.8],[25.8,3.3,2,.9]]){const p=new THREE.Mesh(new THREE.CircleGeometry(.5,16),pm);p.scale.set(w,d,1);p.rotation.x=-Math.PI/2;p.position.set(x,.008,z);scene.add(p)}}
+{const pa=document.createElement('canvas');pa.width=pa.height=128;const g=pa.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,128);g.filter='blur(6px)';g.fillStyle='#fff';
+ for(let i=0;i<7;i++){g.beginPath();g.ellipse(64+rnd(-22,22),64+rnd(-14,14),rnd(18,34),rnd(12,24),rnd(0,3),0,7);g.fill()}
+ const at=new THREE.CanvasTexture(pa);const pm=lamS({color:0x1c222b,roughness:.12,metalness:.15,transparent:true,alphaMap:at,opacity:.8,depthWrite:false});
+ for(const[x,z,w,d]of[[17.2,2.4,1.8,.9],[23.6,5.1,2.4,1.1],[26.5,1.3,1.4,.7],[14.2,5.6,1.6,.8],[29.8,3.3,2,.9]]){const p=new THREE.Mesh(new THREE.PlaneGeometry(1,1),pm);p.receiveShadow=true;p.scale.set(w,d,1);p.rotation.x=-Math.PI/2;p.position.set(x,.008,z);scene.add(p)}}
 // ---------- the overpass on the left: concrete deck, pillars, sodium lights up top ----------
 const mCon=lam({map:ctex(64,64,(g,w,h)=>{g.fillStyle='#4a4846';g.fillRect(0,0,w,h);grime(g,w,h,14,.35);for(let i=0;i<400;i++){g.fillStyle='rgba(0,0,0,.08)';g.fillRect(rnd(0,w),rnd(0,h),1,rnd(1,6))}},2,2)});
 box(4.6,1.1,34,mCon,3.9,6.6,-2);box(4.8,.35,34,lam({color:0x3a3836}),3.9,7.3,-2);
@@ -275,6 +282,26 @@ const truckHead=new THREE.SpotLight(0xfff4e0,40,16,.48,.55,1.2);truckHead.positi
 const work=new THREE.SpotLight(0xfff6e8,26,10,.7,.6,1.3);work.position.set(-3.6,2.2,0);work.target.position.set(-7,0,0);TRUCK.add(work,work.target);work.castShadow=true;work.shadow.mapSize.set(512,512);
 const amberA=new THREE.PointLight(0xff8a10,0,7,1.6),amberB=new THREE.PointLight(0xff8a10,0,7,1.6);amberA.position.set(.55,2.5,-.6);amberB.position.set(.55,2.5,.6);TRUCK.add(amberA,amberB);
 // ---------- Cole's flashlight ----------
+const torch=new THREE.Group();
+{const mB=lam({color:0x2a2c30}),mR=lam({color:0x8a8e94,emissive:0x2a2620});
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.03,.032,.26,8),mB);body.position.y=-.1;torch.add(body);
+ const head=new THREE.Mesh(new THREE.CylinderGeometry(.05,.034,.09,10),mR);head.position.y=-.27;torch.add(head);
+ const lens=new THREE.Mesh(new THREE.CircleGeometry(.045,12),new THREE.MeshBasicMaterial({color:0xfff6e0}));lens.rotation.x=Math.PI/2;lens.position.y=-.317;lens.material.side=THREE.DoubleSide;lens.visible=false;torch.add(lens);torch.userData.lens=lens;
+ const gc=document.createElement('canvas');gc.width=gc.height=64;const gg=gc.getContext('2d');const rg=gg.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,'rgba(255,248,230,1)');rg.addColorStop(.25,'rgba(255,236,200,.55)');rg.addColorStop(1,'rgba(255,220,170,0)');gg.fillStyle=rg;gg.fillRect(0,0,64,64);
+ const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.9}));glow.scale.set(.34,.34,1);glow.position.y=-.33;torch.add(glow);torch.userData.glow=glow}
+torch.position.set(0,-.33,.02);
+const beamTex=(()=>{const c=document.createElement('canvas');c.width=4;c.height=64;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.25,'rgba(255,255,255,.3)');gr.addColorStop(.7,'rgba(255,255,255,.06)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,4,64);return new THREE.CanvasTexture(c)})();
+const beamG=new THREE.ConeGeometry(.62,1,20,1,true);beamG.rotateX(-Math.PI/2);beamG.translate(0,0,.5);
+const beam=new THREE.Mesh(beamG,new THREE.MeshBasicMaterial({color:0xfff0d0,map:beamTex,transparent:true,opacity:.035,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.FrontSide}));scene.add(beam);
+const _lp=new THREE.Vector3(),_tp=new THREE.Vector3();
+function holdLight(){if(!torch.parent)C.aR.el.add(torch);
+ const on=!L.flashOff&&!flags.hooked;
+ if(on){C.aR.sh.rotation.x=-1.12+.04*Math.sin(time*1.3)*(1-P.walk)+.05*Math.sin(P.ph)*P.walk;C.aR.sh.rotation.z=.1;C.aR.el.rotation.x=-.32}
+ torch.visible=true;C.root.updateMatrixWorld(true);torch.userData.lens.getWorldPosition(_lp);
+ const fx=Math.sin(C.root.rotation.y),fz=Math.cos(C.root.rotation.y);
+ flash.position.set(_lp.x+fx*.04,_lp.y,_lp.z+fz*.04);_tp.set(C.root.position.x+fx*3.6,0,C.root.position.z+fz*3.6);flash.target.position.copy(_tp);
+ beam.visible=on&&flash.intensity>1;beam.position.copy(flash.position);beam.lookAt(_tp);beam.scale.set(1,1,flash.position.distanceTo(_tp)*1.05);
+ torch.userData.lens.material.color.set(on?0xfff6e0:0x222222);torch.userData.glow.visible=on&&flash.intensity>1}
 const flash=new THREE.SpotLight(0xfff2dc,46,13,.5,.55,1.1);flash.castShadow=true;flash.shadow.mapSize.set(512,512);flash.shadow.camera.near=.3;scene.add(flash,flash.target);
 const hemi=new THREE.HemisphereLight(0x2a3248,0x100c0a,.8);scene.add(hemi);
 const moon=new THREE.DirectionalLight(0x56648a,.55);moon.position.set(-6,14,-10);scene.add(moon);
@@ -364,7 +391,6 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  $('act').classList.toggle('on',!!near);if(near)$('act').textContent=near.label;
  if(ctl)beats();
  // the flashlight points where he faces, from his hand
- const fx=Math.sin(C.root.rotation.y),fz=Math.cos(C.root.rotation.y);flash.position.set(C.root.position.x+fx*.25+fz*.22,1.15,C.root.position.z+fz*.25-fx*.22);flash.target.position.set(C.root.position.x+fx*3.4,0,C.root.position.z+fz*3.4);
  flash.intensity=L.flashOff?0:46*(1+(Math.random()<.003?-.4:0));
  // the truck's amber bar turns, the shoe blinks until it doesn't
  const ab=(Math.sin(time*7)>0);amberA.intensity=flags.hooked?0:(ab?3.2:0);amberB.intensity=flags.hooked?0:(ab?0:3.2);amberM.emissiveIntensity=flags.hooked?0:1.8;
@@ -372,7 +398,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  for(const d of DOORS){const t=flags.hooked?0:d.userData.open;d.rotation.y+=(t-d.rotation.y)*Math.min(1,dt*3)}
  dome.intensity=flags.hooked?0:.45;
  if(grassM.userData.sh)grassM.userData.sh.uniforms.gtime.value=time;
- updEmitters(dt);glows(dt);poseCole(dt);camUpdate(dt);rain(dt);grade.uniforms.time.value=time;composer.render()}
+ updEmitters(dt);glows(dt);poseCole(dt);holdLight();camUpdate(dt);rain(dt);grade.uniforms.time.value=time;composer.render()}
 requestAnimationFrame(loop);
 // ---------- input ----------
 const key={};addEventListener('keydown',e=>{key[e.key.toLowerCase()]=true;if(e.key==='e'||e.key===' '||e.key==='Enter'){if(q)next();else act()}});addEventListener('keyup',e=>{key[e.key.toLowerCase()]=false});
@@ -439,7 +465,10 @@ $('start').onclick=async()=>{initAudio();startMusicEls();$('title').style.displa
  emitter('cab','a/t_cab.wav',P.x,P.y,{base:.0,floor:.75,range:9999,on:true});
  // in the cab: Darlene on the radio
  big('drive.jpg');await fade(0,1800);
+ // a quiet skip in the corner for the opening radio talk
+ const sk=$('skip');document.body.appendChild(sk);sk.style.display='block';sk.onpointerdown=e=>{e.stopPropagation();sk.style.display='none';skipSay()};
  await say([['Dispatch',"Unit 7, you awake out there?"],['Cole',"Barely. Whatcha got?",'drive.jpg'],['Dispatch',"Abandoned car, Route 9 access road, under the overpass. Doors open, engine running."],['Cole',"Another one? That's three this week.",'drive.jpg'],['Dispatch',"Four. Hook it and bring it in. And Cole..."],['Dispatch',"Don't hang around out there."],['Cole',"Yeah. Copy.",'drive.jpg']],true);
+ $('skip').style.display='none';
  await fade(1,1400);big(null);A.em.cab.on=false;
  // the road: rain, the frogs out in the field, the car idling with its doors open
  emitter('rain','a/t_rain.wav',P.x,P.y,{base:0,floor:.62,range:9999});
@@ -450,7 +479,7 @@ $('start').onclick=async()=>{initAudio();startMusicEls();$('title').style.displa
  play('a/t_door.mp3',{vol:.6});await wait(400);await fade(0,2200);
  setGoal('Check the car');busy=false;ctl=true};
 
-camUpdate(0,true);poseCole(0);
+camUpdate(0,true);poseCole(0);holdLight();
 addEventListener('touchstart',()=>{if(A&&A.ctx.state!=='running')A.ctx.resume();},{passive:true});
 window.__APT={THREE,P,flags,L,go:(x,y)=>{P.x=x;P.y=y;camUpdate(0,true)},act:()=>{act()},next:()=>next(),near:()=>near&&near.id,busy:()=>busy,q:()=>!!q,cam,R,scene,SUV,TRUCK};
 }
