@@ -645,7 +645,7 @@ function camUpdate(dt,snap){const tx=M(P.x),tz=M(P.y)-.4;const k=snap?1:Math.min
 const drops=[];for(let i=0;i<55;i++)drops.push({x:rnd(0,96),y:rnd(0,64),v:rnd(18,60),l:rnd(2,6)});
 function drawRain(dt){const g=T.rain.g;g.clearRect(0,0,96,64);g.fillStyle='rgba(150,170,220,.12)';g.fillRect(0,0,96,64);
  for(const d of drops){d.y+=d.v*dt;if(d.y>66){d.y=-5;d.x=rnd(0,96);d.v=rnd(18,60)}g.fillStyle='rgba(200,215,255,.55)';g.fillRect(d.x|0,d.y|0,1,d.l)}T.rain.needsUpdate=true}
-function drawTV(){const g=T.tv.g;if(L.tv<=0){g.fillStyle='#0b0d10';g.fillRect(0,0,64,48);T.tv.needsUpdate=true;tvScreen.material.color.setScalar(.15);return}
+function drawTV(){const g=T.tv.g;if(L.tv<=0){g.fillStyle='#161a21';g.fillRect(0,0,64,48);g.fillStyle='rgba(150,165,200,.10)';g.beginPath();g.moveTo(8,0);g.lineTo(22,0);g.lineTo(6,48);g.lineTo(-8,48);g.fill();T.tv.needsUpdate=true;tvScreen.material.color.setScalar(.6);return}
  if(L.tvMode==='news'&&newsImg.complete){g.drawImage(newsImg,0,0,64,48);g.fillStyle='rgba(30,40,90,.25)';g.fillRect(0,0,64,48);g.fillStyle='#c22';g.fillRect(2,38,26,5)}
  else{const id=g.createImageData(64,48);for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255}g.putImageData(id,0,0)}
  g.fillStyle='rgba(0,0,0,.25)';for(let y=0;y<48;y+=2)g.fillRect(0,y,64,1);T.tv.needsUpdate=true;tvScreen.material.color.setScalar(.35+.65*L.tv)}
@@ -776,8 +776,10 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  // light: the old bulb flickers, the neon breathes, the TV jumps
  const fl=L.lamp*(1+.04*Math.sin(time*9.1)+.03*Math.sin(time*23.7)+(Math.random()<.004?-.35:0));lamp.intensity=3.2*fl;shade.material.emissiveIntensity=.9*fl;
  const nb=.75+.25*Math.sin(time*.7)+(Math.random()<.01?-.5:0);neonP.intensity=2.2*nb*L.neon;neonB.intensity=1.6*L.neon*(1-.25*Math.sin(time*.9));
- tvL.intensity=L.tv*(L.tvMode==='news'?2.6:3.4)*(.7+.3*Math.random());tvL.color.set(L.tvMode==='news'?0x9fb4ff:0xd0d8e8);
- hemi.intensity=(baked?.2:1.1)+L.flash*3.5;const showKid=P.x>990;for(const o of MROOM)if(!o.userData.hb)o.visible=showKid;const inKid=P.y<520&&P.x>960;for(const w of HALLBACK){if(w.userData.header){w.visible=!inKid;continue}w.scale.y+=((inKid?.12:1)-w.scale.y)*Math.min(1,dt*5);w.position.y=w.userData.y0===undefined?(w.userData.y0=w.position.y):w.userData.y0*w.scale.y}
+ if(L.tv>0){tvL.intensity=L.tv*(L.tvMode==='news'?2.6:3.4)*(.7+.3*Math.random());tvL.color.set(L.tvMode==='news'?0x9fb4ff:0xd0d8e8)}else{tvL.intensity=.35;tvL.color.set(0x6a78a8)}// off: just the window's glow on the set
+ hemi.intensity=(baked?.2:1.1)+L.flash*3.5;const showKid=P.x>990;for(const o of MROOM)if(!o.userData.hb)o.visible=showKid;const inKid=P.y<520&&P.x>960;// the hall wall fades away while you're in a room (so the camera can see in), and fades back when you leave
+ for(const w of HALLBACK){if(!w.userData.fm){w.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true}});w.userData.fm=true;w.userData.op=1}
+  const op=w.userData.op+=((inKid?0:1)-w.userData.op)*Math.min(1,dt*7);w.visible=op>.03;w.traverse(m=>{if(m.isMesh){m.material.opacity=op;m.material.depthWrite=op>.97;m.castShadow=op>.5}})}
  kidGreen.intensity=(L.kidGreen||0)*60;mdoorHinge.rotation.y+=((flags.doorOpen?1.55:0)-mdoorHinge.rotation.y)*Math.min(1,dt*2.5);fdoorHinge.rotation.y+=((flags.fridgeOpen?1.35:0)-fdoorHinge.rotation.y)*Math.min(1,dt*4);fridgeL.intensity=fdoorHinge.rotation.y/1.35*1.0;
  {const ck=4*3600+12*60+Math.floor(time);hSec.rotation.z=-(ck%60)/60*Math.PI*2;hMin.rotation.z=-(ck%3600)/3600*Math.PI*2;hHour.rotation.z=-(ck%43200)/43200*Math.PI*2}cityM.color.setRGB(.72+L.flash*.5,.72+L.flash*.5+L.green*.15,.78+L.flash*.5);hallL.intensity=L.hallOff?0:2.2;nl.visible=!L.hallOff;L.shake=Math.max(0,(L.shake||0)-dt);street.intensity=26+L.flash*120;
  green.intensity=L.green*42;green.target.position.set(.5+L.green*2.5,0,1+L.green*3.5);
