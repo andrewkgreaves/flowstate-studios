@@ -61,29 +61,29 @@ const VO={"Cole|Barely. Whatcha got?": "vo/c_road_00.mp3", "Cole|Another one? Th
 const M=v=>v/100;
 // ---------- the place: Route 9 access road under the overpass ----------
 // road runs left to right (y 0..750). The field is north of it (y < -110), the tree line far back.
-const SUVX=1600,SUVY=20;
-const OBST=[{r:[SUVX-240,SUVY-108,SUVX+240,SUVY+108]},{r:[1855,-85,2550,125]},{c:[1850,-165,22]},{r:[150,-900,640,1200]}];
+const SUVX=2000,SUVY=20;
+const OBST=[{r:[SUVX-240,SUVY-108,SUVX+240,SUVY+108]},{r:[1050,-85,1745,125]},{c:[2250,-165,22]},{r:[150,-900,640,1200]}];
 function inRect(x,y,r,p=0){return x>r[0]-p&&x<r[2]+p&&y>r[1]-p&&y<r[3]+p}
 function walkable(x,y){if(x<700||x>3300||y<-1680||y>690)return false;
  for(const o of OBST){if(o.r&&inRect(x,y,o.r,22))return false;if(o.c&&Math.hypot(x-o.c[0],y-o.c[1])<o.c[2]+22)return false}
  return true}
 // the footprints: a woman and a little girl walking side by side, out from the car into the field, then nothing
-const TRAIL=[[1590,-90],[1640,-330],[1715,-570],[1795,-810],[1860,-1050],[1905,-1270],[1932,-1450]];
+const TRAIL=[[1990,-90],[2040,-330],[2115,-570],[2195,-810],[2260,-1050],[2305,-1270],[2332,-1450]];
 const END=TRAIL[TRAIL.length-1];
 // ---------- player ----------
-const P={x:2300,y:-150,vx:0,vy:0,yaw:-Math.PI/2,ph:0,walk:0,moving:false};
+const P={x:1160,y:215,vx:0,vy:0,yaw:Math.PI/2,ph:0,walk:0,moving:false};
 let busy=true,ctl=false,time=0,flags={},goalTxt='';
 const inHall=()=>false;
 const SPOTS=[
- {id:'phone',x:1690,y:150,r:85,label:'ANSWER',need:()=>flags.ringing},
- {id:'hook',x:1880,y:175,r:100,label:'HOOK UP',need:()=>flags.called&&!flags.hooked},
- {id:'dash',x:1700,y:150,r:70,label:'LOOK',need:()=>!flags.ringing},
- {id:'carseat',x:1545,y:150,r:70,label:'LOOK'},
- {id:'radio',x:1700,y:-120,r:70,label:'LOOK'},
- {id:'seat',x:1545,y:-120,r:70,label:'LOOK'},
- {id:'clip',x:1712,y:-505,r:72,label:'LOOK'},
- {id:'shoe',x:1820,y:-860,r:75,label:'LOOK'},
- {id:'fob',x:1912,y:-1318,r:72,label:'PICK UP',need:()=>!flags.fob}];
+ {id:'phone',x:1910,y:150,r:85,label:'ANSWER',need:()=>flags.ringing},
+ {id:'hook',x:1720,y:175,r:100,label:'HOOK UP',need:()=>flags.called&&!flags.hooked},
+ {id:'dash',x:1900,y:150,r:70,label:'LOOK',need:()=>!flags.ringing},
+ {id:'seat',x:2055,y:150,r:70,label:'LOOK'},
+ {id:'radio',x:1900,y:-120,r:70,label:'LOOK'},
+ {id:'carseat',x:2055,y:-120,r:70,label:'LOOK'},
+ {id:'clip',x:2112,y:-505,r:72,label:'LOOK'},
+ {id:'shoe',x:2220,y:-860,r:75,label:'LOOK'},
+ {id:'fob',x:2312,y:-1318,r:72,label:'PICK UP',need:()=>!flags.fob}];
 // ---------- audio ----------
 let A=null;const BUF={};
 async function loadBuf(n){if(BUF[n])return BUF[n];try{const r=await fetch(n);const b=await r.arrayBuffer();BUF[n]=await A.ctx.decodeAudioData(b);return BUF[n]}catch(e){return null}}
@@ -210,9 +210,9 @@ for(const z of[-3.2,9.4])for(const x of[2.1,5.7]){box(.9,6.1,.9,mCon,x,3.05,z)}
 box(4.8,1.0,.5,mCon,3.9,7.6,-18.8);
 const sodium=[];for(const z of[-12,-4,4,12]){const l=new THREE.PointLight(0xff9a3a,3.5,9,1.6);l.position.set(6.4,7.9,z);scene.add(l);sodium.push(l);box(.18,.12,.4,lam({color:0xffb060,emissive:0xff8a20,emissiveIntensity:2}),6.35,7.75,z)}
 // ---------- the streetlight by the car ----------
-box(.16,6.6,.16,lam({color:0x2a2a2c}),18.5,3.3,-1.65);box(.12,.12,2.2,lam({color:0x2a2a2c}),18.5,6.55,-.6);
-box(.5,.16,.3,lam({color:0xffd08a,emissive:0xffa040,emissiveIntensity:2.2}),18.5,6.45,.45);
-const street=new THREE.SpotLight(0xff9440,60,18,.72,.6,1.4);street.position.set(18.5,6.3,.45);street.target.position.set(17.6,0,.3);scene.add(street,street.target);street.castShadow=true;street.shadow.mapSize.set(512,512);
+box(.16,6.6,.16,lam({color:0x2a2a2c}),22.5,3.3,-1.65);box(.12,.12,2.2,lam({color:0x2a2a2c}),22.5,6.55,-.6);
+box(.5,.16,.3,lam({color:0xffd08a,emissive:0xffa040,emissiveIntensity:2.2}),22.5,6.45,.45);
+const street=new THREE.SpotLight(0xff9440,60,18,.72,.6,1.4);street.position.set(22.5,6.3,.45);street.target.position.set(21.6,0,.3);scene.add(street,street.target);street.castShadow=true;street.shadow.mapSize.set(512,512);
 // ---------- guardrail along the far side of the road, ending at the field ----------
 {const gm=lam({color:0x6a6c70});for(let x=8;x<34;x+=2.2){if(x>14&&x<21)continue;box(.12,.75,.12,gm,x,.38,-1.2)}box(5.2,.28,.06,gm,10.6,.68,-1.2);box(12.6,.28,.06,gm,27.4,.68,-1.2)}
 // ---------- tree line and the sky over the city ----------
@@ -239,19 +239,19 @@ function trailAt(t){const segs=[];let tot=0;for(let i=0;i<TRAIL.length-1;i++){co
  for(const[who,off,stride,len,wid]of[['mom',-20,62,.32,.13],['kid',20,40,.22,.095]]){let k=0;for(let d=10;d<tot-4;d+=stride/2,k++){const[x,y,a]=trailAt(d/tot);const side=k%2?1:-1;const px=x+Math.cos(a)*(off+side*7),py=y-Math.sin(a)*(off+side*7);
   const p=plane(wid,len,printM,M(px),.012,M(py),-Math.PI/2);p.rotation.z=a+Math.PI;}}}
 // ---------- the things they dropped ----------
-const clip=new THREE.Group();clip.position.set(M(1712),.03,M(-505));clip.rotation.y=.7;scene.add(clip);
+const clip=new THREE.Group();clip.position.set(M(2112),.03,M(-505));clip.rotation.y=.7;scene.add(clip);
 {const pk=lam({color:0xff6fb4,emissive:0x40102a});for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.CircleGeometry(.03,8),pk);w.rotation.x=-Math.PI/2;w.position.set(s*.025,0,0);w.scale.set(1,1.4,1);clip.add(w)}const b=new THREE.Mesh(new THREE.BoxGeometry(.012,.012,.05),lam({color:0xd84a90}));clip.add(b)}
-const shoe=new THREE.Group();shoe.position.set(M(1820),.04,M(-862));shoe.rotation.set(0,1.9,.5);shoe.scale.setScalar(1.3);scene.add(shoe);
+const shoe=new THREE.Group();shoe.position.set(M(2220),.04,M(-862));shoe.rotation.set(0,1.9,.5);shoe.scale.setScalar(1.3);scene.add(shoe);
 const shoeSole=lam({color:0x330404,emissive:0xff1010,emissiveIntensity:0});
 {const up=new THREE.Mesh(new THREE.BoxGeometry(.075,.06,.17),lam({color:0xe8b8d0}));up.position.y=.04;shoe.add(up);const toe=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),lam({color:0xe8b8d0}));toe.position.set(0,.035,.07);toe.scale.set(.95,.8,.9);shoe.add(toe);
  const sole=new THREE.Mesh(new THREE.BoxGeometry(.08,.02,.18),shoeSole);sole.position.y=.008;shoe.add(sole)}
-const shoeL=new THREE.PointLight(0xff1818,0,1.4,2);shoeL.position.set(M(1820),.12,M(-862));scene.add(shoeL);
-const fob=new THREE.Group();fob.position.set(M(1912),.025,M(-1320));fob.rotation.y=2.3;scene.add(fob);
+const shoeL=new THREE.PointLight(0xff1818,0,1.4,2);shoeL.position.set(M(2220),.12,M(-862));scene.add(shoeL);
+const fob=new THREE.Group();fob.position.set(M(2312),.025,M(-1320));fob.rotation.y=2.3;scene.add(fob);
 {const b=new THREE.Mesh(new THREE.BoxGeometry(.035,.015,.06),lam({color:0x111214}));fob.add(b);const r=new THREE.Mesh(new THREE.TorusGeometry(.016,.003,4,10),lam({color:0x9a9ca0}));r.rotation.x=Math.PI/2;r.position.z=.045;fob.add(r)}
 // ---------- the cars (built in Blender: cars.glb) ----------
-const SUV=new THREE.Group();SUV.position.set(M(SUVX),0,M(SUVY));scene.add(SUV);
+const SUV=new THREE.Group();SUV.position.set(M(SUVX),0,M(SUVY));SUV.rotation.y=Math.PI;scene.add(SUV);
 // the truck is already backed up to the front of the SUV, ready to hook
-const TRUCK=new THREE.Group();TRUCK.position.set(M(SUVX)+2.28+3.85+.35,0,M(SUVY));scene.add(TRUCK);
+const TRUCK=new THREE.Group();TRUCK.position.set(M(SUVX)-2.28-3.85-.35,0,M(SUVY));TRUCK.rotation.y=Math.PI;scene.add(TRUCK);
 const DOORS=[];
 const glassM=lamS({color:0x05070a,roughness:.08,metalness:.4,transparent:true,opacity:.82});
 const headM=new THREE.MeshBasicMaterial({color:0xfff2d0}),tailM=lam({color:0x500404,emissive:0xff1a1a,emissiveIntensity:.9}),amberM=lam({color:0x553000,emissive:0xff8a10,emissiveIntensity:0});
@@ -332,7 +332,7 @@ const rainL=new THREE.LineSegments(rgeo,new THREE.LineBasicMaterial({color:0x8a9
 const rd=[];for(let i=0;i<RN;i++)rd.push([rnd(-9,9),rnd(0,9),rnd(-9,7)]);
 function rain(dt){const cx=CAMT.x,cz=CAMT.z;for(let i=0;i<RN;i++){const d=rd[i];d[1]-=dt*16;if(d[1]<0){d[1]+=9;d[0]=rnd(-9,9);d[2]=rnd(-9,7)}const x=cx+d[0],y=d[1],z=cz+d[2];rpos.set([x,y,z,x-.03,y+.42,z],i*6)}rgeo.attributes.position.needsUpdate=true}
 // ---------- glow on the things to look at ----------
-const GLOWPOS={dash:[M(1700),1.0,M(110)],carseat:[M(1545),1.0,M(80)],radio:[M(1700),1.0,M(-60)],seat:[M(1545),.85,M(-60)],clip:[M(1712),.12,M(-505)],shoe:[M(1820),.12,M(-862)],fob:[M(1912),.12,M(-1320)],phone:[M(1690),.95,M(100)],hook:[M(1880),.6,M(110)]};
+const GLOWPOS={dash:[M(1890),1.0,M(60)],phone:[M(1910),.95,M(100)],radio:[M(1900),1.0,M(-40)],seat:[M(2055),.85,M(100)],carseat:[M(2055),1.0,M(-40)],clip:[M(2112),.12,M(-505)],shoe:[M(2220),.12,M(-862)],fob:[M(2312),.12,M(-1320)],hook:[M(1720),.6,M(110)]};
 const glowTex=ctex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,236,200,1)');gr.addColorStop(.35,'rgba(255,210,150,.45)');gr.addColorStop(1,'rgba(255,200,140,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
 for(const s of SPOTS){const p=GLOWPOS[s.id];if(!p)continue;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sp.position.set(...p);sp.scale.setScalar(.7);scene.add(sp);
  const pl=new THREE.PointLight(0xffd8a8,0,1.6,1.5);pl.position.set(p[0],p[1]+.25,p[2]+.15);scene.add(pl);s.glow={sp,pl,v:0}}
@@ -391,7 +391,7 @@ async function act(){if(busy||q||!near)return;const id=near.id;const again=flags
  if(again&&AGAIN[id]){await say([['Cole',AGAIN[id]]]);busy=false;return}
  if(id==='seat'){await say([['Cole',"Doors wide open in this, and the seat's dry."]])}
  else if(id==='carseat'){await say([['Cole',"Still buckled."]])}
- else if(id==='radio'){play('a/click.mp3',{x:1700,y:0,vol:.4});await wait(500);play('a/click.mp3',{x:1700,y:0,vol:.4});await wait(400);await say([['Cole',"Won't change."]])}
+ else if(id==='radio'){play('a/click.mp3',{x:1900,y:40,vol:.4});await wait(500);play('a/click.mp3',{x:1900,y:40,vol:.4});await wait(400);await say([['Cole',"Won't change."]])}
  else if(id==='dash'){await say([['Cole',"No fob. Shut it off without it, it locks up in park."]]);flags.needFob=true;if(!flags.fob)setGoal('Find the key fob')}
  else if(id==='clip'){P.yaw=Math.PI;await wait(300);await say([['Cole',"Hey! Anybody out here?"]]);await wait(1600)}
  else if(id==='shoe'){await wait(400);await say([['Cole',"Christ."]])}
@@ -418,15 +418,15 @@ async function stopBeat(){P.vx=P.vy=0;P.moving=false;await turnTo(Math.PI,.6);
  await wait(1400);await say([['Cole',"Okay. Okay."]]);
  setGoal(flags.fob?'Get back to the car':'Find the key fob');busy=false}
 async function turnTo(y,sec){const y0=P.yaw;const n=Math.round(sec*30);for(let i=1;i<=n;i++){const f=i/n;P.yaw=y0+(y-y0)*(f*f*(3-2*f));await wait(33)}}
-async function answer(){flags.ringing=false;A.em.ring.on=false;flags.called=true;P.yaw=Math.atan2(1690-P.x,60-P.y);
+async function answer(){flags.ringing=false;A.em.ring.on=false;flags.called=true;P.yaw=Math.atan2(1910-P.x,100-P.y);
  big('phone_mike.jpg');await wait(1200);big(null);ambVol(.5,1);
  await say([['Mike',"Jen? Where are you? It's almost three. Is Lily with you?"],['Cole',"My name's Cole. I'm a tow driver. I'm at your wife's car right now."],['Mike',"Put her on."],['Cole',"She's not here. Nobody's here."],['Mike',"What the fuck do you mean nobody? Where's Lily? She's seven. She's seven years old."]],true);
  await wait(1600);await say([['Cole',"Stay by your phone. The sheriff's gonna call you."]],true);ambVol(1,2);await wait(800);setGoal('Hook it up')}
 async function hookUp(){P.vx=P.vy=0;await fade(1,900);
  // shut it off with the fob: the engine, the chime and the radio stop
  A.em.idle.on=false;A.em.radio.on=false;suvHead.intensity=0;tailM.emissiveIntensity=.25;play('a/t_hookup.mp3',{vol:.85});flags.hooked=true;
- SUV.rotation.z=.07;SUV.position.y=.18;TRUCK.position.x-=.3;
- P.x=1880;P.y=-150;P.yaw=Math.PI;camUpdate(0,true);await wait(6500);await fade(0,1200);
+ SUV.rotation.z=.07;SUV.position.y=.18;TRUCK.position.x+=.3;
+ P.x=1720;P.y=260;P.yaw=Math.PI;camUpdate(0,true);await wait(6500);await fade(0,1200);
  await wait(800);await say([['Dispatch',"Seven, sheriff's ten out. You see anything out there?"]],true);
  await turnTo(Math.PI,1.2);await wait(900);await say([['Cole',"No."]],true);await wait(500);
  await say([['Dispatch',"Okay. Bring it in, then go home, hon."],['Cole',"Yeah."]],true);await wait(900);
@@ -443,10 +443,10 @@ $('start').onclick=async()=>{initAudio();startMusicEls();$('title').style.displa
  await fade(1,1400);big(null);A.em.cab.on=false;
  // the road: rain, the frogs out in the field, the car idling with its doors open
  emitter('rain','a/t_rain.wav',P.x,P.y,{base:0,floor:.62,range:9999});
- emitter('frogs','a/t_frogs.wav',2000,-1000,{base:.55,floor:.12,range:900,lpFar:2400});
+ emitter('frogs','a/t_frogs.wav',2400,-1000,{base:.55,floor:.12,range:900,lpFar:2400});
  emitter('idle','a/t_idle.wav',SUVX,SUVY,{base:.6,range:420,lpFar:1500});
- emitter('radio','a/t_radio.wav',1650,0,{base:.35,range:160,lpFar:900});
- emitter('ring','a/t_ring.mp3',1690,90,{base:.9,range:500,on:false,lpFar:2000});
+ emitter('radio','a/t_radio.wav',1950,40,{base:.35,range:160,lpFar:900});
+ emitter('ring','a/t_ring.mp3',1910,100,{base:.9,range:500,on:false,lpFar:2000});
  play('a/t_door.mp3',{vol:.6});await wait(400);await fade(0,2200);
  setGoal('Check the car');busy=false;ctl=true};
 
