@@ -62,21 +62,21 @@ const M=v=>v/100;
 // ---------- the place: Route 9 access road under the overpass ----------
 // road runs left to right (y 0..750). The field is north of it (y < -110), the tree line far back.
 const SUVX=1600,SUVY=20;
-const OBST=[{r:[SUVX-240,SUVY-108,SUVX+240,SUVY+108]},{r:[560,-20,1270,205]},{c:[1850,-165,22]},{r:[150,-900,640,1200]}];
+const OBST=[{r:[SUVX-240,SUVY-108,SUVX+240,SUVY+108]},{r:[1855,-85,2550,125]},{c:[1850,-165,22]},{r:[150,-900,640,1200]}];
 function inRect(x,y,r,p=0){return x>r[0]-p&&x<r[2]+p&&y>r[1]-p&&y<r[3]+p}
 function walkable(x,y){if(x<700||x>3300||y<-1680||y>690)return false;
- for(const o of OBST){if(o.r&&inRect(x,y,o.r,(flags.hooked&&o.r[0]===560)?-9999:22))return false;if(o.c&&Math.hypot(x-o.c[0],y-o.c[1])<o.c[2]+22)return false}
- if(flags.hooked&&inRect(x,y,[1880,-100,2620,130],22))return false;return true}
+ for(const o of OBST){if(o.r&&inRect(x,y,o.r,22))return false;if(o.c&&Math.hypot(x-o.c[0],y-o.c[1])<o.c[2]+22)return false}
+ return true}
 // the footprints: a woman and a little girl walking side by side, out from the car into the field, then nothing
 const TRAIL=[[1590,-90],[1640,-330],[1715,-570],[1795,-810],[1860,-1050],[1905,-1270],[1932,-1450]];
 const END=TRAIL[TRAIL.length-1];
 // ---------- player ----------
-const P={x:1000,y:-50,vx:0,vy:0,yaw:Math.PI/2,ph:0,walk:0,moving:false};
+const P={x:2300,y:-150,vx:0,vy:0,yaw:-Math.PI/2,ph:0,walk:0,moving:false};
 let busy=true,ctl=false,time=0,flags={},goalTxt='';
 const inHall=()=>false;
 const SPOTS=[
  {id:'phone',x:1690,y:150,r:85,label:'ANSWER',need:()=>flags.ringing},
- {id:'hook',x:1890,y:40,r:95,label:'HOOK UP',need:()=>flags.called&&!flags.hooked},
+ {id:'hook',x:1880,y:175,r:100,label:'HOOK UP',need:()=>flags.called&&!flags.hooked},
  {id:'dash',x:1700,y:150,r:70,label:'LOOK',need:()=>!flags.ringing},
  {id:'carseat',x:1545,y:150,r:70,label:'LOOK'},
  {id:'radio',x:1700,y:-120,r:70,label:'LOOK'},
@@ -250,7 +250,8 @@ const fob=new THREE.Group();fob.position.set(M(1912),.025,M(-1320));fob.rotation
 {const b=new THREE.Mesh(new THREE.BoxGeometry(.035,.015,.06),lam({color:0x111214}));fob.add(b);const r=new THREE.Mesh(new THREE.TorusGeometry(.016,.003,4,10),lam({color:0x9a9ca0}));r.rotation.x=Math.PI/2;r.position.z=.045;fob.add(r)}
 // ---------- the cars (built in Blender: cars.glb) ----------
 const SUV=new THREE.Group();SUV.position.set(M(SUVX),0,M(SUVY));scene.add(SUV);
-const TRUCK=new THREE.Group();TRUCK.position.set(9.15,0,.9);scene.add(TRUCK);
+// the truck is already backed up to the front of the SUV, ready to hook
+const TRUCK=new THREE.Group();TRUCK.position.set(M(SUVX)+2.28+3.85+.35,0,M(SUVY));scene.add(TRUCK);
 const DOORS=[];
 const glassM=lamS({color:0x05070a,roughness:.08,metalness:.4,transparent:true,opacity:.82});
 const headM=new THREE.MeshBasicMaterial({color:0xfff2d0}),tailM=lam({color:0x500404,emissive:0xff1a1a,emissiveIntensity:.9}),amberM=lam({color:0x553000,emissive:0xff8a10,emissiveIntensity:0});
@@ -269,7 +270,9 @@ new GLTFLoader().load('cars.glb',g=>{g.scene.updateMatrixWorld(true);
 // lights on the cars: the SUV's headlights and dome light (doors are open), the truck's headlights and amber bar
 const suvHead=new THREE.SpotLight(0xfff0d0,30,22,.42,.55,1.3);suvHead.position.set(2.3,.8,0);suvHead.target.position.set(9,0,0);SUV.add(suvHead,suvHead.target);
 const dome=new THREE.PointLight(0xffe0b0,.45,2.6,1.8);dome.position.set(-.2,1.45,0);SUV.add(dome);
-const truckHead=new THREE.SpotLight(0xfff4e0,40,16,.48,.55,1.2);truckHead.position.set(3.1,1.1,0);truckHead.target.position.set(7,0,-.7);TRUCK.add(truckHead,truckHead.target);truckHead.castShadow=true;truckHead.shadow.mapSize.set(512,512);
+const truckHead=new THREE.SpotLight(0xfff4e0,40,16,.48,.55,1.2);truckHead.position.set(3.1,1.1,0);truckHead.target.position.set(9,0,0);TRUCK.add(truckHead,truckHead.target);
+// rear work lights on the back of the truck, flooding the SUV's front end
+const work=new THREE.SpotLight(0xfff6e8,26,10,.7,.6,1.3);work.position.set(-3.6,2.2,0);work.target.position.set(-7,0,0);TRUCK.add(work,work.target);work.castShadow=true;work.shadow.mapSize.set(512,512);
 const amberA=new THREE.PointLight(0xff8a10,0,7,1.6),amberB=new THREE.PointLight(0xff8a10,0,7,1.6);amberA.position.set(.55,2.5,-.6);amberB.position.set(.55,2.5,.6);TRUCK.add(amberA,amberB);
 // ---------- Cole's flashlight ----------
 const flash=new THREE.SpotLight(0xfff2dc,46,13,.5,.55,1.1);flash.castShadow=true;flash.shadow.mapSize.set(512,512);flash.shadow.camera.near=.3;scene.add(flash,flash.target);
@@ -329,7 +332,7 @@ const rainL=new THREE.LineSegments(rgeo,new THREE.LineBasicMaterial({color:0x8a9
 const rd=[];for(let i=0;i<RN;i++)rd.push([rnd(-9,9),rnd(0,9),rnd(-9,7)]);
 function rain(dt){const cx=CAMT.x,cz=CAMT.z;for(let i=0;i<RN;i++){const d=rd[i];d[1]-=dt*16;if(d[1]<0){d[1]+=9;d[0]=rnd(-9,9);d[2]=rnd(-9,7)}const x=cx+d[0],y=d[1],z=cz+d[2];rpos.set([x,y,z,x-.03,y+.42,z],i*6)}rgeo.attributes.position.needsUpdate=true}
 // ---------- glow on the things to look at ----------
-const GLOWPOS={dash:[M(1700),1.0,M(110)],carseat:[M(1545),1.0,M(80)],radio:[M(1700),1.0,M(-60)],seat:[M(1545),.85,M(-60)],clip:[M(1712),.12,M(-505)],shoe:[M(1820),.12,M(-862)],fob:[M(1912),.12,M(-1320)],phone:[M(1690),.95,M(100)],hook:[M(1880),.6,M(20)]};
+const GLOWPOS={dash:[M(1700),1.0,M(110)],carseat:[M(1545),1.0,M(80)],radio:[M(1700),1.0,M(-60)],seat:[M(1545),.85,M(-60)],clip:[M(1712),.12,M(-505)],shoe:[M(1820),.12,M(-862)],fob:[M(1912),.12,M(-1320)],phone:[M(1690),.95,M(100)],hook:[M(1880),.6,M(110)]};
 const glowTex=ctex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,236,200,1)');gr.addColorStop(.35,'rgba(255,210,150,.45)');gr.addColorStop(1,'rgba(255,200,140,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
 for(const s of SPOTS){const p=GLOWPOS[s.id];if(!p)continue;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sp.position.set(...p);sp.scale.setScalar(.7);scene.add(sp);
  const pl=new THREE.PointLight(0xffd8a8,0,1.6,1.5);pl.position.set(p[0],p[1]+.25,p[2]+.15);scene.add(pl);s.glow={sp,pl,v:0}}
@@ -422,7 +425,7 @@ async function answer(){flags.ringing=false;A.em.ring.on=false;flags.called=true
 async function hookUp(){P.vx=P.vy=0;await fade(1,900);
  // shut it off with the fob: the engine, the chime and the radio stop
  A.em.idle.on=false;A.em.radio.on=false;suvHead.intensity=0;tailM.emissiveIntensity=.25;play('a/t_hookup.mp3',{vol:.85});flags.hooked=true;
- SUV.rotation.z=.07;SUV.position.y=.18;TRUCK.position.set(M(SUVX)+2.28+3.85,0,M(SUVY));truckHead.target.position.set(9,0,0);
+ SUV.rotation.z=.07;SUV.position.y=.18;TRUCK.position.x-=.3;
  P.x=1880;P.y=-150;P.yaw=Math.PI;camUpdate(0,true);await wait(6500);await fade(0,1200);
  await wait(800);await say([['Dispatch',"Seven, sheriff's ten out. You see anything out there?"]],true);
  await turnTo(Math.PI,1.2);await wait(900);await say([['Cole',"No."]],true);await wait(500);
