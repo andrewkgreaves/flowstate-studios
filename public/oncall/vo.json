@@ -1548,5 +1548,60 @@
 "vo_lcal",
 43.89,
 44.64
+],
+"What’s left of this town lives in this hospital.": [
+"vo_ocal",
+0.18,
+3.14
+],
+"I was on the maintenance crew when it started. I stayed. I helped bring the rest of them in.": [
+"vo_ocal",
+4.1,
+10.14
+],
+"Isaiah was fourteen. Too young to be anybody’s apprentice.": [
+"vo_ocal",
+11.06,
+15.32
+],
+"But nobody else would walk these halls. Two years, and he was turning into a man.": [
+"vo_ocal",
+15.97,
+21.41
+],
+"Nine nights since anybody’s seen the kid.": [
+"vo_ocal",
+22.18,
+24.9
+],
+"Pharmacy fridges hold the insulin, the vaccines, the blood. Lose the cooling, we lose all of it.": [
+"vo_odisp",
+0.02,
+6.68
+],
+"The kitchen walk-in is everybody’s food.": [
+"vo_odisp",
+7.68,
+10.2
+],
+"The nursery needs warm, steady air. So does the sick ward.": [
+"vo_odisp",
+10.96,
+14.86
+],
+"Doc can’t operate unless the OR holds its temperature and humidity.": [
+"vo_odisp",
+15.46,
+19.32
+],
+"And the isolation wing stays sealed. Those exhaust fans keep that air off the rest of us.": [
+"vo_odisp",
+19.86,
+25.16
+],
+"If it breaks, Cal, you’re the only one left who can fix it.": [
+"vo_odisp",
+25.84,
+29.46
 ]
 }
