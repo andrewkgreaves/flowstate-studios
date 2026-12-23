@@ -63,7 +63,7 @@ const VO={"Cole|Still can't sleep on her side.":"a/vo_c_bed1.mp3","Cole|No.":"a/
 const M=v=>v/100;
 // ---------- the floor plan ----------
 // living room and kitchen: x 0..960, y 0..640. Hallway runs off to the right: x 960..1480, y 510..620
-const OBST=[{r:[1615,160,1795,365]},{r:[1555,160,1612,215]},{r:[1798,160,1855,215]},{r:[1800,300,1870,420]},{r:[1560,380,1620,440]},{r:[0,85,45,180]},{r:[1220,160,1325,368]},{r:[1482,165,1545,225]},{r:[1475,275,1545,335]},{r:[1220,445,1285,495]},{r:[1435,285,1475,325]},{r:[55,0,330,34]},{r:[345,0,475,70]},{r:[105,355,355,470]},{r:[160,232,300,308]},{r:[15,360,90,445]},{r:[485,0,795,72]},{r:[805,0,915,82]},{c:[660,390,92]}];
+const OBST=[{r:[1645,160,1755,355]},{r:[1590,160,1615,195]},{r:[1785,160,1805,195]},{r:[1830,315,1870,405]},{r:[1822,445,1856,478]},{r:[0,85,45,180]},{r:[1220,160,1325,368]},{r:[1482,165,1545,225]},{r:[1475,275,1545,335]},{r:[1220,445,1285,495]},{r:[1435,285,1475,325]},{r:[55,0,330,34]},{r:[345,0,475,70]},{r:[105,355,355,470]},{r:[160,232,300,308]},{r:[15,360,90,445]},{r:[485,0,795,72]},{r:[805,0,915,82]},{c:[660,390,92]}];
 function inRect(x,y,r,p=0){return x>r[0]-p&&x<r[2]+p&&y>r[1]-p&&y<r[3]+p}
 function walkable(x,y){const room=x>28&&x<932&&y>28&&y<612,hall=x>880&&x<1662&&y>532&&y<613,cole=(x>1562&&x<1862&&y>170&&y<492)||(x>1585&&x<1655&&y>470&&y<560),kid=flags.doorOpen&&((x>1238&&x<1522&&y>178&&y<492)||(x>1350&&x<1410&&y>470&&y<560));if(!room&&!hall&&!kid&&!cole)return false;
  for(const o of OBST){if(o.r&&inRect(x,y,o.r,22))return false;if(o.c&&Math.hypot(x-o.c[0],y-o.c[1])<o.c[2]+20)return false}return true}
@@ -76,9 +76,9 @@ const P={x:880,y:215,vx:0,vy:0,yaw:-Math.PI/2,ph:0,walk:0,moving:false};
 let busy=true,ctl=false,time=0,flags={},goalTxt='';
 const SPOTS=[
  
- {id:'herside',x:1590,y:240,r:55,label:'LOOK',need:()=>true},
- {id:'clock',x:1820,y:250,r:70,label:'LOOK',need:()=>true},
- {id:'closet',x:1600,y:350,r:45,label:'LOOK',need:()=>true},
+ {id:'herside',x:1600,y:235,r:48,label:'LOOK',need:()=>true},
+ {id:'clock',x:1800,y:240,r:50,label:'LOOK',need:()=>true},
+ {id:'closet',x:1590,y:315,r:42,label:'LOOK',need:()=>true},
  {id:'pizza',x:262,y:330,r:95,label:'LOOK',need:()=>true},
  {id:'tv',x:410,y:135,r:110,label:'LOOK',need:()=>!flags.tv},
  {id:'bills',x:660,y:390,r:150,label:'LOOK'},
@@ -296,6 +296,14 @@ box(.08,.1,.08,lam({color:0xb04a3a}),6.3,.83,3.7);
 const shade=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,.24,10,1,true),new THREE.MeshLambertMaterial({color:0xe8c38a,emissive:0xb06a28,emissiveIntensity:.9,side:THREE.DoubleSide}));shade.position.set(6.82,1.12,4.12);scene.add(shade);
 {const b=new THREE.Mesh(new THREE.CylinderGeometry(.05,.085,.2,12),lam({color:0x6e5a44}));b.position.set(6.82,.88,4.12);b.castShadow=true;scene.add(b);
  const n=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.16,6),lam({color:0x9a8a60}));n.position.set(6.82,1.06,4.12);scene.add(n)}
+// the wall by the front door: coat hooks with his work coat, the key hook, a calendar, a cheap framed print
+{const mW=lam({color:0x3a3028});box(.04,.08,.7,mW,9.5,1.7,3.35,{cast:false});for(const z of[3.1,3.35,3.6])box(.08,.03,.03,lam({color:0x8a8a86}),9.46,1.72,z,{cast:false});
+ box(.1,.75,.42,lam({color:0x2f3640}),9.45,1.32,3.18);box(.11,.06,.4,lam({color:0xd8c050,emissive:0x302808}),9.45,1.2,3.18,{cast:false});// work coat, hi-vis stripe
+ box(.08,.5,.32,lam({color:0x5a4a3a}),9.46,1.42,3.58);// a hoodie
+ box(.03,.12,.18,mW,9.5,1.35,1.25,{cast:false});box(.04,.06,.02,lam({color:0xb8a060}),9.47,1.3,1.22,{cast:false});
+ T.cal=ctex(32,40,(g,w,h)=>{g.fillStyle='#e8e2d4';g.fillRect(0,0,w,h);g.fillStyle='#7a2a2a';g.fillRect(0,0,w,10);g.fillStyle='#888';for(let r=0;r<5;r++)for(let c=0;c<5;c++)g.fillRect(3+c*6,13+r*5,4,3);g.fillStyle='#c33';g.fillRect(15,23,4,3)});
+ plane(.34,.42,lam({map:T.cal}),9.51,1.5,4.2,0,-Math.PI/2);
+ box(.03,.5,.7,lam({color:0x1e1a16}),9.5,1.6,4.95);plane(.62,.42,lam({color:0x4a5a6a,emissive:0x0a0c10}),9.48,1.6,4.95,0,-Math.PI/2)}
 // front door with the chain
 const fdoor=box(.06,2.1,1.0,lam({map:T.door}),9.55,1.05,2.1);box(.06,.06,.06,lam({color:0xb8a060}),9.5,1.0,2.45,{cast:false});
 for(let i=0;i<5;i++)box(.02,.02,.04,lam({color:0x9a9a9a}),9.5,1.38-i*.035,2.38-i*.05,{cast:false});
@@ -345,7 +353,7 @@ const mKid=lam({map:wallTex(3.2,2.6),color:0xb8c8e0});
  box(.16,2.6,3.6,mKid,12.12,1.3,3.3);box(.16,2.6,3.6,mKid,15.48,1.3,3.3);
  box(1.3,.07,.1,mFrame,14.05,.9,1.6);box(1.3,.07,.1,mFrame,14.05,2.1,1.6);box(.07,1.25,.1,mFrame,13.43,1.5,1.6);box(.07,1.25,.1,mFrame,14.67,1.5,1.6);box(.04,1.2,.05,mFrame,14.05,1.5,1.6);
  const rg=plane(1.2,1.15,new THREE.MeshBasicMaterial({map:T.rain,transparent:true,opacity:.5,depthWrite:false}),14.05,1.5,1.62);rg.receiveShadow=false;
- const cv=plane(2.9,2.3,cityM,14.05,1.4,.4);
+ const cv=plane(2.2,1.45,cityM,14.05,1.5,1.25);
  plane(3.3,3.6,lam({map:ptex(TX.floor,1.4,1.5)}),13.8,.001,3.3,-Math.PI/2);
  plane(1.6,1.6,lam({map:T.kidrug,transparent:true}),13.9,.006,3.4,-Math.PI/2);
  // bed against the left wall, head under the window corner
@@ -377,36 +385,37 @@ const mBed=lam({map:wallTex(3.3,2.6),color:0xa89c8c});
  box(1.0,2.6,.16,mBed,16.0,1.3,1.52);box(1.05,2.6,.16,mBed,18.25,1.3,1.52);box(1.2,.95,.16,mBed,17.12,.475,1.52);box(1.2,.55,.16,mBed,17.12,2.325,1.52);
  box(.16,2.6,3.6,mBed,18.78,1.3,3.3);
  box(1.26,.06,.1,mFrame,17.12,.95,1.6);box(1.26,.06,.1,mFrame,17.12,2.05,1.6);box(.06,1.1,.1,mFrame,16.52,1.5,1.6);box(.06,1.1,.1,mFrame,17.72,1.5,1.6);
- for(let i=0;i<9;i++)box(1.14,.02,.05,lam({color:0xb8b0a0}),17.12,1.0+i*.12,1.64,{cast:false});
+ box(.04,1.1,.05,mFrame,17.12,1.5,1.6);const rgB=plane(1.16,1.06,new THREE.MeshBasicMaterial({map:T.rain,transparent:true,opacity:.5,depthWrite:false}),17.12,1.5,1.62);rgB.receiveShadow=false;
+ plane(2.2,1.45,cityM,17.12,1.5,1.25);
  plane(3.4,3.6,lam({map:ptex(TX.floor,1.4,1.5)}),17.1,.001,3.3,-Math.PI/2);
  // the bed: his side thrown back and slept in, her side still made, her pillow untouched
- box(1.7,.3,2.1,lam({map:T.cab}),17.05,.15,2.7);box(1.6,.2,2.0,lam({color:0xe2ddd2}),17.05,.4,2.75);box(1.7,1.0,.08,lam({map:T.cab}),17.05,.5,1.64);
- box(.6,.13,.34,lam({color:0xf0ece2}),16.62,.56,1.92);// her pillow, square and neat
- const hp=box(.6,.1,.34,lam({color:0xd8d2c4}),17.5,.54,2.0);hp.rotation.y=.25;hp.rotation.z=.08;// his, crushed
- box(.8,.1,1.5,lam({map:T.duvet}),16.62,.55,2.95);// her half of the duvet, flat
- const dv=box(.85,.16,.9,lam({map:T.duvet}),17.45,.57,3.3);dv.rotation.y=-.15;// his half, kicked into a heap at the foot
+ box(1.4,.3,2.05,lam({map:T.cab}),17.0,.15,2.68);box(1.32,.2,1.96,lam({color:0xe2ddd2}),17.0,.4,2.72);box(1.4,1.0,.08,lam({map:T.cab}),17.0,.5,1.64);
+ box(.55,.13,.32,lam({color:0xf0ece2}),16.68,.56,1.9);// her pillow, square and neat
+ const hp=box(.55,.1,.32,lam({color:0xd8d2c4}),17.32,.54,2.0);hp.rotation.y=.25;hp.rotation.z=.08;// his, crushed
+ box(.66,.1,1.5,lam({map:T.duvet}),16.67,.55,2.95);// her half of the duvet, flat
+ const dv=box(.72,.16,.9,lam({map:T.duvet}),17.3,.57,3.3);dv.rotation.y=-.15;// his half, kicked into a heap at the foot
  // her nightstand: her book with a bookmark, a hair tie, dust
- box(.5,.55,.42,lam({map:T.cab}),15.85,.275,1.85);box(.17,.035,.24,lam({color:0x6a2a3a}),15.85,.57,1.85,{cast:false});box(.01,.07,.02,lam({color:0xd8b060}),15.82,.61,1.78,{cast:false});
- {const ht=new THREE.Mesh(new THREE.TorusGeometry(.025,.006,5,10),lam({color:0x222222}));ht.rotation.x=-Math.PI/2;ht.position.set(15.98,.56,1.95);scene.add(ht)}
+ box(.38,.5,.36,lam({map:T.cab}),16.06,.25,1.82);box(.17,.035,.24,lam({color:0x6a2a3a}),16.06,.52,1.82,{cast:false});box(.01,.07,.02,lam({color:0xd8b060}),16.03,.56,1.75,{cast:false});
+ {const ht=new THREE.Mesh(new THREE.TorusGeometry(.025,.006,5,10),lam({color:0x222222}));ht.rotation.x=-Math.PI/2;ht.position.set(16.15,.51,1.92);scene.add(ht)}
  // his nightstand: the clock, a glass, an ashtray, his phone charger
- box(.5,.55,.42,lam({map:T.cab}),18.25,.275,1.85);
- box(.18,.09,.08,lam({color:0x111111}),18.2,.6,1.9);plane(.15,.07,new THREE.MeshBasicMaterial({map:T.clock}),18.2,.6,1.941);
- {const gl=new THREE.Mesh(new THREE.CylinderGeometry(.035,.03,.08,10),new THREE.MeshLambertMaterial({color:0x8a6a40}));gl.position.set(18.38,.59,1.78);gl.castShadow=true;scene.add(gl)}
- {const at=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.025,12),lam({color:0x5a5a5e}));at.position.set(18.1,.565,1.72);scene.add(at)}
+ box(.38,.5,.36,lam({map:T.cab}),17.95,.25,1.82);
+ box(.18,.09,.08,lam({color:0x111111}),17.93,.55,1.88);plane(.15,.07,new THREE.MeshBasicMaterial({map:T.clock}),17.93,.55,1.921);
+ {const gl=new THREE.Mesh(new THREE.CylinderGeometry(.035,.03,.08,10),new THREE.MeshLambertMaterial({color:0x8a6a40}));gl.position.set(18.07,.54,1.74);gl.castShadow=true;scene.add(gl)}
+ {const at=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.025,12),lam({color:0x5a5a5e}));at.position.set(17.83,.515,1.7);scene.add(at)}
  // dresser on the right wall with her things still on it, a mirror above
- box(.5,.85,1.1,lam({map:T.cab}),18.45,.425,3.6);
- for(const[z,c]of[[3.25,0xd8a0b0],[3.35,0xb0d0e0],[3.42,0xe8d8a0]]){const pb=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.1,8),lam({color:c,emissive:0x101010}));pb.position.set(18.45,.9,z);scene.add(pb)}
+ box(.42,.85,1.0,lam({map:T.cab}),18.49,.425,3.6);
+ for(const[z,c]of[[3.25,0xd8a0b0],[3.35,0xb0d0e0],[3.42,0xe8d8a0]]){const pb=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.1,8),lam({color:c,emissive:0x101010}));pb.position.set(18.49,.9,z);scene.add(pb)}
  box(.02,.75,.6,lam({color:0x8a9098,emissive:0x111418}),18.69,1.45,3.6);
  // a chair buried in his work clothes; a laundry pile on the floor
- box(.42,.05,.42,lam({map:T.cab}),15.9,.45,4.1);box(.42,.5,.05,lam({map:T.cab}),15.9,.72,3.9);for(const[a,b]of[[15.72,3.92],[16.08,3.92],[15.72,4.28],[16.08,4.28]])box(.04,.45,.04,mDark,a,.225,b);
- const jk=box(.4,.18,.36,lam({color:0x2f3640}),15.9,.56,4.08);jk.rotation.y=.3;box(.06,.04,.3,lam({color:0xd8c050,emissive:0x302808}),15.9,.66,4.08);// hi-vis stripe
+ box(.42,.05,.42,lam({map:T.cab}),18.4,.45,4.62);box(.05,.5,.42,lam({map:T.cab}),18.6,.72,4.62);for(const[a,b]of[[18.22,4.44],[18.58,4.44],[18.22,4.8],[18.58,4.8]])box(.04,.45,.04,mDark,a,.225,b);
+ const jk=box(.36,.18,.4,lam({color:0x2f3640}),18.4,.56,4.6);jk.rotation.y=.3;box(.3,.04,.06,lam({color:0xd8c050,emissive:0x302808}),18.4,.66,4.6);// hi-vis stripe
  for(const[x,z,c]of[[16.7,4.4,0x4a4a52],[16.85,4.55,0x2a3550],[16.6,4.6,0x6a6058]]){const l=box(.36,.06,.28,lam({color:c}),x,.03,z,{cast:false});l.rotation.y=x*3}
  // the closet: door half open, her dresses still hanging
  box(.05,2.0,.85,lam({map:T.door}),15.6,1.0,3.1);
  for(let i=0;i<5;i++)box(.04,.9,.32,lam({color:[0x6a2a3a,0x2a4a6a,0xb08a6a,0x3a3a3a,0x7a6a8a][i]}),15.62+i*.06,1.35,2.75+i*.02,{cast:false});
  for(let i=before;i<scene.children.length;i++)scene.children[i].userData.mroom=true}
-const coleLamp=new THREE.PointLight(0x8aa0c8,.9,4.2,1.5);coleLamp.position.set(17.1,1.6,2.2);scene.add(coleLamp);
-const clockGlow=new THREE.PointLight(0xff3020,.25,1.2,2);clockGlow.position.set(18.2,.7,2.0);scene.add(clockGlow);
+const coleLamp=new THREE.PointLight(0x9a86ff,1.1,4.4,1.5);coleLamp.position.set(17.1,1.7,2.0);scene.add(coleLamp);
+const clockGlow=new THREE.PointLight(0xff3020,.25,1.2,2);clockGlow.position.set(17.93,.65,2.0);scene.add(clockGlow);
 const kidNight=new THREE.PointLight(0xffb878,1.6,3.6,1.4);kidNight.position.set(13.5,.7,1.9);scene.add(kidNight);
 const kidGreen=new THREE.SpotLight(0x5aff8c,0,10,.5,.5,1);kidGreen.position.set(14.05,4,-2.5);kidGreen.target.position.set(13.2,0,2.6);kidGreen.castShadow=true;kidGreen.shadow.mapSize.set(512,512);scene.add(kidGreen,kidGreen.target);
 
@@ -507,7 +516,7 @@ function dust(dt){for(let i=0;i<DN;i++){const v=dvel[i];v[3]+=dt*.4;dpos[i*3]+=(
  g.setIndex([0,1,5,0,5,4, 1,2,6,1,6,5, 3,0,4,3,4,7, 2,3,7,2,7,6]);scene.add(new THREE.Mesh(g,beamM))}
 
 // ---------- things you can look at glow softly, only when he's close and only until he's looked ----------
-const GLOWPOS={mayabed:[12.85,.85,2.4],drawing:[15.05,.75,3.0],bills:[6.6,.86,3.9],coffee:[6.35,1.15,.34],photo:[.52,.82,3.95],door:[9.48,1.2,2.4],tv:[4.1,1.15,.45],pizza:[2.62,.62,2.72],herside:[16.62,.7,1.92],clock:[18.2,.75,1.9],closet:[15.65,1.4,2.85],maya:[13.8,1.1,5.22]};
+const GLOWPOS={mayabed:[12.85,.85,2.4],drawing:[15.05,.75,3.0],bills:[6.6,.86,3.9],coffee:[6.35,1.15,.34],photo:[.52,.82,3.95],door:[9.48,1.2,2.4],tv:[4.1,1.15,.45],pizza:[2.62,.62,2.72],herside:[16.7,.7,1.92],clock:[17.95,.75,1.9],closet:[15.65,1.4,2.85],maya:[13.8,1.1,5.22]};
 const glowTex=ctex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,236,200,1)');gr.addColorStop(.35,'rgba(255,210,150,.45)');gr.addColorStop(1,'rgba(255,200,140,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
 for(const s of SPOTS){const p=GLOWPOS[s.id];if(!p)continue;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sp.position.set(...p);sp.scale.setScalar(.7);scene.add(sp);
  const pl=new THREE.PointLight(0xffd8a8,0,1.6,1.5);pl.position.set(p[0],p[1]+.25,p[2]+.15);scene.add(pl);s.glow={sp,pl,v:0}}
@@ -577,7 +586,9 @@ async function hallBeat(){flags.hall=true;await wait(2600);
  A.em.hum.duck=0;musVol(0,.3);ambVol(.35,.4);await wait(2300);play('a/rattle.mp3',{x:955,y:210,vol:1.1,verb:.25});await wait(3800);
  play('heart.mp3',{vol:.5});ambVol(1,2);await wait(4000);A.em.hum.duck=1;musVol(.42,6)}
 // her door swings in. the green light outside her window is just fading
-async function openMayaDoor(){play('a/knob.mp3',{x:1380,y:500,vol:.7});await wait(500);flags.doorOpen=true;A.em.rain2.on=true;await wait(900)}
+async function openMayaDoor(){P.vx=P.vy=0;P.yaw=Math.atan2(1380-P.x,470-P.y);play('a/knob.mp3',{x:1380,y:500,vol:.7});await wait(450);flags.doorOpen=true;A.em.rain2.on=true;await wait(500);
+ // he steps through into her room, facing in
+ P.autoSpeed=.5;await new Promise(r=>{P.auto=[[1380,505],[1380,455]];P.autoDone=r});P.autoSpeed=0;P.vx=P.vy=0}
 // she's awake. the humming stops, she sits up and looks at him
 async function mayaTalk(){await wait(500);MY.target=1;await wait(1100);
  await say([['Cole',"Bug? What are you doing up?"],['Maya',"Daddy? Did you find the people in the car?"],['Cole',"Not yet. Lay back down."],['Maya',"Are you gonna sleep tonight?"],['Cole',"Yeah, bug. Close your eyes."]]);
@@ -667,7 +678,7 @@ for(const o of [quiltTop,mdoorHinge,C.root,MY.root])o.userData.dyn=true;
 // ---------- the Blender pass: rounded-off room with light bounce rendered ahead of time ----------
 // swaps in for the hand-built room once it loads; if it can't load, the hand-built room stays
 const MROOM=[];
-const LMK=0.03716740012168884*48;
+const LMK=0.03721019625663757*48;
 {scene.children.forEach(o=>{if(o.userData.mroom)MROOM.push(o)});MROOM.push(MY.root,quiltTop);
  const okStatic=o=>{if(o.userData.dyn)return false;let good=true,any=false;o.traverse(m=>{if(m.isMesh){any=true;if(!(m.material&&m.material.type==='MeshLambertMaterial'))good=false}if(m.isPoints||m.isSprite||m.isLight)good=false});return good&&any};
  const handBuilt=scene.children.filter(o=>(o.isMesh||o.isGroup)&&okStatic(o));
