@@ -4,7 +4,7 @@
 set -e
 S="$1"; D="$(dirname "$0")/public/oncall"
 [ -f "$S/game.js" ] || { echo "No game.js in '$S'"; exit 1; }
-cp "$S"/index.html "$S"/game.js "$S"/work.js "$S"/iso.js "$S"/held.js "$S"/level.js "$S"/body.js "$S"/gi.json "$S"/man.json "$S"/motion.json "$S"/vo.json "$S"/talks.json "$S"/gi_a.png "$S"/gi_b.png "$S"/*.webp "$S"/*.mp3 "$S"/*.mp4 "$D"/
+cp "$S"/index.html "$S"/game.js "$S"/work.js "$S"/iso.js "$S"/held.js "$S"/level.js "$S"/body.js "$S"/gi.json "$S"/man.json "$S"/motion.json "$S"/vo.json "$S"/talks.json "$S"/gi_a.png "$S"/gi_b.png "$S"/*.webp "$S"/*.mp3 "$D"/; cp "$S"/*.mp4 "$D"/ 2>/dev/null || true
 # the site serves its own copy of three.js
 sed -i 's#https://cdn.jsdelivr.net/npm/three@0.170.0/#/vendor/three/#g' "$D/index.html"
 # Browsers keep files for 4 hours. Stamp every code file with this build's id so players never get a mix of old and new.
