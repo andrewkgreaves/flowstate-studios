@@ -436,7 +436,7 @@ const sfxF={groan:['z_groan1','z_groan2','z_groan3'],snarl:['z_snarl1','z_snarl2
 for(const k in sfxF)for(const f of sfxF[k])rawA[f]=fetch(f+'.mp3').then(r=>r.arrayBuffer()).catch(()=>null);
 async function decodeAll(){if(voDone||!A)return;voDone=true;await voP;const one=async f=>{try{const b=await rawA[f];if(b)VOB[f]=await A.decodeAudioData(b.slice(0))}catch(e){}};
  // the opening lines first, then everything else side by side
- await one('vo_disp');await one('vo_cal3');await Promise.all(Object.keys(rawA).filter(f=>!VOB[f]).map(one));for(const k in sfxF)SFX[k]=sfxF[k].map(f=>VOB[f]).filter(Boolean)}
+ await one('vo_ocal');await one('vo_odisp');await one('vo_disp');await one('vo_cal3');await Promise.all(Object.keys(rawA).filter(f=>!VOB[f]).map(one));for(const k in sfxF)SFX[k]=sfxF[k].map(f=>VOB[f]).filter(Boolean)}
 function playBuf(buf,v,p=0,o={}){if(!A||!buf)return null;const s=A.createBufferSource(),g=A.createGain(),pn=A.createStereoPanner?A.createStereoPanner():null;s.buffer=buf;s.playbackRate.value=o.rate||1;g.gain.value=v;let n=s;if(o.lp){const f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;n.connect(f);n=f}if(o.radio){const h=A.createBiquadFilter(),l=A.createBiquadFilter(),d=A.createWaveShaper(),c=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;c[i]=Math.tanh(x*o.radio)}d.curve=c;h.type='highpass';h.frequency.value=380;l.type='lowpass';l.frequency.value=3200;n.connect(h).connect(d).connect(l);n=l}n.connect(g);if(pn){pn.pan.value=clamp(p,-1,1);g.connect(pn).connect(out)}else g.connect(out);s.loop=!!o.loop;s.start(A.currentTime,o.off||0,o.loop?undefined:o.dur);return{s,g,pn}}
 function moan(v,p,mad){if(!A)return;const L=SFX[mad?'snarl':'groan'];if(!L||!L.length)return;const b=L[Math.floor(Math.random()*L.length)];playBuf(b,Math.min(1.2,v*1.3),p||0,{rate:.9+Math.random()*.18,lp:v<.3?900:0})}
 // you hear them before you see them: throat clicks, muffled when a wall is in the way
@@ -606,10 +606,10 @@ function flash(key,done){if(fbOn)return;fbOn=true;cutTalk();document.exitPointer
  const T=[];let t=0;cap.forEach((c,i)=>{const v=VO[c.t],d=v?v[2]-v[1]:c.t.length*.06,nx=cap[i+1]&&cap[i+1].pi===c.pi;T.push(t);t+=nx?LEAD*.3+d+.35:Math.max(3.1,LEAD+d+.75)});const end=t;const PS=[];cap.forEach((c,i)=>{if(PS[c.pi]==null)PS[c.pi]=T[i]});
  el.innerHTML=`<div class="stage"></div><b class="tag">${FBT[key]}</b><p></p><button type="button" class="skip">Skip</button>`;const st=el.firstChild,p=el.querySelector('p'),tag=el.querySelector('.tag');
  const im=FBI[key];for(const m of im){m.style.opacity=0;st.append(m)}
- const t0=gnow();let said=-1,cur=null,over=false;const hits=new Set();
+ let t0=gnow(),rdy=false;const tW=performance.now(),need=[...new Set(cap.map(c=>VO[c.t]&&VO[c.t][0]).filter(Boolean))];let said=-1,cur=null,over=false;const hits=new Set();
  tone(70,45,2.4,.35,'sine');hiss(180,1,1.6,.18,0,1,'lowpass');
  const fin=()=>{if(over)return;over=true;cur?.stop();el.hidden=true;el.onpointerdown=()=>{};fbEnd=null;fbOn=false;if(play&&!touch&&!wkOpen()&&!sheet)grab();done&&done()};
- const run=()=>{if(over)return;requestAnimationFrame(run);if(paused)return;const k=(gnow()-t0)/1000;if(k>=end+OUT){fin();return}
+ const run=()=>{if(over)return;requestAnimationFrame(run);if(paused)return;if(!rdy){if(!A||window.__fbfast||need.every(f=>VOB[f])||performance.now()-tW>6000)rdy=true;else{t0=gnow();return}}const k=(gnow()-t0)/1000;if(k>=end+OUT){fin();return}
   const W=st.clientWidth,H=st.clientHeight;
   for(let i=0;i<im.length;i++){const a=k-PS[i],e=(PS[i+1]??end+OUT)+FADE,L=e-PS[i];if(a<0||k>e){im[i].style.opacity=0;continue}
    im[i].style.opacity=clamp(a/(i?FADE:.9),0,1);const u=clamp(a/L,0,1),q=u*u*(3-2*u)*.6+u*.4,s=SHOT[key][i],z=lerp(s[2],s[5],q),w=W*z;let sx=0,sy=0;
