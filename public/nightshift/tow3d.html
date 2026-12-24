@@ -58,7 +58,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 {
 const $=id=>document.getElementById(id);
-const VO={"Cole|Barely. Whatcha got?": "vo/c_road_00.mp3", "Cole|Another one? That's three this week.": "vo/c_road_01.mp3", "Cole|Yeah. Copy.": "vo/c_road_02.mp3", "Cole|Hello?": "a/t_c08.mp3", "Cole|Keys are still in it. Heat's cranked all the way up.": "vo/c_road_04.mp3", "Cole|Nobody walks away from a running car out here. Not at two in the fucking morning.": "vo/c_road_05.mp3", "Cole|Engine's gotta be off before I tow it.": "vo/c_road_06.mp3", "Cole|Something's buzzing in the back seat.": "vo/c_road_07.mp3", "Cole|Engine's off. Still nobody.": "vo/c_road_08.mp3", "Cole|Can't tow it with the engine running. Gotta pull the keys first.": "vo/c_road_09.mp3", "Cole|Not hooking it up till I look around.": "vo/c_road_10.mp3", "Dispatch|Unit 7, you awake out there?": "vo/disp_00.mp3", "Dispatch|Abandoned car, Route 9 access road, under the overpass. Doors open, engine running.": "vo/disp_01.mp3", "Dispatch|Four. Hook it and bring it in. And Cole...": "vo/disp_02.mp3", "Dispatch|Don't hang around out there.": "vo/disp_03.mp3", "Cole|Doors wide open in this, and the seat's dry.": "a/t_c01.mp3", "Cole|Still buckled.": "a/t_c02.mp3", "Cole|Won't change.": "a/t_c03.mp3", "Cole|No fob. Shut it off without it, it locks up in park.": "a/t_c04.mp3", "Cole|Hey! Anybody out here?": "a/t_n15.mp3", "Cole|Christ.": "a/t_c06.mp3", "Cole|Got it.": "a/t_c07.mp3", "Cole|Okay. Okay.": "a/t_c09.mp3", "Cole|My name's Cole. I'm a tow driver. I'm at your wife's car right now.": "a/t_c10.mp3", "Cole|She's not here. Nobody's here.": "a/t_c11.mp3", "Cole|Stay by your phone. The sheriff's gonna call you.": "a/t_c12.mp3", "Cole|No.": "a/t_c13.mp3", "Cole|Yeah.": "a/t_c14.mp3", "Mike|Jen? Where are you? It's almost three. Is Lily with you?": "a/t_mike1.mp3", "Mike|Put her on.": "a/t_mike2.mp3", "Mike|What the fuck do you mean nobody? Where's Lily? She's seven. She's seven years old.": "a/t_mike3.mp3", "Dispatch|Seven, sheriff's ten out. You see anything out there?": "a/t_darl1.mp3", "Dispatch|Okay. Bring it in, then go home, hon.": "a/t_darl2.mp3", "Dispatch|Seven, you on scene?": "a/t_d01.mp3", "Dispatch|Sheriff's stuck at a pileup on Sixty. Half hour, maybe more.": "a/t_d02.mp3", "Dispatch|Don't touch shit you don't have to. Hook it and get the hell out of there.": "a/t_d03.mp3", "Cole|Yeah, I'm here. Where the hell's the sheriff?": "a/t_n01.mp3", "Cole|So I'm out here by my fuckin' self. Great.": "a/t_n02.mp3", "Cole|Yeah, yeah.": "a/t_n03.mp3", "Cole|Engine's running. No fob.": "a/t_n04.mp3", "Cole|Can't drop it out of park without the goddamn fob.": "a/t_n05.mp3", "Cole|She took the keys with her? Out here?": "a/t_n06.mp3", "Cole|Doors wide open, and the seat's bone dry.": "a/t_n07.mp3", "Cole|Straps are still buckled.": "a/t_n08.mp3", "Cole|So how the fuck did the kid get out?": "a/t_n09.mp3", "Cole|Stuck on static. Won't fuckin' change.": "a/t_n10.mp3", "Cole|Footprints.": "a/t_n11.mp3", "Cole|Two sets. One of 'em's a kid.": "a/t_n12.mp3", "Cole|What the fuck are you doing out here, lady?": "a/t_n13.mp3", "Cole|Little girl's hair clip.": "a/t_n14.mp3", "Cole|Kid's shoe. Still blinking.": "a/t_n16.mp3", "Cole|Jesus fucking Christ.": "a/t_n17.mp3", "Cole|There's the fob. Just lying in the mud.": "a/t_n18.mp3", "Cole|Where the fuck did you go?": "a/t_n19.mp3", "Cole|Tracks just stop.": "a/t_n20.mp3"};const PIC={Cole:'cole.jpg',Dispatch:'darlene.jpg',Mike:'phone_mike.jpg'};
+const VO={"Cole|Barely. Whatcha got?": "vo/c_road_00.mp3", "Cole|Another one? That's three this week.": "vo/c_road_01.mp3", "Cole|Yeah. Copy.": "vo/c_road_02.mp3", "Cole|Hello?": "a/t_e02.mp3", "Cole|Keys are still in it. Heat's cranked all the way up.": "vo/c_road_04.mp3", "Cole|Nobody walks away from a running car out here. Not at two in the fucking morning.": "vo/c_road_05.mp3", "Cole|Engine's gotta be off before I tow it.": "vo/c_road_06.mp3", "Cole|Something's buzzing in the back seat.": "vo/c_road_07.mp3", "Cole|Engine's off. Still nobody.": "vo/c_road_08.mp3", "Cole|Can't tow it with the engine running. Gotta pull the keys first.": "vo/c_road_09.mp3", "Cole|Not hooking it up till I look around.": "vo/c_road_10.mp3", "Dispatch|Unit 7, you awake out there?": "vo/disp_00.mp3", "Dispatch|Abandoned car, Route 9 access road, under the overpass. Doors open, engine running.": "vo/disp_01.mp3", "Dispatch|Four. Hook it and bring it in. And Cole...": "vo/disp_02.mp3", "Dispatch|Don't hang around out there.": "vo/disp_03.mp3", "Cole|Doors wide open in this, and the seat's dry.": "a/t_c01.mp3", "Cole|Still buckled.": "a/t_c02.mp3", "Cole|Won't change.": "a/t_c03.mp3", "Cole|No fob. Shut it off without it, it locks up in park.": "a/t_c04.mp3", "Cole|Hey! Anybody out here?": "a/t_n15.mp3", "Cole|Christ.": "a/t_c06.mp3", "Cole|Got it.": "a/t_c07.mp3", "Cole|Okay. Okay.": "a/t_c09.mp3", "Cole|My name's Cole. I'm a tow driver. I'm at your wife's car right now.": "a/t_c10.mp3", "Cole|She's not here. Nobody's here.": "a/t_c11.mp3", "Cole|Stay by your phone. The sheriff's gonna call you.": "a/t_c12.mp3", "Cole|No.": "a/t_c13.mp3", "Cole|Yeah.": "a/t_c14.mp3", "Mike|Jen? Where are you? It's almost three. Is Lily with you?": "a/t_mike1.mp3", "Mike|Put her on.": "a/t_mike2.mp3", "Mike|What the fuck do you mean nobody? Where's Lily? She's seven. She's seven years old.": "a/t_mike3.mp3", "Dispatch|Seven, sheriff's ten out. You see anything out there?": "a/t_darl1.mp3", "Dispatch|Okay. Bring it in, then go home, hon.": "a/t_darl2.mp3", "Dispatch|Seven, you on scene?": "a/t_d01.mp3", "Dispatch|Sheriff's stuck at a pileup on Sixty. Half hour, maybe more.": "a/t_d02.mp3", "Dispatch|Don't touch shit you don't have to. Hook it and get the hell out of there.": "a/t_d03.mp3", "Cole|Yeah, I'm here. Where the hell's the sheriff?": "a/t_n01.mp3", "Cole|So I'm out here by my fuckin' self. Great.": "a/t_n02.mp3", "Cole|Yeah, yeah.": "a/t_n03.mp3", "Cole|Engine's running. No fob.": "a/t_n04.mp3", "Cole|Can't drop it out of park without the goddamn fob.": "a/t_n05.mp3", "Cole|She took the keys with her? Out here?": "a/t_n06.mp3", "Cole|Doors wide open, and the seat's bone dry.": "a/t_n07.mp3", "Cole|Straps are still buckled.": "a/t_n08.mp3", "Cole|So how the fuck did the kid get out?": "a/t_n09.mp3", "Cole|Stuck on static. Won't fuckin' change.": "a/t_n10.mp3", "Cole|Footprints.": "a/t_n11.mp3", "Cole|Two sets. One of 'em's a kid.": "a/t_n12.mp3", "Cole|What the fuck are you doing out here, lady?": "a/t_n13.mp3", "Cole|Little girl's hair clip.": "a/t_n14.mp3", "Cole|Kid's shoe. Still blinking.": "a/t_n16.mp3", "Cole|Jesus fucking Christ.": "a/t_n17.mp3", "Cole|There's the fob. Just lying in the mud.": "a/t_n18.mp3", "Cole|Where the fuck did you go?": "a/t_n19.mp3", "Cole|Tracks just stop.": "a/t_n20.mp3", "Cole|Where the hell'd they go?": "a/t_e01.mp3", "Cole|Why'd it get so quiet?": "a/t_e03.mp3", "Cole|Nobody walks out into a field and just stops.": "a/t_e04.mp3", "Cole|Nope. I'm going back to the truck.": "a/t_e05.mp3", "Cole|Don't turn around. Just don't turn around.": "a/t_e06.mp3"};const PIC={Cole:'cole.jpg',Dispatch:'darlene.jpg',Mike:'phone_mike.jpg'};
 // ---------- units: game logic in centimetres (P.x along the road, P.y: negative is out into the field); 3D in metres ----------
 const M=v=>v/100;
 // ---------- the place: Route 9 access road under the overpass ----------
@@ -77,14 +77,13 @@ const P={x:1160,y:215,vx:0,vy:0,yaw:Math.PI/2,ph:0,walk:0,moving:false};
 let walkTalk=false,busy=true,ctl=false,time=0,flags={},goalTxt='';
 const inHall=()=>false;
 const SPOTS=[
- {id:'phone',x:1910,y:150,r:85,label:'ANSWER',need:()=>flags.ringing},
- {id:'hook',x:1720,y:175,r:100,label:'HOOK UP',need:()=>flags.called&&!flags.hooked},
- {id:'dash',x:1900,y:150,r:70,label:'LOOK',need:()=>!flags.ringing},
- {id:'seat',x:2055,y:150,r:70,label:'LOOK'},
- {id:'radio',x:1900,y:-120,r:70,label:'LOOK'},
- {id:'carseat',x:2055,y:-120,r:70,label:'LOOK'},
+ {id:'phone',x:1905,y:160,r:140,label:'ANSWER',need:()=>flags.ringing},
+ {id:'hook',x:1755,y:170,r:150,label:'HOOK UP',need:()=>flags.called&&!flags.hooked},
+ {id:'dash',x:1900,y:150,r:70,label:'LOOK',need:()=>!flags.ringing&&!flags.called},
+ {id:'seat',x:2055,y:150,r:70,label:'LOOK',need:()=>!flags.ringing&&!flags.called},
+ {id:'radio',x:1900,y:-120,r:70,label:'LOOK',need:()=>!flags.ringing&&!flags.called},
+ {id:'carseat',x:2055,y:-120,r:70,label:'LOOK',need:()=>!flags.ringing&&!flags.called},
  {id:'clip',x:2112,y:-505,r:72,label:'LOOK'},
- {id:'shoe',x:2220,y:-860,r:75,label:'LOOK'},
  {id:'fob',x:2312,y:-1318,r:72,label:'PICK UP',need:()=>!flags.fob}];
 // ---------- audio ----------
 let A=null;const BUF={};
@@ -240,7 +239,7 @@ grassM.onBeforeCompile=s=>{s.uniforms.gtime={value:0};grassM.userData.sh=s;s.ver
  gg.setAttribute('position',new THREE.Float32BufferAttribute(q,3));gg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));gg.setIndex(idx);gg.computeVertexNormals();
  const N=7200;const inst=new THREE.InstancedMesh(gg,grassM,N);const mm=new THREE.Matrix4(),qq=new THREE.Quaternion();let n=0;
  for(let i=0;i<N*3&&n<N;i++){const x=rnd(700,3350),y=rnd(-1750,-130);const dt=distToTrail(x,y);if(dt<62&&y<-140)continue;if(dt<120&&Math.random()<.65)continue;if(y>-1480||x<1700||x>2200||Math.random()<1){}
-  const h=rnd(.45,.95)*(dt<140?.55:1),s=rnd(.5,.9);qq.setFromAxisAngle(new THREE.Vector3(0,1,0),rnd(0,6.3));mm.compose(new THREE.Vector3(M(x),0,M(y)),qq,new THREE.Vector3(s,h,s));inst.setMatrixAt(n++,mm)}
+  const de=Math.hypot(x-END[0],y-END[1]);if(de<240&&Math.random()<.55)continue;const h=rnd(.45,.95)*(dt<140?.55:1)*(de<260?.6:1),s=rnd(.5,.9);qq.setFromAxisAngle(new THREE.Vector3(0,1,0),rnd(0,6.3));mm.compose(new THREE.Vector3(M(x),0,M(y)),qq,new THREE.Vector3(s,h,s));inst.setMatrixAt(n++,mm)}
  inst.count=n;inst.receiveShadow=true;scene.add(inst)}
 // ---------- footprints in the mud ----------
 T.boot=ctex(32,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='rgba(255,255,255,1)';g.beginPath();g.ellipse(16,18,10,15,0,0,7);g.fill();g.beginPath();g.ellipse(16,50,8,11,0,0,7);g.fill()});
@@ -250,9 +249,10 @@ function trailAt(t){const segs=[];let tot=0;for(let i=0;i<TRAIL.length-1;i++){co
  for(const[who,off,stride,len,wid]of[['mom',-20,62,.32,.13],['kid',20,40,.22,.095]]){let k=0;for(let d=10;d<tot-4;d+=stride/2,k++){const[x,y,a]=trailAt(d/tot);const side=k%2?1:-1;const px=x+Math.cos(a)*(off+side*7),py=y-Math.sin(a)*(off+side*7);
   const p=plane(wid,len,printM,M(px),.012,M(py),-Math.PI/2);p.rotation.z=a+Math.PI;}}}
 // ---------- the things they dropped ----------
+const clipGlint=new THREE.Sprite(new THREE.SpriteMaterial({color:0xffd0e8,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false,map:(()=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');const r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)})()}));clipGlint.scale.set(.35,.35,1);clipGlint.position.set(M(2112),.1,M(-505));scene.add(clipGlint);
 const clip=new THREE.Group();clip.position.set(M(2112),.03,M(-505));clip.rotation.y=.7;scene.add(clip);
 {const pk=lam({color:0xff6fb4,emissive:0x40102a});for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.CircleGeometry(.03,8),pk);w.rotation.x=-Math.PI/2;w.position.set(s*.025,0,0);w.scale.set(1,1.4,1);clip.add(w)}const b=new THREE.Mesh(new THREE.BoxGeometry(.012,.012,.05),lam({color:0xd84a90}));clip.add(b)}
-const shoe=new THREE.Group();shoe.position.set(M(2220),.04,M(-862));shoe.rotation.set(0,1.9,.5);shoe.scale.setScalar(1.3);scene.add(shoe);
+const shoe=new THREE.Group();shoe.position.set(M(2220),.04,M(-862));shoe.rotation.set(0,1.9,.5);shoe.scale.setScalar(1.3);shoe.visible=false;scene.add(shoe);
 const shoeSole=lam({color:0x330404,emissive:0xff1010,emissiveIntensity:0});
 {const up=new THREE.Mesh(new THREE.BoxGeometry(.075,.06,.17),lam({color:0xe8b8d0}));up.position.y=.04;shoe.add(up);const toe=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),lam({color:0xe8b8d0}));toe.position.set(0,.035,.07);toe.scale.set(.95,.8,.9);shoe.add(toe);
  const sole=new THREE.Mesh(new THREE.BoxGeometry(.08,.02,.18),shoeSole);sole.position.y=.008;shoe.add(sole)}
@@ -264,6 +264,10 @@ const SUV=new THREE.Group();SUV.position.set(M(SUVX),0,M(SUVY));SUV.rotation.y=M
 // the truck is already backed up to the front of the SUV, ready to hook
 const TRUCK=new THREE.Group();TRUCK.position.set(M(SUVX)-2.28-3.85-.35,0,M(SUVY));TRUCK.rotation.y=Math.PI;scene.add(TRUCK);
 const DOORS=[];
+const phoneScr=new THREE.MeshBasicMaterial({color:0x101418});
+const phoneM=new THREE.Group();{const b=new THREE.Mesh(new THREE.BoxGeometry(.08,.012,.16),lam({color:0x0c0c0e}));phoneM.add(b);const sc=new THREE.Mesh(new THREE.PlaneGeometry(.07,.145),phoneScr);sc.rotation.x=-Math.PI/2;sc.position.y=.007;phoneM.add(sc)}
+phoneM.position.set(M(1905),.62,M(62));phoneM.rotation.y=.4;scene.add(phoneM);
+const phoneL=new THREE.PointLight(0xbfd8ff,0,1.6,2);phoneL.position.set(M(1905),.75,M(62));scene.add(phoneL);
 const glassM=lamS({color:0x05070a,roughness:.08,metalness:.4,transparent:true,opacity:.82});
 const headM=new THREE.MeshBasicMaterial({color:0xfff2d0}),tailM=lam({color:0x500404,emissive:0xff1a1a,emissiveIntensity:.9}),amberM=lam({color:0x553000,emissive:0xff8a10,emissiveIntensity:0});
 function carMat(n,old){switch(n){case'suvpaint':return lamS({color:0x48505c,roughness:.3,metalness:.55});case'truckpaint':return lamS({color:0xc8c8c4,roughness:.35,metalness:.3});case'stripe':return lam({color:0x8a1010});
@@ -283,7 +287,7 @@ const suvHead=new THREE.SpotLight(0xfff0d0,30,22,.42,.55,1.3);suvHead.position.s
 const dome=new THREE.PointLight(0xffe0b0,.45,2.6,1.8);dome.position.set(-.2,1.45,0);SUV.add(dome);
 const truckHead=new THREE.SpotLight(0xfff4e0,40,16,.48,.55,1.2);truckHead.position.set(3.1,1.1,0);truckHead.target.position.set(9,0,0);TRUCK.add(truckHead,truckHead.target);
 // rear work lights on the back of the truck, flooding the SUV's front end
-const work=new THREE.SpotLight(0xfff6e8,26,10,.7,.6,1.3);work.position.set(-3.6,2.2,0);work.target.position.set(-7,0,0);TRUCK.add(work,work.target);work.castShadow=true;work.shadow.mapSize.set(512,512);
+const work=new THREE.SpotLight(0xfff6e8,16,10,.7,.6,1.3);work.position.set(-3.6,2.2,0);work.target.position.set(-7,0,0);TRUCK.add(work,work.target);work.castShadow=true;work.shadow.mapSize.set(512,512);
 const amberA=new THREE.PointLight(0xff8a10,0,7,1.6),amberB=new THREE.PointLight(0xff8a10,0,7,1.6);amberA.position.set(.55,2.5,-.6);amberB.position.set(.55,2.5,.6);TRUCK.add(amberA,amberB);
 // ---------- Cole's flashlight ----------
 const torch=new THREE.Group();
@@ -363,7 +367,7 @@ const rainL=new THREE.LineSegments(rgeo,new THREE.LineBasicMaterial({color:0x8a9
 const rd=[];for(let i=0;i<RN;i++)rd.push([rnd(-9,9),rnd(0,9),rnd(-9,7)]);
 function rain(dt){const cx=CAMT.x,cz=CAMT.z;for(let i=0;i<RN;i++){const d=rd[i];d[1]-=dt*16;if(d[1]<0){d[1]+=9;d[0]=rnd(-9,9);d[2]=rnd(-9,7)}const x=cx+d[0],y=d[1],z=cz+d[2];rpos.set([x,y,z,x-.015,y+.22,z],i*6)}rgeo.attributes.position.needsUpdate=true;rainL.material.opacity=.13*AMB.rain;rainL.visible=AMB.rain>.02}
 // ---------- glow on the things to look at ----------
-const GLOWPOS={dash:[M(1890),1.0,M(60)],phone:[M(1910),.95,M(100)],radio:[M(1900),1.0,M(-40)],seat:[M(2055),.85,M(100)],carseat:[M(2055),1.0,M(-40)],clip:[M(2112),.12,M(-505)],shoe:[M(2220),.12,M(-862)],fob:[M(2312),.12,M(-1320)],hook:[M(1720),.6,M(110)]};
+const GLOWPOS={dash:[M(1890),1.0,M(60)],phone:[M(1905),.9,M(70)],radio:[M(1900),1.0,M(-40)],seat:[M(2055),.85,M(100)],carseat:[M(2055),1.0,M(-40)],clip:[M(2112),.12,M(-505)],fob:[M(2312),.12,M(-1320)],hook:[M(1755),.7,M(100)]};
 const glowTex=ctex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,236,200,1)');gr.addColorStop(.35,'rgba(255,210,150,.45)');gr.addColorStop(1,'rgba(255,200,140,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
 for(const s of SPOTS){const p=GLOWPOS[s.id];if(!p)continue;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sp.position.set(...p);sp.scale.setScalar(.7);scene.add(sp);
  const pl=new THREE.PointLight(0xffd8a8,0,1.6,1.5);pl.position.set(p[0],p[1]+.25,p[2]+.15);scene.add(pl);s.glow={sp,pl,v:0}}
@@ -376,11 +380,20 @@ function camUpdate(dt,snap){const tx=M(P.x),tz=M(P.y)-.4;const k=snap?1:Math.min
 
 OFF.set(0,8.2,6.6);
 // ---------- loop ----------
-let near=null,last=performance.now(),nextPass=20;
+let near=null,last=performance.now(),nextPass=20,nextCar=6;
+// cars crossing the overpass now and then: headlights sweep along the deck, a whoosh overhead
+const CARS=[];const carBody=lam({color:0x141518}),carHead=lam({color:0xffffff,emissive:0xfff4dc,emissiveIntensity:3}),carTail=lam({color:0x400000,emissive:0xff1a10,emissiveIntensity:2.2});
+function spawnCar(){const dir=Math.random()<.5?1:-1;const g=new THREE.Group();const lane=dir>0?3.0:4.8;g.position.set(lane,7.48,dir>0?-21:17);
+ const b=new THREE.Mesh(new THREE.BoxGeometry(1.75,.55,4.2),carBody);b.position.y=.4;g.add(b);
+ for(const sx of[-.6,.6]){const h=new THREE.Mesh(new THREE.BoxGeometry(.28,.12,.05),carHead);h.position.set(sx,.42,dir*2.11);g.add(h);const t=new THREE.Mesh(new THREE.BoxGeometry(.3,.1,.05),carTail);t.position.set(sx,.48,-dir*2.11);g.add(t)}
+ const hl=new THREE.SpotLight(0xfff2dc,30,22,.5,.6,1.3);hl.position.set(0,.5,dir*2.2);hl.target.position.set(0,-.4,dir*14);g.add(hl,hl.target);
+ scene.add(g);CARS.push({g,dir,v:rnd(16,22)});play('a/t_overpass.mp3',{x:390,y:-150,vol:.28,rate:1.45,off:rnd(0,2),dur:3.2,verb:.12})}
+function cars(dt){if(ctl&&time>nextCar&&AMB.deep<.3){nextCar=time+rnd(9,22);spawnCar()}
+ for(let i=CARS.length-1;i>=0;i--){const c=CARS[i];c.g.position.z+=c.dir*c.v*dt;if(Math.abs(c.g.position.z)>24){scene.remove(c.g);CARS.splice(i,1)}}}
 function ambience(dt){const d=Math.max(0,Math.min(1,(-P.y-600)/650));AMB.deep+=(d-AMB.deep)*Math.min(1,dt*1.5);AMB.rain=1-AMB.deep;
  if(!A||!A.em||!A.em.rain)return;A.em.rain.duck=Math.max(.001,AMB.rain*AMB.hushR);A.em.frogs.duck=Math.max(.001,(1-.55*AMB.deep)*AMB.hushF);
- // a low dread drone creeps in as the rain drains away, then cuts dead at the end of the tracks
- if(A.em.drone){const dg=flags.stopped?0:AMB.deep*.55;AMB.drone+=(dg-AMB.drone)*Math.min(1,dt*(flags.stopped?10:.8));A.em.drone.duck=Math.max(.001,AMB.drone)}}
+ // dead quiet out at the end; a low dread drone rides with him on the walk back
+ if(A.em.drone){const dg=flags.dread&&!flags.hooked?.6:0;AMB.drone+=(dg-AMB.drone)*Math.min(1,dt*.5);A.em.drone.duck=Math.max(.001,AMB.drone)}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
  let mx=0,my=0;if(ctl&&!busy&&(!q||walkTalk)){mx=(key.d||key.arrowright?1:0)-(key.a||key.arrowleft?1:0)+jx;my=(key.s||key.arrowdown?1:0)-(key.w||key.arrowup?1:0)+jy}
  if(P.auto&&P.auto.length){const [tx,ty]=P.auto[0],dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);
@@ -395,18 +408,22 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  const spd=Math.hypot(P.vx,P.vy);P.moving=spd>12;if(spd>8)P.yaw=Math.atan2(P.vx,P.vy);
  P.walk+=(Math.min(1,spd/120)-P.walk)*Math.min(1,dt*8);P.ph+=M(moved)/STRIDE*Math.PI*2;
  const hs=Math.floor((P.ph-Math.PI/2)/Math.PI);if(hs!==lastStepPh){lastStepPh=hs;if(P.walk>.35)step()}
- near=null;if(ctl&&!busy&&!q)for(const s of SPOTS){if(s.need&&!s.need())continue;if(Math.hypot(P.x-s.x,P.y-s.y)<s.r){near=s;break}}
+ near=null;if(ctl&&!busy&&(!q||walkTalk))for(const s of SPOTS){if(s.need&&!s.need())continue;if(Math.hypot(P.x-s.x,P.y-s.y)<s.r){near=s;break}}
  $('act').classList.toggle('on',!!near);if(near)$('act').textContent=near.label;
  if(ctl)beats();
  // the flashlight points where he faces, from his hand
  flash.intensity=L.flashOff?0:46*(1+(Math.random()<.003?-.4:0));
  // the truck's amber bar turns, the shoe blinks until it doesn't
  const ab=(Math.sin(time*7)>0);amberA.intensity=flags.hooked?0:(ab?3.2:0);amberB.intensity=flags.hooked?0:(ab?0:3.2);amberM.emissiveIntensity=flags.hooked?0:1.8;
- const blink=!flags.shoeDark&&(time%1.1)<.32;shoeSole.emissiveIntensity=blink?2.4:0;shoeL.intensity=blink?1.2:0;
+ shoeSole.emissiveIntensity=0;shoeL.intensity=0;
+ // her phone buzzing on the front seat
+ if(flags.ringing){const on=(time%1.6)<1.0;phoneScr.color.set(on?0xd8ecff:0x2a3440);phoneL.intensity=on?1.6:.3;phoneM.position.x=M(1905)+(on?(Math.random()-.5)*.008:0)}else{phoneScr.color.set(0x101418);phoneL.intensity=0}
+ // the hair clip catches a faint glint now and then, just enough to pull the eye out into the grass
+ clipGlint.material.opacity=flags.clip_seen?0:.16+.12*Math.max(0,Math.sin(time*1.3))**6;
  for(const d of DOORS){const t=flags.hooked?0:d.userData.open;d.rotation.y+=(t-d.rotation.y)*Math.min(1,dt*3)}
  dome.intensity=flags.hooked?0:.45;
  if(grassM.userData.sh)grassM.userData.sh.uniforms.gtime.value=time;
- ambience(dt);updEmitters(dt);glows(dt);poseCole(dt);holdLight();camUpdate(dt);rain(dt);grade.uniforms.time.value=time;composer.render()}
+ ambience(dt);cars(dt);updEmitters(dt);glows(dt);poseCole(dt);holdLight();camUpdate(dt);rain(dt);grade.uniforms.time.value=time;composer.render()}
 requestAnimationFrame(loop);
 // ---------- input ----------
 const key={};addEventListener('keydown',e=>{key[e.key.toLowerCase()]=true;if(e.key==='e'||e.key===' '||e.key==='Enter'){if(q)next();else act()}});addEventListener('keyup',e=>{key[e.key.toLowerCase()]=false});
@@ -418,8 +435,8 @@ $('act').addEventListener('pointerdown',e=>{e.stopPropagation();act()});
 
 
 // ---------- the call ----------
-async function act(){if(busy||q||!near)return;const id=near.id;const again=flags[id+'_seen'];flags[id+'_seen']=true;busy=true;P.moving=false;P.vx=P.vy=0;P.yaw=Math.atan2(near.x-P.x,near.y-P.y);
- const AGAIN={seat:"Doors wide open, and the seat's bone dry.",carseat:"Straps are still buckled.",radio:"Stuck on static. Won't fuckin' change.",dash:"Can't drop it out of park without the goddamn fob.",clip:"Little girl's hair clip.",shoe:"Kid's shoe. Still blinking."};
+async function act(){if(busy||!near)return;if(q){if(!walkTalk)return;skipSay();walkTalk=false}const id=near.id;const again=flags[id+'_seen'];flags[id+'_seen']=true;busy=true;P.moving=false;P.vx=P.vy=0;P.yaw=Math.atan2(near.x-P.x,near.y-P.y);
+ const AGAIN={seat:"Doors wide open, and the seat's bone dry.",carseat:"Straps are still buckled.",radio:"Stuck on static. Won't fuckin' change.",dash:"Can't drop it out of park without the goddamn fob.",clip:"Little girl's hair clip."};
  if(id==='phone'){await answer();busy=false;return}
  if(id==='hook'){await hookUp();return}
  if(again&&AGAIN[id]){await say([['Cole',AGAIN[id]]]);busy=false;return}
@@ -428,7 +445,6 @@ async function act(){if(busy||q||!near)return;const id=near.id;const again=flags
  else if(id==='radio'){play('a/click.mp3',{x:1900,y:40,vol:.4});await wait(500);play('a/click.mp3',{x:1900,y:40,vol:.4});await wait(400);await say([['Cole',"Stuck on static. Won't fuckin' change."]])}
  else if(id==='dash'){await dashLines()}
  else if(id==='clip'){closeUp('close_clip.jpg');await say([['Cole',"Little girl's hair clip."]]);closeUp(null);P.yaw=Math.PI;await wait(300);await say([['Cole',"Hey! Anybody out here?"]]);await wait(1600)}
- else if(id==='shoe'){await wait(300);closeUp('close_shoe.jpg');await say([['Cole',"Kid's shoe. Still blinking."],['Cole',"Jesus fucking Christ."]]);closeUp(null)}
  else if(id==='fob'){fob.visible=false;play('a/keys.mp3',{vol:.6});closeUp('close_fob.jpg');await say([['Cole',"There's the fob. Just lying in the mud."],['Cole',"Where the fuck did you go?"]]);closeUp(null);flags.fob=true;setGoal(flags.stopped?'Get back to the car':'')}
  busy=false}
 // a close-up of what he found fills the screen, with no face over it
@@ -441,13 +457,24 @@ function beats(){
  // partway up the trail he makes out the tracks
  if(!busy&&!q&&!flags.prints&&P.y<-260&&distToTrail(P.x,P.y)<160){flags.prints=true;walkTalk=true;say([['Cole',"Footprints."],['Cole',"Two sets. One of 'em's a kid."],['Cole',"What the fuck are you doing out here, lady?"]],true).then(()=>walkTalk=false)}
  // the footprints just stop
- if(!busy&&!q&&!flags.stopped&&Math.hypot(P.x-END[0],P.y-END[1])<62){flags.stopped=true;busy=true;stopBeat()}
- // walking back, the blinking shoe behind him goes dark
- if(flags.stopped&&!flags.shoeDark&&P.y>-640)flags.shoeDark=true;
+ if(!busy&&!q&&!flags.stopped&&Math.hypot(P.x-END[0],P.y-END[1])<75){flags.stopped=true;endBeat()}
+ // heading back: the dread comes with him
+ if(flags.stopped&&flags.endDone&&!flags.dread&&P.y>END[1]+260){flags.dread=true;if(!q){walkTalk=true;say([['Cole',"Don't turn around. Just don't turn around."]],true).then(()=>walkTalk=false)}}
+ // the frogs only come back once he's nearly at the road
+ if(flags.dread&&!flags.frogsBack&&P.y>-300){flags.frogsBack=true;(async()=>{for(let i=1;i<=20;i++){AMB.hushF=Math.pow(i/20,2);await wait(300)}})()}
  // back at the car with the fob: her phone lights up
  if(flags.fob&&flags.stopped&&!flags.ringing&&!flags.called&&P.y>-260&&Math.hypot(P.x-SUVX,P.y-SUVY)<520){flags.ringing=true;A.em.ring.on=true;setGoal('')}
  // now and then a truck goes over the overpass
  if(time>nextPass&&!q&&AMB.deep<.2){nextPass=time+rnd(28,55);play('a/t_overpass.mp3',{x:390,y:-150,vol:.7,verb:.15})}}
+async function endBeat(){
+ // the frogs cut out all at once; with the rain already gone there's nothing left
+ AMB.hushF=0;AMB.hushR=0;await wait(2000);
+ walkTalk=true;
+ await say([['Cole',"Tracks just stop."],['Cole',"Where the hell'd they go?"]],true);await wait(2500);
+ await say([['Cole',"Hello?"]],true);await wait(3500);
+ await say([['Cole',"Why'd it get so quiet?"],['Cole',"Nobody walks out into a field and just stops."]],true);await wait(2200);
+ await say([['Cole',"Nope. I'm going back to the truck."]],true);
+ walkTalk=false;AMB.hushR=1;flags.endDone=true;setGoal(flags.fob?'Get back to the car':'Find the key fob')}
 async function stopBeat(){P.vx=P.vy=0;P.moving=false;await turnTo(Math.PI,.6);
  // everything out here goes quiet at once
  AMB.hushF=0;AMB.hushR=0;await wait(2200);
@@ -487,7 +514,7 @@ $('start').onclick=async()=>{initAudio();startMusicEls();$('title').style.displa
  $('skip').style.display='none';
  await fade(1,1400);big(null);A.em.cab.on=false;
  // the road: rain, the frogs out in the field, the car idling with its doors open
- emitter('rain','a/t_rain.wav',P.x,P.y,{base:0,floor:.22,range:9999});
+ emitter('rain','a/t_rain.wav',P.x,P.y,{base:0,floor:.12,range:9999});
  emitter('frogs','a/t_frogs.wav',2400,-1000,{base:.55,floor:.12,range:900,lpFar:2400});
  emitter('idle','a/t_idle.wav',SUVX,SUVY,{base:.6,range:420,lpFar:1500});
  emitter('radio','a/t_radio.wav',1950,40,{base:.35,range:160,lpFar:900});
