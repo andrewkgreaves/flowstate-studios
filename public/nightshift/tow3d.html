@@ -34,13 +34,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #skip{position:fixed;top:12px;right:16px;z-index:9999;pointer-events:auto;font-size:10px;letter-spacing:.24em;color:rgba(220,230,235,.45);border:1px solid rgba(220,230,235,.22);padding:5px 10px;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #skip:active{color:#fff}
 #run{position:fixed;right:40px;bottom:124px;width:58px;height:58px;border-radius:50%;border:2px solid rgba(220,230,235,.4);background:rgba(10,14,20,.45);color:rgba(220,230,235,.75);font-size:11px;font-weight:700;letter-spacing:.14em;display:none;align-items:center;justify-content:center;z-index:9998;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
+#look{position:fixed;left:12px;top:44px;z-index:9998;font-size:10px;letter-spacing:.2em;color:rgba(220,230,235,.5);border:1px solid rgba(220,230,235,.22);padding:5px 9px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
 #run.on{border-color:#6ad2e8;color:#fff;background:rgba(20,70,90,.6)}
 </style>
 <script type="importmap">{"imports":{"three":"./js/three.module.min.js","three/addons/":"./js/addons/"}}</script>
 </head><body>
 <canvas id="c"></canvas>
 <div id="ui">
- <div id="goal"></div><div id="skip">SKIP</div><div id="run">RUN</div><div id="sound">HEADPHONES</div>
+ <div id="goal"></div><div id="skip">SKIP</div><div id="run">RUN</div><div id="look">LOOK: NOW</div><div id="sound">HEADPHONES</div>
  <div id="stick"><div id="knob"></div></div>
  <div id="act">LOOK</div>
  <div id="big"><img id="bigimg" alt=""></div>
@@ -169,7 +170,7 @@ const AMB={rain:1,deep:0,hushF:1,hushR:1,drone:0};
 const cv=$('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
 R.setPixelRatio(1);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.7;
-const RES_H=288;
+const RES_H=288;let RES_HL=RES_H;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x020203);scene.fog=new THREE.Fog(0x04040a,11,34);
 const cam=new THREE.PerspectiveCamera(38,16/9,.1,60);
 // lamps and neon bleed, the shadows go teal and the lamplight goes amber, film grain on top
@@ -185,8 +186,26 @@ const composer=new EffectComposer(R);composer.setPixelRatio(1);
 composer.addPass(new RenderPass(scene,cam));
 const bloom=new UnrealBloomPass(new THREE.Vector2(512,288),.45,.4,.82);composer.addPass(bloom);
 const grade=new ShaderPass(GRADE);composer.addPass(grade);composer.addPass(new OutputPass());
-function resize(){const ar=innerWidth/innerHeight,w=Math.round(RES_H*ar);R.setSize(w,RES_H,false);composer.setSize(w,RES_H);cam.aspect=ar;cam.updateProjectionMatrix()}
+function resize(){const ar=innerWidth/innerHeight,w=Math.round(RES_HL*ar);R.setSize(w,RES_HL,false);composer.setSize(w,RES_HL);cam.aspect=ar;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
+// ---------- LOOK SWITCH: "Now" vs "E" (Night Shift palette + chunky pixels + dot-pattern shading) ----------
+const NSPAL=[[0,0,0],[8,7,16],[16,13,30],[27,20,46],[44,30,68],[66,46,92],[58,14,52],[120,28,98],[196,52,150],[246,110,196],
+ [8,34,48],[16,74,96],[34,128,150],[96,204,220],[80,36,12],[160,82,26],[232,146,52],[255,206,120],[96,92,104],[156,150,154],[226,218,204]];
+const PALFX={uniforms:{tDiffuse:{value:null},pal:{value:NSPAL.map(c=>new THREE.Vector3(c[0]/255,c[1]/255,c[2]/255))}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform sampler2D tDiffuse;uniform vec3 pal[21];varying vec2 vUv;
+ float bayer(vec2 p){int x=int(mod(p.x,4.)),y=int(mod(p.y,4.));int i=x+y*4;
+  float m[16];m[0]=0.;m[1]=8.;m[2]=2.;m[3]=10.;m[4]=12.;m[5]=4.;m[6]=14.;m[7]=6.;m[8]=3.;m[9]=11.;m[10]=1.;m[11]=9.;m[12]=15.;m[13]=7.;m[14]=13.;m[15]=5.;
+  float v=0.;for(int k=0;k<16;k++){if(k==i)v=m[k];}return v/16.-.47;}
+ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;c=clamp(c*1.35+.024,0.,1.);c=clamp(c+bayer(gl_FragCoord.xy)*.086,0.,1.);
+  vec3 best=pal[0];float bd=9.;for(int i=0;i<21;i++){vec3 d=c-pal[i];float e=dot(d,d);if(e<bd){bd=e;best=pal[i];}}
+  gl_FragColor=vec4(best,1.);}`};
+const palPass=new ShaderPass(PALFX);palPass.enabled=false;composer.addPass(palPass);
+const LOOK={e:false};
+function setLook(e){LOOK.e=e;palPass.enabled=e;RES_HL=e?196:RES_H;resize();try{localStorage.setItem('ns_look',e?'E':'now')}catch(_){}
+ const b=document.getElementById('look');if(b)b.textContent=e?'LOOK: E':'LOOK: NOW'}
+{const lb=document.getElementById('look');if(lb){document.body.appendChild(lb);lb.onpointerdown=e=>{e.stopPropagation();e.preventDefault();setLook(!LOOK.e)}}
+ let sv=null;try{sv=localStorage.getItem('ns_look')}catch(_){}if(sv==='E')setLook(true)}
 // ---------- textures, painted in code ----------
 function ctex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);
  t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapLinearFilter;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.colorSpace=THREE.SRGBColorSpace;t.c=c;t.g=g;return t}
@@ -573,7 +592,7 @@ $('start').onclick=async()=>{initAudio();startMusicEls();$('title').style.displa
 
 camUpdate(0,true);poseCole(0);holdLight();
 addEventListener('touchstart',()=>{if(A&&A.ctx.state!=='running')A.ctx.resume();},{passive:true});
-window.__APT={THREE,P,flags,L,AMB,RUN,go:(x,y)=>{P.x=x;P.y=y;camUpdate(0,true)},act:()=>{act()},next:()=>next(),near:()=>near&&near.id,busy:()=>busy,q:()=>!!q,cam,R,scene,SUV,TRUCK};
+window.__APT={THREE,P,flags,L,AMB,RUN,setLook,go:(x,y)=>{P.x=x;P.y=y;camUpdate(0,true)},act:()=>{act()},next:()=>next(),near:()=>near&&near.id,busy:()=>busy,q:()=>!!q,cam,R,scene,SUV,TRUCK};
 }
 
 </script>
