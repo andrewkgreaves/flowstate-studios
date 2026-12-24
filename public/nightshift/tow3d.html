@@ -69,15 +69,15 @@ const M=v=>v/100;
 const SUVX=2000,SUVY=20;
 const OBST=[{r:[SUVX-240,SUVY-108,SUVX+240,SUVY+108]},{r:[1050,-85,1745,125]},{c:[2250,-165,22]},{r:[800,-126,1860,-114]},{r:[2460,-126,3400,-114]},{r:[150,-900,640,1200]}];
 function inRect(x,y,r,p=0){return x>r[0]-p&&x<r[2]+p&&y>r[1]-p&&y<r[3]+p}
-function walkable(x,y){if(x<700||x>3300||y<-2250||y>1350)return false;
+function walkable(x,y){if(x<700||x>3300||y<-2450||y>1350)return false;
  for(const o of OBST){if(o.r&&inRect(x,y,o.r,22))return false;if(o.c&&Math.hypot(x-o.c[0],y-o.c[1])<o.c[2]+22)return false}
  return true}
 // the footprints: a woman and a little girl walking side by side, out from the car into the field, then nothing
-const TRAIL=[[1990,-90],[2040,-330],[2115,-570],[2195,-810],[2260,-1050],[2305,-1270],[2332,-1450]];
+const TRAIL=[[1990,-90],[2040,-330],[2115,-570],[2195,-810],[2260,-1050],[2305,-1270],[2332,-1450],[2362,-1640],[2388,-1820],[2400,-1980]];
 const END=TRAIL[TRAIL.length-1];
 // ---------- player ----------
 const P={x:1160,y:215,vx:0,vy:0,yaw:Math.PI/2,ph:0,walk:0,moving:false};
-const RUN={on:false};let walkTalk=false,busy=true,ctl=false,time=0,flags={},goalTxt='';
+const RUN={on:false,f:0};let walkTalk=false,busy=true,ctl=false,time=0,flags={},goalTxt='';
 const inHall=()=>false;
 const SPOTS=[
  {id:'phone',x:1905,y:160,r:140,label:'ANSWER',need:()=>flags.ringing},
@@ -87,7 +87,7 @@ const SPOTS=[
  {id:'radio',x:1900,y:-120,r:70,label:'LOOK',need:()=>!flags.ringing&&!flags.called},
  {id:'carseat',x:2055,y:-120,r:70,label:'LOOK',need:()=>!flags.ringing&&!flags.called},
  {id:'clip',x:2112,y:-505,r:72,label:'LOOK'},
- {id:'fob',x:2425,y:-1560,r:80,label:'PICK UP',need:()=>!flags.fob},
+ {id:'fob',x:2490,y:-2085,r:80,label:'PICK UP',need:()=>!flags.fob},
  {id:'flyer',x:1700,y:880,r:85,label:'LOOK'}];
 // ---------- audio ----------
 let A=null;const BUF={};
@@ -122,7 +122,7 @@ async function play(file,o={}){if(!A)return;const b=await loadBuf(file);if(!b)re
 let STEPS=null;
 function step(){if(!A||!STEPS)return;const surf=(P.y<-115||P.y>800)?'stepgrass':'stepgravel';const L=STEPS[surf];if(!L)return;
  let k;do{k=Math.floor(Math.random()*L.length)}while(L.length>1&&k===STEPS['_last'+surf]);STEPS['_last'+surf]=k;const [off,dur]=L[k];
- play('a/t_'+surf+'.mp3',{off,dur,vol:.55*(0.85+Math.random()*.3),rate:.94+Math.random()*.12,verb:.05,bus:A.sfx})}
+ const run=RUN.f>.5;play('a/t_'+surf+'.mp3',{off,dur:run?dur*.8:dur,vol:(run?.78:.55)*(0.85+Math.random()*.3),rate:(run?1.06:.94)+Math.random()*.12,verb:.05,bus:A.sfx})}
 // music bed
 let musSrc=null,dreadSrc=null,thG=null,drG=null,mixState='';
 // two layers under one music fader: the sad theme and a dread bed. The night moves from one to the other
@@ -259,9 +259,9 @@ const grassM=new THREE.MeshLambertMaterial({map:T.blade,alphaTest:.45,side:THREE
 grassM.onBeforeCompile=s=>{s.uniforms.gtime={value:0};grassM.userData.sh=s;s.vertexShader='uniform float gtime;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 wp=instanceMatrix*vec4(position,1.);float sw=uv.y*uv.y;transformed.x+=sin(gtime*1.7+wp.x*.7+wp.z*.4)*.06*sw;transformed.z+=cos(gtime*1.3+wp.x*.5)*.04*sw;')};
 {const gg=new THREE.BufferGeometry();const q=[];const uv=[];const idx=[];for(let k=0;k<2;k++){const a=k*Math.PI/2,c=Math.cos(a)*.5,s=Math.sin(a)*.5,b=q.length/3;q.push(-c,0,-s, c,0,s, c,1,s, -c,1,-s);uv.push(0,0,1,0,1,1,0,1);idx.push(b,b+1,b+2,b,b+2,b+3)}
  gg.setAttribute('position',new THREE.Float32BufferAttribute(q,3));gg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));gg.setIndex(idx);gg.computeVertexNormals();
- const N=9000;const inst=new THREE.InstancedMesh(gg,grassM,N);const mm=new THREE.Matrix4(),qq=new THREE.Quaternion();let n=0;
- for(let i=0;i<N*3&&n<N;i++){const x=rnd(700,3350),y=rnd(-2350,-130);const dt=distToTrail(x,y);if(dt<62&&y<-140)continue;if(dt<120&&Math.random()<.65)continue;if(y>-1480||x<1700||x>2200||Math.random()<1){}
-  const de=Math.hypot((x-2400)/1.1,y-1.0*(-1760));if(de<380&&Math.random()<.6)continue;const h=rnd(.45,.95)*(dt<140?.55:1)*(de<400?.55:1),s=rnd(.5,.9);qq.setFromAxisAngle(new THREE.Vector3(0,1,0),rnd(0,6.3));mm.compose(new THREE.Vector3(M(x),0,M(y)),qq,new THREE.Vector3(s,h,s));inst.setMatrixAt(n++,mm)}
+ const N=10500;const inst=new THREE.InstancedMesh(gg,grassM,N);const mm=new THREE.Matrix4(),qq=new THREE.Quaternion();let n=0;
+ for(let i=0;i<N*3&&n<N;i++){const x=rnd(700,3350),y=rnd(-2550,-130);const dt=distToTrail(x,y);if(dt<62&&y<-140)continue;if(dt<120&&Math.random()<.65)continue;if(y>-1480||x<1700||x>2200||Math.random()<1){}
+  const de=Math.hypot((x-2440)/1.1,y+2190);if(de<380&&Math.random()<.6)continue;const h=rnd(.45,.95)*(dt<140?.55:1)*(de<400?.55:1),s=rnd(.5,.9);qq.setFromAxisAngle(new THREE.Vector3(0,1,0),rnd(0,6.3));mm.compose(new THREE.Vector3(M(x),0,M(y)),qq,new THREE.Vector3(s,h,s));inst.setMatrixAt(n++,mm)}
  inst.count=n;inst.receiveShadow=true;scene.add(inst)}
 // ---------- across the road: the south shoulder and the ditch ----------
 {plane(56,.9,lamS({map:T.grav,roughness:.6}),16,.004,8.05,-Math.PI/2);
@@ -289,14 +289,21 @@ grassM.onBeforeCompile=s=>{s.uniforms.gtime={value:0};grassM.userData.sh=s;s.ver
 }
 // ---------- footprints in the mud ----------
 T.boot=ctex(32,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='rgba(255,255,255,1)';g.beginPath();g.ellipse(16,18,10,15,0,0,7);g.fill();g.beginPath();g.ellipse(16,50,8,11,0,0,7);g.fill()});
-const printM=lamS({color:0x0a0806,roughness:.03,metalness:.5,alphaMap:T.boot,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+const printM=lamS({color:0x07090c,roughness:.05,metalness:.2,alphaMap:T.boot,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
 function trailAt(t){const segs=[];let tot=0;for(let i=0;i<TRAIL.length-1;i++){const l=Math.hypot(TRAIL[i+1][0]-TRAIL[i][0],TRAIL[i+1][1]-TRAIL[i][1]);segs.push(l);tot+=l}let d=t*tot;for(let i=0;i<segs.length;i++){if(d<=segs[i]){const f=d/segs[i];const[a,b]=TRAIL[i],[c,e]=TRAIL[i+1];return[a+(c-a)*f,b+(e-b)*f,Math.atan2(c-a,e-b)]}d-=segs[i]}const l=TRAIL[TRAIL.length-1];return[l[0],l[1],0]}
 {let tot=0;for(let i=0;i<TRAIL.length-1;i++)tot+=Math.hypot(TRAIL[i+1][0]-TRAIL[i][0],TRAIL[i+1][1]-TRAIL[i][1]);
  for(const[who,off,stride,len,wid]of[['mom',-20,62,.32,.13],['kid',20,40,.22,.095]]){let k=0;for(let d=10;d<tot-4;d+=stride/2,k++){const[x,y,a]=trailAt(d/tot);const side=k%2?1:-1;const px=x+Math.cos(a)*(off+side*7),py=y-Math.sin(a)*(off+side*7);
   const p=plane(wid,len,printM,M(px),.012,M(py),-Math.PI/2);p.rotation.z=a+Math.PI;}}}
+{T.trod=ctex(64,256,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<900;i++){const x=w/2+(Math.random()-.5)*w*.9*Math.random();const y=Math.random()*h;const a=Math.max(0,1-Math.abs(x-w/2)/(w*.48));g.strokeStyle=`rgba(${150+Math.random()*60|0},${140+Math.random()*50|0},${95+Math.random()*40|0},${.5*a})`;g.lineWidth=1+Math.random();g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*3,y+6+Math.random()*10);g.stroke()}},1,1);
+ const trodM=lamS({color:0x9a8f66,emissive:0x16130c,emissiveMap:T.trod,map:T.trod,transparent:true,depthWrite:false,roughness:.95,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1});
+ const pts=[],uv=[],ix=[];let acc=0;const n=TRAIL.length;
+ for(let i=0;i<n;i++){const p=TRAIL[i],q=TRAIL[Math.min(n-1,i+1)],o=TRAIL[Math.max(0,i-1)];const dx=q[0]-o[0],dy=q[1]-o[1],l=Math.hypot(dx,dy)||1;const nx=-dy/l*55,ny=dx/l*55;
+  if(i)acc+=Math.hypot(p[0]-TRAIL[i-1][0],p[1]-TRAIL[i-1][1]);pts.push(M(p[0]+nx),.008,M(p[1]+ny),M(p[0]-nx),.008,M(p[1]-ny));uv.push(0,acc/220,1,acc/220);if(i)ix.push((i-1)*2,(i-1)*2+1,i*2,(i-1)*2+1,i*2+1,i*2)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+ T.trod.wrapT=THREE.RepeatWrapping;const tm=new THREE.Mesh(g,trodM);tm.receiveShadow=true;scene.add(tm)}
 // ---------- the things they dropped ----------
 const clipGlint=new THREE.Sprite(new THREE.SpriteMaterial({color:0xffd0e8,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false,map:(()=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');const r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)})()}));clipGlint.scale.set(.35,.35,1);clipGlint.position.set(M(2112),.1,M(-505));scene.add(clipGlint);
-const fobGlint=new THREE.Sprite(clipGlint.material.clone());fobGlint.material.color.set(0xd8e4ff);fobGlint.scale.set(.3,.3,1);fobGlint.position.set(M(2425),.08,M(-1560));scene.add(fobGlint);
+const fobGlint=new THREE.Sprite(clipGlint.material.clone());fobGlint.material.color.set(0xd8e4ff);fobGlint.scale.set(.3,.3,1);fobGlint.position.set(M(2490),.08,M(-2085));scene.add(fobGlint);
 const clip=new THREE.Group();clip.position.set(M(2112),.03,M(-505));clip.rotation.y=.7;scene.add(clip);
 {const pk=lam({color:0xff6fb4,emissive:0x40102a});for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.CircleGeometry(.03,8),pk);w.rotation.x=-Math.PI/2;w.position.set(s*.025,0,0);w.scale.set(1,1.4,1);clip.add(w)}const b=new THREE.Mesh(new THREE.BoxGeometry(.012,.012,.05),lam({color:0xd84a90}));clip.add(b)}
 const shoe=new THREE.Group();shoe.position.set(M(2220),.04,M(-862));shoe.rotation.set(0,1.9,.5);shoe.scale.setScalar(1.3);shoe.visible=false;scene.add(shoe);
@@ -304,7 +311,7 @@ const shoeSole=lam({color:0x330404,emissive:0xff1010,emissiveIntensity:0});
 {const up=new THREE.Mesh(new THREE.BoxGeometry(.075,.06,.17),lam({color:0xe8b8d0}));up.position.y=.04;shoe.add(up);const toe=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),lam({color:0xe8b8d0}));toe.position.set(0,.035,.07);toe.scale.set(.95,.8,.9);shoe.add(toe);
  const sole=new THREE.Mesh(new THREE.BoxGeometry(.08,.02,.18),shoeSole);sole.position.y=.008;shoe.add(sole)}
 const shoeL=new THREE.PointLight(0xff1818,0,1.4,2);shoeL.position.set(M(2220),.12,M(-862));scene.add(shoeL);
-const fob=new THREE.Group();fob.position.set(M(2425),.025,M(-1560));fob.rotation.y=2.3;scene.add(fob);
+const fob=new THREE.Group();fob.position.set(M(2490),.025,M(-2085));fob.rotation.y=2.3;scene.add(fob);
 {const b=new THREE.Mesh(new THREE.BoxGeometry(.035,.015,.06),lam({color:0x111214}));fob.add(b);const r=new THREE.Mesh(new THREE.TorusGeometry(.016,.003,4,10),lam({color:0x9a9ca0}));r.rotation.x=Math.PI/2;r.position.z=.045;fob.add(r)}
 // ---------- the cars (built in Blender: cars.glb) ----------
 const SUV=new THREE.Group();SUV.position.set(M(SUVX),0,M(SUVY));SUV.rotation.y=Math.PI;scene.add(SUV);
@@ -414,7 +421,7 @@ const rainL=new THREE.LineSegments(rgeo,new THREE.LineBasicMaterial({color:0x8a9
 const rd=[];for(let i=0;i<RN;i++)rd.push([rnd(-9,9),rnd(0,9),rnd(-9,7)]);
 function rain(dt){const cx=CAMT.x,cz=CAMT.z;for(let i=0;i<RN;i++){const d=rd[i];d[1]-=dt*16;if(d[1]<0){d[1]+=9;d[0]=rnd(-9,9);d[2]=rnd(-9,7)}const x=cx+d[0],y=d[1],z=cz+d[2];rpos.set([x,y,z,x-.015,y+.22,z],i*6)}rgeo.attributes.position.needsUpdate=true;rainL.material.opacity=.13*AMB.rain;rainL.visible=AMB.rain>.02}
 // ---------- glow on the things to look at ----------
-const GLOWPOS={dash:[M(1890),1.0,M(60)],phone:[M(1905),.9,M(70)],radio:[M(1900),1.0,M(-40)],seat:[M(2055),.85,M(100)],carseat:[M(2055),1.0,M(-40)],clip:[M(2112),.12,M(-505)],fob:[M(2425),.12,M(-1560)],flyer:[M(1700),1.5,M(905)],hook:[M(1755),.7,M(100)]};
+const GLOWPOS={dash:[M(1890),1.0,M(60)],phone:[M(1905),.9,M(70)],radio:[M(1900),1.0,M(-40)],seat:[M(2055),.85,M(100)],carseat:[M(2055),1.0,M(-40)],clip:[M(2112),.12,M(-505)],fob:[M(2490),.12,M(-2085)],flyer:[M(1700),1.5,M(905)],hook:[M(1755),.7,M(100)]};
 const glowTex=ctex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,236,200,1)');gr.addColorStop(.35,'rgba(255,210,150,.45)');gr.addColorStop(1,'rgba(255,200,140,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
 for(const s of SPOTS){const p=GLOWPOS[s.id];if(!p)continue;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sp.position.set(...p);sp.scale.setScalar(.7);scene.add(sp);
  const pl=new THREE.PointLight(0xffd8a8,0,1.6,1.5);pl.position.set(p[0],p[1]+.25,p[2]+.15);scene.add(pl);s.glow={sp,pl,v:0}}
@@ -437,7 +444,15 @@ function spawnCar(){const dir=Math.random()<.5?1:-1;const g=new THREE.Group();co
  scene.add(g);CARS.push({g,dir,v:rnd(16,22)});play('a/t_overpass.mp3',{x:390,y:-150,vol:.28,rate:1.45,off:rnd(0,2),dur:3.2,verb:.12})}
 function cars(dt){if(ctl&&time>nextCar&&AMB.deep<.3){nextCar=time+rnd(9,22);spawnCar()}
  for(let i=CARS.length-1;i>=0;i--){const c=CARS[i];c.g.position.z+=c.dir*c.v*dt;if(Math.abs(c.g.position.z)>24){scene.remove(c.g);CARS.splice(i,1)}}}
-function ambience(dt){const d=Math.max(0,Math.min(1,(-P.y-600)/650));AMB.deep+=(d-AMB.deep)*Math.min(1,dt*1.5);AMB.rain=1-AMB.deep;
+// running pose layered over the walk: lean in, knees driving up, heels kicking back, free arm pumping, more bounce
+function runPose(dt){RUN.f+=((RUN.on&&P.walk>.4?1:0)-RUN.f)*Math.min(1,dt*6);const f=RUN.f*P.walk;if(f<.01)return;
+ const s=Math.sin(P.ph),c=Math.cos(P.ph);
+ C.hips.position.y=C.hips.position.y*(1-f)+(.9+.06*Math.abs(Math.sin(P.ph)))*f;
+ C.spine.rotation.x+=.28*f;C.head.rotation.x-=.12*f;C.hips.rotation.y*=1-.5*f;
+ for(const[l,ls,lc]of[[C.lL,s,c],[C.lR,-s,-c]]){const th=-.78*ls;const back=Math.max(0,-lc),fwd=Math.max(0,lc);
+  const kn=.25+1.45*back*back+.55*fwd;l.hp.rotation.x=l.hp.rotation.x*(1-f)+(th-.12)*f;l.kn.rotation.x=l.kn.rotation.x*(1-f)+kn*f;l.an.rotation.x=l.an.rotation.x*(1-f)+(-(th+kn)*.55)*f}
+ C.aL.sh.rotation.x=C.aL.sh.rotation.x*(1-f)+(.75*s-.15)*f;C.aL.el.rotation.x=C.aL.el.rotation.x*(1-f)+(-1.35)*f}
+function ambience(dt){const d=Math.max(0,Math.min(1,(-P.y-800)/800));AMB.deep+=(d-AMB.deep)*Math.min(1,dt*1.5);AMB.rain=1-AMB.deep;
  if(!A||!A.em||!A.em.rain)return;A.em.rain.duck=Math.max(.001,AMB.rain*AMB.hushR);A.em.frogs.duck=Math.max(.001,(1-.55*AMB.deep)*AMB.hushF);
  // dead quiet out at the end; a low dread drone rides with him on the walk back
  if(A.em.drone){const dg=flags.dread&&!flags.hooked?.6:0;AMB.drone+=(dg-AMB.drone)*Math.min(1,dt*.5);A.em.drone.duck=Math.max(.001,AMB.drone)}}
@@ -453,7 +468,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   for(const da of[.35,-.35,.7,-.7,1.05,-1.05,1.4,-1.4]){const a=a0+da,tx=P.x+Math.cos(a)*d*Math.cos(da),ty=P.y+Math.sin(a)*d*Math.cos(da);if(walkable(tx,ty)){moved=Math.hypot(tx-P.x,ty-P.y);P.x=tx;P.y=ty;ok=true;break}}
   if(!ok){P.vx*=.3;P.vy*=.3}}
  const spd=Math.hypot(P.vx,P.vy);P.moving=spd>12;if(spd>8)P.yaw=Math.atan2(P.vx,P.vy);
- P.walk+=(Math.min(1,spd/120)-P.walk)*Math.min(1,dt*8);P.ph+=M(moved)/STRIDE*Math.PI*2;
+ P.walk+=(Math.min(1,spd/120)-P.walk)*Math.min(1,dt*8);P.ph+=M(moved)/(STRIDE*(1+.55*RUN.f))*Math.PI*2;
  const hs=Math.floor((P.ph-Math.PI/2)/Math.PI);if(hs!==lastStepPh){lastStepPh=hs;if(P.walk>.35)step()}
  near=null;if(ctl&&!busy&&(!q||walkTalk))for(const s of SPOTS){if(s.need&&!s.need())continue;if(Math.hypot(P.x-s.x,P.y-s.y)<s.r){near=s;break}}
  $('act').classList.toggle('on',!!near);if(near)$('act').textContent=near.label;
@@ -470,7 +485,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  for(const d of DOORS){const t=flags.hooked?0:d.userData.open;d.rotation.y+=(t-d.rotation.y)*Math.min(1,dt*3)}
  dome.intensity=flags.hooked?0:.45;
  if(grassM.userData.sh)grassM.userData.sh.uniforms.gtime.value=time;
- ambience(dt);cars(dt);updEmitters(dt);glows(dt);poseCole(dt);holdLight();camUpdate(dt);rain(dt);grade.uniforms.time.value=time;composer.render()}
+ ambience(dt);cars(dt);updEmitters(dt);glows(dt);poseCole(dt);runPose(dt);holdLight();camUpdate(dt);rain(dt);grade.uniforms.time.value=time;composer.render()}
 requestAnimationFrame(loop);
 // ---------- input ----------
 const key={};addEventListener('keydown',e=>{key[e.key.toLowerCase()]=true;if(e.key==='e'||e.key===' '||e.key==='Enter'){if(q)next();else act()}});addEventListener('keyup',e=>{key[e.key.toLowerCase()]=false});
@@ -506,20 +521,21 @@ let nextWoods=0;function woods(){if(!ctl||busy||P.y>-450||time<nextWoods)return;
 // SKIP: any dialogue that plays by itself (radio, phone call, hookup, his muttering) can be cut.
 // A tap skips the whole scene: every line still queued in it is dropped until the scene ends.
 const SKIP={all:false,t:0};
-{const _say=say;say=function(lines,auto=false){if(SKIP.all&&auto)return Promise.resolve();return _say(lines,auto)}}
+{const _say=say;let chain=Promise.resolve();
+ say=function(lines,auto=false,walk=false){const p=chain.then(async()=>{if(SKIP.all&&auto)return;walkTalk=!!walk;try{await _say(lines,auto)}finally{walkTalk=false}});chain=p.catch(()=>{});return p}}
 function skipBtn(){const sk=$('skip');if(sk.parentNode!==document.body){document.body.appendChild(sk);sk.onpointerdown=e=>{e.stopPropagation();e.preventDefault();SKIP.all=true;SKIP.t=time;skipSay();sk.style.display='none'}}
  const show=q&&qauto&&!SKIP.all;sk.style.display=show?'block':'none';
- if(SKIP.all&&!q&&time-SKIP.t>(busy?30:6))SKIP.all=false}
+ if(SKIP.all&&!q&&time-SKIP.t>(busy?30:1.5))SKIP.all=false}
 // things that happen on their own as he moves around
 function beats(){woods();
  // walking up to the driver's door the first time, he sees there's no fob
  if(!busy&&!q&&!flags.dash_seen&&Math.hypot(P.x-1900,P.y-150)<110){busy=true;P.vx=P.vy=0;P.yaw=Math.atan2(1900-P.x,60-P.y);dashLines().then(()=>busy=false)}
  // partway up the trail he makes out the tracks
- if(!busy&&!q&&!flags.prints&&P.y<-260&&distToTrail(P.x,P.y)<160){flags.prints=true;walkTalk=true;say([['Cole',"Footprints."],['Cole',"Two sets. One of 'em's a kid."],['Cole',"What the fuck are you doing out here, lady?"]],true).then(()=>walkTalk=false)}
+ if(!busy&&!q&&!flags.prints&&P.y<-260&&distToTrail(P.x,P.y)<160){flags.prints=true;say([['Cole',"Footprints."],['Cole',"Two sets. One of 'em's a kid."],['Cole',"What the fuck are you doing out here, lady?"]],true,true)}
  // the footprints just stop
  if(!busy&&!q&&!flags.stopped&&Math.hypot(P.x-END[0],P.y-END[1])<75){flags.stopped=true;endBeat()}
  // heading back: the dread comes with him
- if(flags.dread&&!flags.dontTurn&&P.y>END[1]+350){flags.dontTurn=true;if(!q){walkTalk=true;say([['Cole',"Don't turn around. Just don't turn around."]],true).then(()=>walkTalk=false)}}
+ if(flags.dread&&!flags.dontTurn&&P.y>END[1]+350){flags.dontTurn=true;if(!q)say([['Cole',"Don't turn around. Just don't turn around."]],true,true)}
  // the frogs only come back once he's nearly at the road
  if(flags.dread&&!flags.frogsBack&&P.y>-300){flags.frogsBack=true;(async()=>{for(let i=1;i<=20;i++){AMB.hushF=Math.pow(i/20,2);await wait(300)}})()}
  // back at the car with the fob: her phone lights up
@@ -529,17 +545,17 @@ function beats(){woods();
 async function endBeat(){
  // the frogs cut out all at once; with the rain already gone there's nothing left
  AMB.hushF=0;AMB.hushR=0;await wait(2000);
- walkTalk=true;
- await say([['Cole',"Tracks just stop."],['Cole',"Where the hell'd they go?"]],true);await wait(2500);
- await say([['Cole',"Hello?"]],true);await wait(2200);
+
+ await say([['Cole',"Tracks just stop."],['Cole',"Where the hell'd they go?"]],true,true);await wait(2500);
+ await say([['Cole',"Hello?"]],true,true);await wait(2200);
  // something answers from the treeline
  play('a/t_woods3.mp3',{x:P.x+rnd(-500,500),y:P.y-900,vol:.75,verb:.3});await wait(2600);
- await say([['Cole',"Why'd it get so quiet?"],['Cole',"Nobody walks out into a field and just stops."]],true);await wait(2200);
- walkTalk=false;AMB.hushR=1;flags.endDone=true;if(flags.fob)crackAndGo();else setGoal('Find the key fob')}
+ await say([['Cole',"Why'd it get so quiet?"],['Cole',"Nobody walks out into a field and just stops."]],true,true);await wait(2200);
+ AMB.hushR=1;flags.endDone=true;if(flags.fob)crackAndGo();else setGoal('Find the key fob')}
 // one big crack right behind him, and he's done
 async function crackAndGo(){if(flags.dread)return;await wait(1300);
  const bx=P.x-Math.sin(P.yaw)*260,by=P.y-Math.cos(P.yaw)*260;play('a/t_crack.mp3',{x:bx,y:by,vol:1,verb:.35});L.shake=.6;setTimeout(()=>L.shake=0,250);
- await wait(900);flags.dread=true;walkTalk=true;await say([['Cole',"Fuck this. I'm going back to the truck."]],true);walkTalk=false;setGoal('Get back to the car')}
+ await wait(900);flags.dread=true;await say([['Cole',"Fuck this. I'm going back to the truck."]],true,true);setGoal('Get back to the car')}
 async function stopBeat(){P.vx=P.vy=0;P.moving=false;await turnTo(Math.PI,.6);
  // everything out here goes quiet at once
  AMB.hushF=0;AMB.hushR=0;await wait(2200);

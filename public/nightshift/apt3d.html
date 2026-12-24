@@ -160,6 +160,8 @@ function next(){if(!q||!lineDone||typing)return;
  qi++;if(qi>=q.length){q=null;$('dlg').style.display='none';ambVol(1);musDuck(false);if(voSrc){try{voSrc.stop()}catch(e){}}const r=qres;qres=null;r&&r();return}show()}
 $('dlg').addEventListener('pointerdown',e=>{e.stopPropagation();next()});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// cut a scene's dialogue short: stop the voice, drop the box, carry on
+function skipSay(){if(!q)return;clearInterval(typing);typing=null;if(voSrc){try{voSrc.stop()}catch(e){}voSrc=null}q=null;lineDone=true;$('dlg').style.display='none';ambVol(1);musDuck(false);const r=qres;qres=null;r&&r()}
 function setGoal(t){goalTxt=t;const gl=$('goal');gl.style.opacity=0;setTimeout(()=>{gl.textContent=t;gl.style.opacity=t?1:0},600)}
 function big(src){const b=$('big');if(!src){b.style.display='none';return}$('bigimg').src=src;b.style.display='flex'}
 const fade=(v,ms=1200)=>{const f=$('fade');f.style.transition='opacity '+ms+'ms';f.style.opacity=v;return wait(ms)};
@@ -742,6 +744,30 @@ function ambience(){if(time<nextAmb||q||busy)return;const r=Math.random();
 let fridgeT=38;
 function fridge(){if(time<fridgeT||!A)return;const e=A.em.fridge;if(e.on){e.on=false;play('a/clunk.mp3',{x:860,y:40,vol:.7,verb:.3});fridgeT=time+18+Math.random()*10}else{e.on=true;fridgeT=time+40+Math.random()*20}}
 
+
+// ---------- LOOK SWITCH (apartment): "Now" vs "E" — Night Shift palette, chunky pixels, dot-pattern shading ----------
+{const NSPAL=[[0,0,0],[8,7,16],[16,13,30],[27,20,46],[44,30,68],[66,46,92],[58,14,52],[120,28,98],[196,52,150],[246,110,196],
+ [8,34,48],[16,74,96],[34,128,150],[96,204,220],[80,36,12],[160,82,26],[232,146,52],[255,206,120],[96,92,104],[156,150,154],[226,218,204]];
+ const palPass=new ShaderPass({uniforms:{tDiffuse:{value:null},pal:{value:NSPAL.map(c=>new THREE.Vector3(c[0]/255,c[1]/255,c[2]/255))}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform sampler2D tDiffuse;uniform vec3 pal[21];varying vec2 vUv;
+  float bayer(vec2 p){int x=int(mod(p.x,4.)),y=int(mod(p.y,4.));int i=x+y*4;
+   float m[16];m[0]=0.;m[1]=8.;m[2]=2.;m[3]=10.;m[4]=12.;m[5]=4.;m[6]=14.;m[7]=6.;m[8]=3.;m[9]=11.;m[10]=1.;m[11]=9.;m[12]=15.;m[13]=7.;m[14]=13.;m[15]=5.;
+   float v=0.;for(int k=0;k<16;k++){if(k==i)v=m[k];}return v/16.-.47;}
+  void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;c=clamp(c*1.25+.02,0.,1.);c=clamp(c+bayer(gl_FragCoord.xy)*.086,0.,1.);
+   vec3 best=pal[0];float bd=9.;for(int i=0;i<21;i++){vec3 d=c-pal[i];float e=dot(d,d);if(e<bd){bd=e;best=pal[i];}}
+   gl_FragColor=vec4(best,1.);}`});
+ palPass.enabled=false;composer.addPass(palPass);
+ const LR={h:RES_H};
+ function lookResize(){const ar=innerWidth/innerHeight,w=Math.round(LR.h*ar);R.setSize(w,LR.h,false);composer.setSize(w,LR.h);cam.aspect=ar;cam.updateProjectionMatrix()}
+ addEventListener('resize',lookResize);
+ const lb=document.createElement('div');lb.id='look';lb.textContent='LOOK: NOW';
+ lb.style.cssText='position:fixed;left:12px;top:44px;z-index:9998;font:10px/1 sans-serif;letter-spacing:.2em;color:rgba(220,230,235,.5);border:1px solid rgba(220,230,235,.22);padding:5px 9px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none';
+ document.body.appendChild(lb);
+ function setLook(e){palPass.enabled=e;LR.h=e?196:RES_H;lookResize();lb.textContent=e?'LOOK: E':'LOOK: NOW';try{localStorage.setItem('ns_look',e?'E':'now')}catch(_){}}
+ lb.onpointerdown=ev=>{ev.stopPropagation();ev.preventDefault();setLook(!palPass.enabled)};
+ let sv=null;try{sv=localStorage.getItem('ns_look')}catch(_){}if(sv==='E')setLook(true);
+ window.__LOOK=setLook}
 
 // ---------- loop ----------
 let last=performance.now();
