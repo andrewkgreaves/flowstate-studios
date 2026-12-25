@@ -820,7 +820,7 @@ async function morning(){if(A.em.beep)A.em.beep.on=false;ambVol(1,1);
  await fade(1,1500);$('big').classList.add('full');big('close_neck.jpg');if(A.em.cab)A.em.cab.on=true;musVol(0,2);await fade(0,1500);
  await wait(2400);await say([['Cole',"What the fuck."]],true);await wait(1800);
  await fade(1,2200);if(A.em.cab)A.em.cab.on=false;
- const cd=$('card');cd.querySelector('h1').textContent='HALCYON';cd.querySelector('p').textContent='End of Level 2. To be continued.';
+ const cd=$('card');cd.querySelector('h1').textContent='HALCYON';cd.querySelector('p').textContent='End of Level 2.';if(!$('nextlvl')){const nb=document.createElement('button');nb.id='nextlvl';nb.textContent='NEXT: BEHIND HALCYON';nb.onclick=()=>location.href='behind3d.html';cd.appendChild(nb)}
  await wait(800);cd.style.display='flex';cd.style.opacity=1}
 
 
