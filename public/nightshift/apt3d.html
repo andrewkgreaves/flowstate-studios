@@ -580,7 +580,7 @@ const dogBed=new THREE.Group();dogBed.position.set(4.7,0,5.48);scene.add(dogBed)
 function dogSnort(v=.55){play('a/dog_snort'+(1+Math.floor(Math.random()*5))+'.mp3',{x:D.x,y:D.y,vol:v,verb:.15})}
 function poseDog(dt){
  const cx=P.x,cy=P.y,dC=Math.hypot(cx-D.x,cy-D.y);
- if(!D.awake){if(dC<330&&time>2){D.awake=true;dogSnort(.6)}}
+ if(!D.awake){if(dC<620&&time>2.5){D.awake=true;dogSnort(.6)}}  // he hears you come in and gets up
  // breadcrumbs: where Cole walked is where the dog can walk
  const lt=D.trail[D.trail.length-1];
  if(!lt||Math.hypot(cx-lt[0],cy-lt[1])>14){if(lt&&Math.hypot(cx-lt[0],cy-lt[1])>90){D.trail=[];// he jumped (a cut): the dog catches up off camera
@@ -596,7 +596,7 @@ function poseDog(dt){
   else{D.idle+=dt;if(dC<80){D.trail=[]}
    let dy2=Math.atan2(cx-D.x,cy-D.y)-D.yaw;while(dy2>Math.PI)dy2-=Math.PI*2;while(dy2<-Math.PI)dy2+=Math.PI*2;if(Math.abs(dy2)>.5||D.idle<.6)D.yaw+=dy2*Math.min(1,dt*3)}}
  else if(D.alert>0&&D.alertTo&&Math.hypot(D.alertTo[0]-D.x,D.alertTo[1]-D.y)>14){// trots over to where he's looking
-   const dx=D.alertTo[0]-D.x,dy=D.alertTo[1]-D.y,d=Math.hypot(dx,dy),sp=170,st=Math.min(d,sp*dt);D.x+=dx/d*st;D.y+=dy/d*st;mv=sp;D.lie=0;
+   const dx=D.alertTo[0]-D.x,dy=D.alertTo[1]-D.y,d=Math.hypot(dx,dy),sp=Math.min(260,120+d),st=Math.min(d,sp*dt);D.x+=dx/d*st;D.y+=dy/d*st;mv=sp;D.lie=0;
    let dy2=Math.atan2(dx,dy)-D.yaw;while(dy2>Math.PI)dy2-=Math.PI*2;while(dy2<-Math.PI)dy2+=Math.PI*2;D.yaw+=dy2*Math.min(1,dt*8)}
  else if(D.alert>0){let dy2=D.alertYaw-D.yaw;while(dy2>Math.PI)dy2-=Math.PI*2;while(dy2<-Math.PI)dy2+=Math.PI*2;D.yaw+=dy2*Math.min(1,dt*6);D.lie=Math.max(0,D.lie-dt*3)}
  D.walk+=((mv>20?Math.min(1,mv/180):0)-D.walk)*Math.min(1,dt*8);D.ph+=dt*(9+mv*.04)*D.walk;
@@ -718,7 +718,9 @@ async function windowBeat(){flags.window=true;busy=true;P.moving=false;
   P.vx=P.vy=0;P.yaw=Math.atan2(210-P.x,20-P.y)}
  await wait(1400);
  // Yoda gets up, goes to the glass next to him, and growls at nothing out there
- D.awake=true;D.alertTo=[Math.max(120,Math.min(330,P.x+65)),Math.max(70,P.y-10)];D.alert=1;await wait(1200);D.alertYaw=Math.atan2(210-D.x,20-D.y);D.alertTo=null;play('a/dog_growl.mp3',{x:D.x,y:D.y,vol:.75,verb:.2});await wait(1800);
+ D.awake=true;D.lie=0;D.sit=0;D.alertTo=[Math.max(120,Math.min(330,P.x+65)),Math.max(70,P.y-10)];D.alert=1;
+ // wait until he's actually at the glass beside Cole before he growls
+ {const t0=time;while(Math.hypot(D.alertTo[0]-D.x,D.alertTo[1]-D.y)>16&&time-t0<6)await wait(60)}await wait(500);D.alertYaw=Math.atan2(210-D.x,20-D.y);D.alertTo=null;play('a/dog_growl.mp3',{x:D.x,y:D.y,vol:.75,verb:.2});await wait(1800);
  P.yaw=Math.atan2(D.x-P.x,D.y-P.y);await wait(300);await say([['Cole',"What? What is it?"]]);
  P.yaw=Math.atan2(210-P.x,20-P.y);await wait(900);
  await say([['Cole',"Footprints don't just stop."],['Cole',"Nothing out there. Get a grip."]]);D.alert=0;D.idle=0;busy=false}
