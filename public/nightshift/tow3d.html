@@ -595,7 +595,26 @@ async function hookUp(){P.vx=P.vy=0;await fade(1,900);
  // the drive home
  ctl=false;await fade(1,1600);big('drive.jpg');A.em.cab.on=true;for(const k of['rain','frogs','idle','radio'])A.em[k].on=false;await fade(0,1400);await wait(7000);
  await fade(1,2500);fetch('apt3d.html',{method:'HEAD'}).then(r=>{if(r.ok)location.href='apt3d.html';else throw 0}).catch(()=>{$('card').style.display='flex';fade(0,800)})}
+// ---------- cold open: a ceremony somewhere, no context, then straight into the truck ----------
+async function coldOpen(){const b=$('big'),im=$('bigimg');b.classList.add('full');let stop=false;
+ const sk=$('skip');sk.style.display='block';if(sk.parentNode!==document.body)document.body.appendChild(sk);const prev=sk.onpointerdown;sk.onpointerdown=e=>{e.stopPropagation();e.preventDefault();stop=true};
+ const pause=async ms=>{const t0=performance.now();while(performance.now()-t0<ms){if(stop)return;await wait(50)}};
+ const push=(ms,z0,z1,x0=0,x1=0)=>{im.style.setProperty('transition','none','important');im.style.setProperty('transform',`scale(${z0}) translateX(${x0}%)`,'important');void im.offsetWidth;
+  im.style.setProperty('transition',`transform ${ms}ms linear`,'important');im.style.setProperty('transform',`scale(${z1}) translateX(${x1}%)`,'important')};
+ for(const f of['co_candles.jpg','co_circle.jpg','co_altar.jpg','co_shadow.jpg','co_pin.jpg','co_blade.jpg'])loadBuf(f);
+ const mus=await play('a/cold.mp3',{vol:.85});
+ const shots=[['co_candles.jpg',6500,1.0,1.12,0,0],['co_circle.jpg',7000,1.12,1.0,0,0],['co_altar.jpg',7000,1.0,1.1,-2,2],['co_shadow.jpg',7000,1.0,1.14,0,0],['co_pin.jpg',1700,1.08,1.14,0,0],['co_blade.jpg',3800,1.0,1.18,0,0]];
+ for(let i=0;i<shots.length&&!stop;i++){const[src,ms,z0,z1,x0,x1]=shots[i];big(src);push(ms,z0,z1,x0,x1);
+  const quick=src==='co_pin.jpg'||shots[i-1]&&shots[i-1][0]==='co_pin.jpg';
+  if(quick)$('fade').style.opacity=0;else await fade(0,900);
+  await pause(ms-(quick?0:1500));if(stop)break;
+  if(src!=='co_pin.jpg'&&shots[i+1]&&shots[i+1][0]!=='co_pin.jpg'&&src!=='co_blade.jpg')await fade(1,600)}
+ // the blade comes down on black
+ $('fade').style.transition='none';$('fade').style.opacity=1;if(mus)try{mus.stop()}catch(e){}
+ if(!stop){play('stinger.mp3',{vol:.9});await wait(2600)}
+ big(null);b.classList.remove('full');im.style.removeProperty('transform');im.style.removeProperty('transition');sk.style.display='none';sk.onpointerdown=prev;await wait(400)}
 $('start').onclick=async()=>{initAudio();startMusicEls();$('title').style.display='none';
+ if(!/[?&]nocold\b/.test(location.search))await coldOpen();
  const sj=await fetch('a/t_steps.json').then(r=>r.json()).catch(()=>null);STEPS=sj;
  for(const f of['a/t_crack.mp3','a/t_woods1.mp3','a/t_woods2.mp3','a/t_woods3.mp3','a/t_stepgravel.mp3','a/t_stepgrass.mp3','a/t_overpass.mp3','a/t_hookup.mp3','phone_mike.jpg'])loadBuf(f);
  emitter('cab','a/t_cab.wav',P.x,P.y,{base:.0,floor:.75,range:9999,on:true});
