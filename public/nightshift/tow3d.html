@@ -602,16 +602,17 @@ async function coldOpen(){const b=$('big'),im=$('bigimg');b.classList.add('full'
  const push=(ms,z0,z1,x0=0,x1=0)=>{im.style.setProperty('transition','none','important');im.style.setProperty('transform',`scale(${z0}) translateX(${x0}%)`,'important');void im.offsetWidth;
   im.style.setProperty('transition',`transform ${ms}ms linear`,'important');im.style.setProperty('transform',`scale(${z1}) translateX(${x1}%)`,'important')};
  for(const f of['co_candles.jpg','co_circle.jpg','co_altar.jpg','co_shadow.jpg','co_pin.jpg','co_blade.jpg'])loadBuf(f);
- const mus=await play('a/cold.mp3',{vol:.85});
+ const mg=A.ctx.createGain();mg.connect(A.sfx);const mus=await play('a/cold.mp3',{vol:.85,bus:mg});
  const shots=[['co_candles.jpg',6500,1.0,1.12,0,0],['co_circle.jpg',7000,1.12,1.0,0,0],['co_altar.jpg',7000,1.0,1.1,-2,2],['co_shadow.jpg',7000,1.0,1.14,0,0],['co_pin.jpg',1700,1.08,1.14,0,0],['co_blade.jpg',3800,1.0,1.18,0,0]];
  for(let i=0;i<shots.length&&!stop;i++){const[src,ms,z0,z1,x0,x1]=shots[i];big(src);push(ms,z0,z1,x0,x1);
   const quick=src==='co_pin.jpg'||shots[i-1]&&shots[i-1][0]==='co_pin.jpg';
   if(quick)$('fade').style.opacity=0;else await fade(0,900);
   await pause(ms-(quick?0:1500));if(stop)break;
   if(src!=='co_pin.jpg'&&shots[i+1]&&shots[i+1][0]!=='co_pin.jpg'&&src!=='co_blade.jpg')await fade(1,600)}
- // the blade comes down on black
- $('fade').style.transition='none';$('fade').style.opacity=1;if(mus)try{mus.stop()}catch(e){}
- if(!stop){play('stinger.mp3',{vol:.9});await wait(2600)}
+ // the blade goes up, and everything sinks into black: picture and chanting fade out together
+ if(!stop){mg.gain.setTargetAtTime(0,A.ctx.currentTime,1.0);await fade(1,3200);await wait(1200)}
+ else{$('fade').style.transition='none';$('fade').style.opacity=1}
+ if(mus)try{mus.stop()}catch(e){}
  big(null);b.classList.remove('full');im.style.removeProperty('transform');im.style.removeProperty('transition');sk.style.display='none';sk.onpointerdown=prev;await wait(400)}
 $('start').onclick=async()=>{initAudio();startMusicEls();$('title').style.display='none';
  if(!/[?&]nocold\b/.test(location.search))await coldOpen();
