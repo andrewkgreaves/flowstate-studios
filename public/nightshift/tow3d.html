@@ -615,7 +615,7 @@ async function coldOpen(){const b=$('big'),im=$('bigimg');b.classList.add('full'
  if(mus)try{mus.stop()}catch(e){}
  big(null);b.classList.remove('full');im.style.removeProperty('transform');im.style.removeProperty('transition');sk.style.display='none';sk.onpointerdown=prev;await wait(400)}
 $('start').onclick=async()=>{initAudio();startMusicEls();$('title').style.display='none';
- if(!/[?&]nocold\b/.test(location.search))await coldOpen();
+ if(/[?&]cold\b/.test(location.search))await coldOpen();
  const sj=await fetch('a/t_steps.json').then(r=>r.json()).catch(()=>null);STEPS=sj;
  for(const f of['a/t_crack.mp3','a/t_woods1.mp3','a/t_woods2.mp3','a/t_woods3.mp3','a/t_stepgravel.mp3','a/t_stepgrass.mp3','a/t_overpass.mp3','a/t_hookup.mp3','phone_mike.jpg'])loadBuf(f);
  emitter('cab','a/t_cab.wav',P.x,P.y,{base:.0,floor:.75,range:9999,on:true});
