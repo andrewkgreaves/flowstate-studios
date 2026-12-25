@@ -744,7 +744,7 @@ async function callHalcyon(){mix(1,0,6);musVol(.38,8);ambVol(.6,2);
  {const ring=await play('call.mp3',{vol:.55});await wait(2600);try{ring&&ring.stop()}catch(e){}}play('a/clunk.mp3',{vol:.25});await wait(350);
  await say([['Phone',"Halcyon Biotech, overnight intake. How can I help you?"],['Cole',"Yeah, hi. I'm calling about the, uh, sleep study.",'cell.jpg'],['Phone',"Wonderful. Can I ask, do you have any dependents at home?"],['Cole',"A daughter. She's nine.",'cell.jpg'],['Phone',"Perfect. We'll see you Thursday night."],['Phone',"And bring her paperwork too. Just for our records."]],true);
  ambVol(0,3);await fade(1,2500);const c=$('card');c.innerHTML='<h1>END OF LEVEL 1</h1><p>Next: Halcyon Clinic</p><button id="nextLv">PLAY LEVEL 2</button> <button onclick="location.href=\'index.html\'">BACK TO TITLE</button>';
- $('nextLv').onclick=()=>{location.href='level2.html'};c.style.display='flex'}
+ $('nextLv').onclick=()=>{location.href='clinic3d.html'};c.style.display='flex'}
 // background life of the building: never on a fixed clock, never two at once
 let nextAmb=25;
 function ambience(){if(time<nextAmb||q||busy)return;const r=Math.random();

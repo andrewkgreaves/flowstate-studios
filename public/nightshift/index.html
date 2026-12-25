@@ -100,7 +100,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
   <h1 id="tname" data-t="NIGHT SHIFT">NIGHT SHIFT</h1>
   <div id="tsub">LEVEL 1<i></i>THE CALL</div>
   <button id="go"><b>&#9656;</b> START</button>
-  <div id="jump"><span>Jump to</span><button data-j="co">Cold open</button><button data-j="road">Roadside</button><button data-j="tow">The light</button><button data-j="apt">Apartment</button><button data-j="bed">Maya's room</button><button data-j="call">The call</button><button data-j="l2">Level 2</button><button data-j="t3" style="border-color:#22808f;color:#7fd8e6">THE CALL &middot; 3D</button><button data-j="new" style="border-color:#e0405a;color:#ff6b80">HOME &middot; 3D</button></div>
+  <div id="jump"><span>Jump to</span><button data-j="co">Cold open</button><button data-j="road">Roadside</button><button data-j="tow">The light</button><button data-j="apt">Apartment</button><button data-j="bed">Maya's room</button><button data-j="call">The call</button><button data-j="l2">Level 2</button><button data-j="t3" style="border-color:#22808f;color:#7fd8e6">THE CALL &middot; 3D</button><button data-j="new" style="border-color:#e0405a;color:#ff6b80">HOME &middot; 3D</button><button data-j="h3" style="border-color:#8a5ad8;color:#c8a0ff">HALCYON &middot; 3D</button></div>
  </div>
  <div id="tsnd">Tap anywhere for sound</div>
 </div>
@@ -295,7 +295,7 @@ function roadLoops(){A.g.rain=loopSnd('rain',.22);A.g.music=loopSnd('explore',0)
 function roomLoops(){A.g.rain=loopSnd('rain',.17);A.g.steps=loopSnd('steps',0);A.g.music=loopSnd('home',0);setVol('music',.45,3)}
 const seeAll=a=>a.forEach(x=>{if(!x.gate&&!x.end)x.seen=true});
 const placeAt=(n)=>{const s2=sc.spots.find(x=>x.n===n);[cx,cy]=s2.pts[0];dir='back'};
-async function jump(j){if(j==='t3'){fetch('tow3d.html',{method:'HEAD'}).then(r=>{if(r.ok)location.href='tow3d.html';else window.open('https://claude.ai/artifact/21aSnkzDmaB6sL9W9Eprds','_blank')}).catch(()=>window.open('https://claude.ai/artifact/21aSnkzDmaB6sL9W9Eprds','_blank'));return}if(j==='l2'){location.href='level2.html';return}if(j==='new'){location.href='apt3d.html';return}if(j==='co'){titleMusic();await hideTitle();await coldOpen();intro();return}titleMusic();await hideTitle();await ready;stopLoop('music',.4);
+async function jump(j){if(j==='t3'){fetch('tow3d.html',{method:'HEAD'}).then(r=>{if(r.ok)location.href='tow3d.html';else window.open('https://claude.ai/artifact/21aSnkzDmaB6sL9W9Eprds','_blank')}).catch(()=>window.open('https://claude.ai/artifact/21aSnkzDmaB6sL9W9Eprds','_blank'));return}if(j==='l2'){location.href='level2.html';return}if(j==='new'){location.href='apt3d.html';return}if(j==='h3'){location.href='clinic3d.html';return}if(j==='co'){titleMusic();await hideTitle();await coldOpen();intro();return}titleMusic();await hideTitle();await ready;stopLoop('music',.4);
  if(j==='road'){enter('road');roadLoops()}
  else if(j==='tow'){enter('road');roadLoops();seeAll(S.road.spots);keysOff=true;S.road.bg='roadoff';stopLoop('idle',.1);stopLoop('ring',.1);placeAt('Truck');ctl=true;await wait(600);truck();return}
  else{seeAll(S.road.spots);keysOff=true;S.road.bg='roadoff';roomLoops();
