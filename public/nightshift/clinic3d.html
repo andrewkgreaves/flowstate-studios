@@ -504,6 +504,11 @@ function poseCole(dt){const w=P.walk,ph=P.ph,s=Math.sin(ph),c=Math.cos(ph),br=Ma
  C.aL.sh.rotation.x=.34*s*w;C.aR.sh.rotation.x=-.34*s*w;C.aL.sh.rotation.z=-.06-.02*br*(1-w);C.aR.sh.rotation.z=.06+.02*br*(1-w);
  C.aL.el.rotation.x=-.25-.25*w*Math.max(0,-s);C.aR.el.rotation.x=-.25-.25*w*Math.max(0,s);
  selfL.position.set(C.root.position.x+.3,2.1,C.root.position.z+.9);blob.position.x=C.root.position.x;blob.position.z=C.root.position.z}
+// ---------- character look: a soft rim of cool light around people so they read against the room, like Signalis ----------
+function addRim(root,col=0xb8d8f0,k=.28){root.traverse(o=>{if(!o.isMesh||o.userData.rim)return;o.userData.rim=1;const m=o.material.clone();
+ m.onBeforeCompile=sh=>{sh.uniforms.rimC={value:new THREE.Color(col).multiplyScalar(k)};
+  sh.fragmentShader='uniform vec3 rimC;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{vec3 vd=normalize(vViewPosition);float rr=1.0-clamp(dot(normal,vd),0.0,1.0);totalEmissiveRadiance+=rimC*rr*rr*rr;}')};
+ m.customProgramCacheKey=()=>'rim'+col+k;o.material=m})}
 // ---------- Cole's new model (built in Blender): one smooth mesh per joint, so the same walk and pose code moves it ----------
 function useColeModel(url){new GLTFLoader().load(url,g=>{
  const J={hips:C.hips,spine:C.spine,neck:C.neck,head:C.head,shL:C.aL.sh,elL:C.aL.el,shR:C.aR.sh,elR:C.aR.el,hpL:C.lL.hp,knL:C.lL.kn,anL:C.lL.an,hpR:C.lR.hp,knR:C.lR.kn,anR:C.lR.an};
@@ -513,9 +518,10 @@ function useColeModel(url){new GLTFLoader().load(url,g=>{
  C.root.traverse(o=>{if(o.isMesh&&!o.userData.keep)o.visible=false});
  for(const n of [...g.scene.children]){const k=n.name.replace('cole_','');const j=J[k];if(!j)continue;
   n.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.keep=true;const m=o.material;if(m){m.metalness=0;m.roughness=Math.max(.45,m.roughness)}}});
-  n.position.sub(R[k]);n.userData.keep=true;j.add(n)}
+  n.position.sub(R[k]);n.userData.keep=true;j.add(n);addRim(n)}
  if(typeof torch!=='undefined')torch.traverse(o=>{if(o.isMesh)o.visible=true})})}
-if(!/oldcole/.test(location.search))useColeModel('cole.glb');
+if(/newcole/.test(location.search))useColeModel('cole.glb');
+if(/newcole/.test(location.search)&&typeof NPCS!=='undefined')for(const n of NPCS)addRim(n.root);
 
 // ---------- camera ----------
 const CAMT=new THREE.Vector3(M(P.x),1,M(P.y));const OFF=new THREE.Vector3(0,5.5,4.3);
