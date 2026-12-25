@@ -743,7 +743,7 @@ async function vanceLeaves(){flags.vanceGone=true;VANCE.armR=0;VANCE.elR=0;await
  VANCE.armR=0;await walkTo(VANCE,[[1170,-1330],[1160,-1420]],80);VANCE.root.visible=false;await wait(400);
  for(let i=19;i>=0;i--){STAFFDOOR.rotation.y=1.1*(i/20);await wait(40)}play('a/clunk.mp3',{x:1190,y:-1290,vol:.3,verb:.4})}
 async function bedTime(){setGoal('');P.vx=P.vy=0;
- await fade(1,800);flags.lying=true;flags.inBed=true;place(NURSE,1720,-1070,0);faceTo(NURSE,1720,-950);NURSE.armR=-.6;NURSE.elR=.6;
+ await fade(1,800);flags.lying=true;flags.inBed=true;gownCole(true);PIC.Cole='cole_gown.jpg';place(NURSE,1720,-1070,0);faceTo(NURSE,1720,-950);NURSE.armR=-.6;NURSE.elR=.6;
  OFF.set(0,4.6,3.6);camUpdate(0,true);await fade(0,1000);
  closeUp('close_iv.jpg');await say([['Nurse',"Arms out for me. Little pinch."]],true);
  L.shake=.25;setTimeout(()=>L.shake=0,160);await say([['Cole',"Ow."]],true);await wait(500);closeUp(null);
@@ -773,8 +773,7 @@ async function nightWard(){await wait(1200);
  stamp('3:12 A.M.');await wait(2600);stamp('');
  if(A.em.beep)A.em.beep.on=true;if(A.em.amb)A.em.amb.on=true;ambVol(.6,2);mix(0,.3,4);musVol(.14,4);
  await wait(800);$('fade').style.transition='';await fade(0,2600);await wait(1400);
- await say([['Cole',"Hello?"]],true);await wait(1600);
- L.shake=.2;setTimeout(()=>L.shake=0,200);await say([['Cole',"Ahh, come on."]],true);await wait(500);
+ await wait(2200);
  await fade(1,700);flags.lying=false;blob.visible=true;C.root.rotation.set(0,-Math.PI/2,0);C.root.position.y=0;gownCole(true);PIC.Cole='cole_gown.jpg';P.x=1640;P.y=-950;P.yaw=-Math.PI/2;OFF.set(0,6.2,4.9);camUpdate(0,true);await fade(0,900);
  await wait(900);sfx('shout',{x:1190,y:-1450,vol:.9,verb:.6});await wait(2800);
  await say([['Cole',"What was that?"]],true);
@@ -841,7 +840,7 @@ $('start').onclick=async()=>{initAudio();startMusicEls();$('title').style.displa
 if(/[?&]night\b/.test(location.search)){const go=$('start').onclick;$('start').onclick=async()=>{initAudio();startMusicEls();$('title').style.display='none';
  const sj=await fetch('a/steps.json').then(r=>r.json()).catch(()=>null);STEPS=sj;emitter('amb','a/l2_amb.mp3',700,500,{base:0,floor:.5,range:9999});emitter('beep','a/l2_beep.mp3',1770,-1240,{base:.35,range:420,lpFar:1400});
  emitter('cab','cab.mp3',P.x,P.y,{base:0,floor:.7,range:9999,on:false});
- music(0,0,1);flags.signed=flags.greeted=flags.paperDone=flags.nurseIn=flags.inBed=flags.vanceGone=true;flags.lying=true;VANCE.root.visible=false;NURSE.root.visible=false;P.x=1700;P.y=-950;OFF.set(0,4.6,3.6);camUpdate(0,true);await nightWard()}}
+ music(0,0,1);flags.signed=flags.greeted=flags.paperDone=flags.nurseIn=flags.inBed=flags.vanceGone=true;flags.lying=true;VANCE.root.visible=false;NURSE.root.visible=false;gownCole(true);PIC.Cole='cole_gown.jpg';P.x=1700;P.y=-950;OFF.set(0,4.6,3.6);camUpdate(0,true);await nightWard()}}
 
 camUpdate(0,true);poseCole(0);
 addEventListener('touchstart',()=>{if(A&&A.ctx.state!=='running')A.ctx.resume();},{passive:true});
