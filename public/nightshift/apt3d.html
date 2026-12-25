@@ -32,7 +32,19 @@ canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #sound{position:absolute;left:12px;top:10px;font-size:11px;letter-spacing:.15em;color:#aaa;border:1px solid #555;padding:5px 8px;pointer-events:auto}
 </style>
 <script type="importmap">{"imports":{"three":"./js/three.module.min.js","three/addons/":"./js/addons/"}}</script>
-</head><body>
+<style>/* Night Shift pixel UI: terminal-style dialogue box, framed pixel portraits, bigger close-ups */
+#dlg{left:2.5%!important;right:2.5%!important;bottom:3%!important;height:31%!important;background:rgba(8,7,16,.95) repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)!important;border:2px solid #22808f;box-shadow:0 0 0 2px #000,0 0 18px rgba(34,128,150,.25)}
+#dlg:before{content:'';position:absolute;left:-2px;top:-2px;width:14px;height:14px;border-left:3px solid #e8a040;border-top:3px solid #e8a040}
+#dlg:after{content:'';position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-right:3px solid #e8a040;border-bottom:3px solid #e8a040}
+#por{left:9px!important;top:9px!important;bottom:auto!important;width:calc(31vh - 22px)!important;height:calc(31vh - 22px)!important;max-width:none!important;-webkit-mask-image:none!important;mask-image:none!important;border:2px solid #c43496;image-rendering:pixelated;object-fit:cover}
+#who{left:calc(31vh + 4px)!important;right:18px!important;top:10px!important;bottom:auto!important;font:700 11px/1 'Courier New',monospace!important;letter-spacing:.32em!important;color:#f0a44c!important;border-bottom:1px dashed rgba(34,128,150,.8)!important;padding-bottom:7px!important;text-transform:uppercase}
+#txt{left:calc(31vh + 4px)!important;right:18px!important;top:36px!important;font:700 17px/1.35 'Courier New',monospace!important;color:#e2dacc!important;letter-spacing:.02em;text-shadow:0 0 6px rgba(96,204,220,.25)}
+#tap{color:#f0a44c!important;font:700 10px 'Courier New',monospace!important;letter-spacing:.2em}
+#tap:after{content:' \25BC'}
+#big{background:rgba(8,7,16,.78)!important;align-items:flex-start!important;padding-top:2.5vh}
+#big img{max-height:62vh!important;max-width:88vw!important;border:3px solid #22808f;box-shadow:0 0 0 3px #000!important;image-rendering:pixelated}
+#dlg.noface #who,#dlg.noface #txt{left:20px!important}
+</style></head><body>
 <canvas id="c"></canvas>
 <div id="ui">
  <div id="goal"></div><div id="sound">HEADPHONES</div>
@@ -766,7 +778,7 @@ function fridge(){if(time<fridgeT||!A)return;const e=A.em.fridge;if(e.on){e.on=f
  document.body.appendChild(lb);
  function setLook(e){palPass.enabled=e;LR.h=e?196:RES_H;lookResize();lb.textContent=e?'LOOK: E':'LOOK: NOW';try{localStorage.setItem('ns_look',e?'E':'now')}catch(_){}}
  lb.onpointerdown=ev=>{ev.stopPropagation();ev.preventDefault();setLook(!palPass.enabled)};
- let sv=null;try{sv=localStorage.getItem('ns_look')}catch(_){}if(sv==='E')setLook(true);
+ setLook(true);lb.style.display='none';  // the pixel look is now the game's look
  window.__LOOK=setLook}
 // ---------- camera framing: keep the camera inside the apartment so the screen isn't half empty void ----------
 // The view is about 3.7 m either side of center; the camera may show at most ~0.6 m past an outside wall.
