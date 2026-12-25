@@ -547,8 +547,9 @@ function setNight(){flags.night=true;deskL.intensity=0;halL.intensity=.45;lampL.
 function setMorning(){flags.night=false;deskL.intensity=2.4;halL.intensity=1.6;lampL.intensity=1.2;for(const l of POOLL)l.intensity=1.5;for(const l of HALLL){l.color.set(0xe8f0ff);l.intensity=.8}
  hemi.intensity=.7;hemi.color.set(0xfff2dc);selfL.intensity=.35;selfL.distance=2.6;keyL.intensity=.65;keyL.color.set(0xfff0d8);exitL.intensity=0;stnL.intensity=0;backL.intensity=0;recL.intensity=0;winL.intensity=0;roomL.intensity=.55}
 
-{const bag=new THREE.Group();bag.position.set(M(1070),0,M(590));bag.rotation.y=.3;scene.add(bag);const bm=lam({color:0x2a3a2e});const b1=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.5,10),bm);b1.rotation.z=Math.PI/2;b1.position.y=.13;b1.castShadow=true;bag.add(b1);
- const st=new THREE.Mesh(new THREE.TorusGeometry(.12,.012,4,10,Math.PI),lam({color:0x14181a}));st.position.y=.26;bag.add(st)}
+{const bag=new THREE.Group();bag.position.set(M(1135),0,M(700));bag.rotation.y=.5;scene.add(bag);const bm=lam({color:0xc8a030}),rs=lam({color:0xa82a22});const b1=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.66,12),bm);b1.rotation.z=Math.PI/2;b1.position.y=.17;b1.castShadow=true;bag.add(b1);
+ for(const x of[-.18,.18]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.175,.175,.06,12),rs);s.rotation.z=Math.PI/2;s.position.set(x,.17,0);bag.add(s)}
+ const st=new THREE.Mesh(new THREE.TorusGeometry(.13,.015,4,10,Math.PI),lam({color:0x14181a}));st.position.y=.32;bag.add(st)}
 function place(n,x,y,yaw){n.x=x;n.y=y;n.yaw=yaw;n.root.position.set(M(x),0,M(y));n.root.rotation.y=yaw}
 place(TESS,700,110,0);place(GUY,1055,650,Math.PI);place(VANCE,1190,-450,0);VANCE.root.visible=false;place(NURSE,1440,-1080,-Math.PI/2);
 // walk an NPC along a list of points; resolves when they arrive
