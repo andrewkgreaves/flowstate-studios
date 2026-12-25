@@ -571,6 +571,21 @@ for(const s of SPOTS){const p=GLOWPOS[s.id];if(!p)continue;const sp=new THREE.Sp
 function glows(dt){for(const s of SPOTS){if(!s.glow)continue;const on=ctl&&!flags[s.id+'_seen']&&(!s.need||s.need())&&Math.hypot(P.x-s.x,P.y-s.y)<s.r*1.3;
  s.glow.v+=((on?1:0)-s.glow.v)*Math.min(1,dt*3.5);const pulse=.82+.18*Math.sin(time*2.6);s.glow.sp.material.opacity=.5*s.glow.v*pulse;s.glow.pl.intensity=1.1*s.glow.v*pulse}}
 const selfL=new THREE.PointLight(0xc8c0b0,.35,2.6,1.4);scene.add(selfL);
+
+// ---------- the hospital gown: swaps his clothes for the night, back again in the morning ----------
+const gownT=ctex(32,32,(g,w,h)=>{g.fillStyle='#8ea4b8';g.fillRect(0,0,w,h);g.fillStyle='#4a6a8c';for(let y=2;y<h;y+=8)for(let x=(y%16?2:6);x<w;x+=8){g.fillRect(x,y,2,2)}},3,3);
+const mGown=lam({map:gownT}),mSock=lam({color:0x9aa2aa});
+let gownBits=null;
+function gownCole(on){if(!gownBits){gownBits=[];
+  const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.21,.27,.5,10,1,true),lam({map:gownT,side:THREE.DoubleSide}));skirt.position.set(0,-.3,0);skirt.scale.z=.72;skirt.castShadow=true;C.hips.add(skirt);skirt.visible=false;gownBits.push({m:skirt,extra:true});
+  C.root.traverse(o=>{if(!o.isMesh||o===skirt)return;const par=o.parent;let to=null,hide=false;
+   if(o.material===mStripe||o.material===mHood)hide=true;
+   else if((o.material===mJ2)&&[C.lL.an,C.lR.an].includes(par))to=mSock;
+   else if(o.material===mJ||o.material===mJ2){const inEl=[C.aL.el,C.aR.el].includes(par);if(inEl){if(o.geometry.type==='CylinderGeometry')hide=true;else to=mSkin}else if(o.geometry.type==='BoxGeometry'&&par===C.spine)hide=true;else to=mGown}
+   else if(o.material===mJean){to=[C.lL.kn,C.lR.kn].includes(par)?mSkin:mGown}
+   else if(o.material===mBoot)to=mSock;
+   if(to||hide)gownBits.push({m:o,orig:o.material,to,hide})})}
+ for(const b of gownBits){if(b.extra){b.m.visible=on;continue}if(b.hide)b.m.visible=!on;else b.m.material=on?b.to:b.orig}}
 // a soft dark spot under him so he never floats
 const blob=new THREE.Mesh(new THREE.CircleGeometry(.32,12),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.position.y=.006;scene.add(blob);
 const STRIDE=1.25;let lastStepPh=0;
@@ -760,7 +775,7 @@ async function nightWard(){await wait(1200);
  await wait(800);$('fade').style.transition='';await fade(0,2600);await wait(1400);
  await say([['Cole',"Hello?"]],true);await wait(1600);
  L.shake=.2;setTimeout(()=>L.shake=0,200);await say([['Cole',"Ahh, come on."]],true);await wait(500);
- await fade(1,700);flags.lying=false;blob.visible=true;C.root.rotation.set(0,-Math.PI/2,0);C.root.position.y=0;P.x=1640;P.y=-950;P.yaw=-Math.PI/2;OFF.set(0,6.2,4.9);camUpdate(0,true);await fade(0,900);
+ await fade(1,700);flags.lying=false;blob.visible=true;C.root.rotation.set(0,-Math.PI/2,0);C.root.position.y=0;gownCole(true);PIC.Cole='cole_gown.jpg';P.x=1640;P.y=-950;P.yaw=-Math.PI/2;OFF.set(0,6.2,4.9);camUpdate(0,true);await fade(0,900);
  await wait(900);sfx('shout',{x:1190,y:-1450,vol:.9,verb:.6});await wait(2800);
  await say([['Cole',"What was that?"]],true);
  ORD.root.visible=true;place(ORD,1222,-640,Math.PI);PAT.i=0;ORD.path=[PAT.pts[0]];ORD.speed=80;PAT.next=true;PAT.sus=0;PAT.on=true;
@@ -790,7 +805,7 @@ async function theWindow(){flags.caughtV=true;P.vx=P.vy=0;P.yaw=Math.PI;PAT.on=f
  await fade(1,3500);ctl=false;await morning()}
 async function morning(){if(A.em.beep)A.em.beep.on=false;ambVol(1,1);
  ORD.root.visible=false;VANCE.root.visible=false;PAT.on=false;STAFFDOOR.rotation.y=0;VOID.visible=true;LED.material.color.set(0xff2030);redL.color.set(0xff2a3a);WIN.st=0;
- setMorning();flags.lying=false;TESS.root.visible=true;place(TESS,700,110,0);TESS.elL=TESS.elR=.2;TESS.armL=TESS.armR=0;
+ setMorning();flags.lying=false;gownCole(false);PIC.Cole='cole.jpg';TESS.root.visible=true;place(TESS,700,110,0);TESS.elL=TESS.elR=.2;TESS.armL=TESS.armR=0;
  P.x=700;P.y=335;P.yaw=Math.PI;OFF.set(0,6.2,4.9);camUpdate(0,true);
  await wait(1500);stamp('7:04 A.M.');await wait(2400);stamp('');await wait(600);
  mix(1,0,3);musVol(.16,3);await fade(0,2200);await wait(600);
@@ -830,7 +845,7 @@ if(/[?&]night\b/.test(location.search)){const go=$('start').onclick;$('start').o
 
 camUpdate(0,true);poseCole(0);
 addEventListener('touchstart',()=>{if(A&&A.ctx.state!=='running')A.ctx.resume();},{passive:true});
-window.__APT={OFF,st:()=>({ctl,time,busy}),THREE,P,flags,L,RUN,go:(x,y)=>{P.x=x;P.y=y;camUpdate(0,true)},act:()=>{act()},next:()=>next(),near:()=>near&&near.id,busy:()=>busy,q:()=>!!q,cam,R,scene,TESS,VANCE,NURSE,ORD,PAT,STAFFDOOR,WIN,C};
+window.__APT={OFF,st:()=>({ctl,time,busy}),THREE,P,flags,L,RUN,go:(x,y)=>{P.x=x;P.y=y;camUpdate(0,true)},act:()=>{act()},next:()=>next(),near:()=>near&&near.id,busy:()=>busy,q:()=>!!q,cam,R,scene,TESS,VANCE,NURSE,ORD,PAT,STAFFDOOR,WIN,C,gownCole};
 }
 
 </script>
