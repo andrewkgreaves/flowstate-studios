@@ -429,7 +429,7 @@ function glows(dt){for(const s of SPOTS){if(!s.glow)continue;const on=ctl&&!flag
  s.glow.v+=((on?1:0)-s.glow.v)*Math.min(1,dt*3.5);const pulse=.82+.18*Math.sin(time*2.6);s.glow.sp.material.opacity=.5*s.glow.v*pulse;s.glow.pl.intensity=1.1*s.glow.v*pulse}}
 // ---------- camera ----------
 const CAMT=new THREE.Vector3(M(P.x),1,M(P.y));const OFF=new THREE.Vector3(0,5.5,4.3);
-function camUpdate(dt,snap){const tx=M(P.x),tz=M(P.y)-.4;const k=snap?1:Math.min(1,dt*2.6);CAMT.x+=(tx-CAMT.x)*k;CAMT.z+=(tz-CAMT.z)*k;CAMT.y=.9;
+function camUpdate(dt,snap){let tx=M(P.x),tz=M(P.y)-.4;if(window.CAMCLAMP){const c=window.CAMCLAMP(tx,tz);tx=c[0];tz=c[1]}const k=snap?1:Math.min(1,dt*2.6);CAMT.x+=(tx-CAMT.x)*k;CAMT.z+=(tz-CAMT.z)*k;CAMT.y=.9;
  const sk=(L.shake||0)*.12;cam.position.set(CAMT.x+OFF.x+(Math.random()-.5)*sk,CAMT.y+OFF.y,CAMT.z+OFF.z+(Math.random()-.5)*sk);cam.lookAt(CAMT)}
 
 OFF.set(0,8.2,6.6);

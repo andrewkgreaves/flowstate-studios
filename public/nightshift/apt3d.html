@@ -643,7 +643,7 @@ function glows(dt){for(const s of SPOTS){if(!s.glow)continue;const on=ctl&&!flag
 
 // ---------- camera ----------
 const CAMT=new THREE.Vector3(M(P.x),1,M(P.y));const OFF=new THREE.Vector3(0,5.5,4.3);
-function camUpdate(dt,snap){const tx=M(P.x),tz=M(P.y)-.4;const k=snap?1:Math.min(1,dt*2.6);CAMT.x+=(tx-CAMT.x)*k;CAMT.z+=(tz-CAMT.z)*k;CAMT.y=.9;
+function camUpdate(dt,snap){let tx=M(P.x),tz=M(P.y)-.4;if(window.CAMCLAMP){const c=window.CAMCLAMP(tx,tz);tx=c[0];tz=c[1]}const k=snap?1:Math.min(1,dt*2.6);CAMT.x+=(tx-CAMT.x)*k;CAMT.z+=(tz-CAMT.z)*k;CAMT.y=.9;
  const sk=(L.shake||0)*.12;cam.position.set(CAMT.x+OFF.x+(Math.random()-.5)*sk,CAMT.y+OFF.y,CAMT.z+OFF.z+(Math.random()-.5)*sk);cam.lookAt(CAMT)}
 
 // ---------- the animated surfaces ----------
@@ -768,6 +768,14 @@ function fridge(){if(time<fridgeT||!A)return;const e=A.em.fridge;if(e.on){e.on=f
  lb.onpointerdown=ev=>{ev.stopPropagation();ev.preventDefault();setLook(!palPass.enabled)};
  let sv=null;try{sv=localStorage.getItem('ns_look')}catch(_){}if(sv==='E')setLook(true);
  window.__LOOK=setLook}
+// ---------- camera framing: keep the camera inside the apartment so the screen isn't half empty void ----------
+// The view is about 3.7 m either side of center; the camera may show at most ~0.6 m past an outside wall.
+window.CAMCLAMP=(tx,tz)=>{const hw=3.7,pad=.6;let lo=hw-pad+.3,hi=18.8-hw+pad;
+ if(P.x<940&&P.y<540)hi=9.6-hw+pad;          // living room: don't drift out past the front-door wall
+ tx=Math.min(hi,Math.max(lo,tx));
+ if(P.x>1230&&P.y<520)tz=Math.max(tz,2.5);    // bedrooms: don't show the empty space north of them
+ tz=Math.min(tz,4.5);                          // hallway: don't show the empty space south of the apartment
+ return[tx,tz]};
 
 // ---------- loop ----------
 let last=performance.now();
