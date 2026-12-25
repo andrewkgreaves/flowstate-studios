@@ -89,6 +89,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #flash{position:fixed;inset:0;background:#e8f6ff;opacity:0;pointer-events:none;z-index:7;transition:opacity .15s}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:7;transition:opacity 1.4s}
 #caption{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font:500 clamp(22px,6vw,34px) Oswald,sans-serif;letter-spacing:.1em;color:#ece8f4;opacity:0;transition:opacity 1s;z-index:9;pointer-events:none;text-align:center}
+#title #jump{flex-wrap:wrap!important;justify-content:center!important;gap:10px!important}#title #jump button{font-size:15px!important;padding:9px 16px!important;min-height:44px!important;border-color:rgba(51,228,255,.55)!important;color:#e8fbff!important}
 </style>
 <div id="cut"><canvas id="cutc"></canvas></div><div id="co"><img src="co1.jpg" alt=""><img src="co2.jpg" alt=""><img src="co3.jpg" alt=""><img src="co4.jpg" alt=""></div><div id="bigt">NIGHT SHIFT</div>
 <div id="dlg"><div id="box"><div id="por"></div><div id="txt"><div id="who"></div><div id="line"></div><div id="tap">Tap to continue</div></div></div></div>
@@ -100,7 +101,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
   <h1 id="tname" data-t="NIGHT SHIFT">NIGHT SHIFT</h1>
   <div id="tsub">LEVEL 1<i></i>THE CALL</div>
   <button id="go"><b>&#9656;</b> START</button>
-  <div id="jump"><span>Jump to</span><button data-j="co">Cold open</button><button data-j="road">Roadside</button><button data-j="tow">The light</button><button data-j="apt">Apartment</button><button data-j="bed">Maya's room</button><button data-j="call">The call</button><button data-j="l2">Level 2</button><button data-j="t3" style="border-color:#22808f;color:#7fd8e6">THE CALL &middot; 3D</button><button data-j="new" style="border-color:#e0405a;color:#ff6b80">HOME &middot; 3D</button><button data-j="h3" style="border-color:#8a5ad8;color:#c8a0ff">HALCYON &middot; 3D</button></div>
+  <div id="jump"><span>Levels</span><button data-j="t3">1 &middot; THE CALL</button><button data-j="new">1 &middot; HOME</button><button data-j="h3">2 &middot; HALCYON</button></div>
  </div>
  <div id="tsnd">Tap anywhere for sound</div>
 </div>
@@ -247,7 +248,7 @@ function titleRain(){if(!titleOn)return;requestAnimationFrame(titleRain);const d
  trg.clearRect(0,0,w,h);trg.strokeStyle='rgba(200,225,255,.28)';trg.lineWidth=1.1*d;trg.beginPath();for(const r of tdrops){r.y+=r.v;r.x-=r.v*.18;if(r.y>h){r.y=-r.l;r.x=Math.random()*w*1.2}trg.moveTo(r.x,r.y);trg.lineTo(r.x-r.l*.18,r.y+r.l)}trg.stroke()}
 requestAnimationFrame(titleRain);
 async function hideTitle(){titleOn=false;tt.style.opacity=0;await wait(1100);tt.style.display='none';stopLoop('trn',.5)}
-$('go').addEventListener('click',async e=>{e.stopPropagation();titleMusic();hideTitle();await wait(1100);await coldOpen();intro()});
+$('go').addEventListener('click',e=>{e.stopPropagation();jump('t3')});
 // ---------- cold open: the ceremony at the top of the tower ----------
 async function coldOpen(){document.body.classList.add('hidectl');await ready;stopLoop('music',1);
  const co=$('co'),im=[...co.querySelectorAll('img')];co.style.display='block';let z=0,zi=-1;const zt=setInterval(()=>{z+=.00045;if(zi>=0)im[zi].style.transform=`scale(${1+z})`},40);
