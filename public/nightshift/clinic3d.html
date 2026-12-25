@@ -69,7 +69,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 {
 const $=id=>document.getElementById(id);
-const SPR={"Pearl|Evening, sugar. Where's my baby?": [0.025, 2.52], "Pearl|You don't owe me a thing. Go make your money.": [2.845, 3.05], "Pearl|Come on, baby. I got popcorn and the late movie.": [6.195, 3.72], "Maya|Don't fall asleep, Daddy.": [10.215, 1.79], "Dispatch|Seven, you rolling tonight?": [12.305, 1.79], "Dispatch|A thing? Since when do you have a thing?": [14.395, 3.01], "Dispatch|Mm. Don't do anything stupid, Cole.": [17.705, 2.7], "Vance|Mister Briggs. I'm Doctor Vance. Welcome to Halcyon.": [20.705, 4.46], "Vance|You're about to have the best night's sleep of your life. I take that personally.": [25.465, 4.77], "Vance|Safer than towing cars at three in the morning. And between us, the money's very real. Tess, put him in Seven.": [30.535, 8.14], "Vance|Then it's lucky.": [38.975, 1.24], "Nurse|There he is. Have a seat on the bed for me.": [40.515, 2.59], "Nurse|Observation. Pretend it isn't there.": [43.405, 2.5], "Nurse|Arms out for me. Little pinch.": [46.205, 2.1], "Nurse|Okay. I'm starting your sleep gas now. It just helps you drift off.": [48.605, 4.11], "Nurse|Everybody says that. Then they're out in a minute.": [53.015, 2.68], "Nurse|Deep breaths for me. That's it.": [55.995, 2.08], "Vance|And Maya's with your neighbor tonight?": [58.375, 2.2], "Vance|It's in your file, Mister Briggs.": [60.875, 1.99], "Cole|I never told you her name.": [63.165, 2.3], "Tess|Go ahead and have a seat, Mr. Briggs. Doctor Vance will be out in just a few minutes.": [65.765, 4.89], "Cole|Ow.": [70.955, 0.93], "Cole|Place looks like a damn spa.": [72.185, 2.27], "Cole|I'm not even tired.": [74.755, 2.97], "Cole|For fuck's sake.": [78.025, 1.76], "Cole|Gift, my ass.": [80.085, 1.91], "Cole|Bet that tank costs more than my truck.": [82.295, 2.89], "Cole|That's kinda the whole job tonight, bug.": [85.485, 2.44], "Cole|Thanks for this, Miss Pearl. I owe you.": [88.225, 2.53], "Cole|Not tonight, Darlene. Got a thing.": [91.055, 2.49], "Cole|Since the rent went up.": [93.845, 1.55], "Cole|Yeah. Hi.": [95.695, 1.25], "Cole|Jesus. How long is this thing?": [97.245, 2.31], "Cole|Page one of eighty four.": [99.855, 1.79], "Cole|Thanks. Hey, is this safe? Like, actually?": [101.945, 3.73], "Cole|Seven. That's my truck number.": [105.975, 2.59], "Cole|Your child's future starts tonight.": [108.865, 2.46], "Cole|What the hell kind of headline is that?": [111.625, 1.82], "Cole|Not reading that again.": [113.745, 1.34], "Cole|Cucumber water. Fancy.": [115.385, 2.01], "Cole|What's the mirror for?": [117.695, 1.36], "Cole|Kinda hard to.": [119.355, 1.11], "Cole|Smells like pennies.": [120.765, 1.52], "Cole|Yeah, yeah.": [122.585, 1.34], "Cole|Seen it.": [124.225, 0.65], "sfx|pen": [125.175, 4.0], "sfx|gas": [129.475, 6.0], "sfx|chirp": [135.775, 1.0]};function sfx(n,o={}){const s=SPR["sfx|"+n];return play("a/l2_vo.mp3",Object.assign({off:s[0],dur:s[1]},o))};const VO={"Pearl|Evening, sugar. Where's my baby?": "a/l2_vo.mp3", "Pearl|You don't owe me a thing. Go make your money.": "a/l2_vo.mp3", "Pearl|Come on, baby. I got popcorn and the late movie.": "a/l2_vo.mp3", "Maya|Don't fall asleep, Daddy.": "a/l2_vo.mp3", "Dispatch|Seven, you rolling tonight?": "a/l2_vo.mp3", "Dispatch|A thing? Since when do you have a thing?": "a/l2_vo.mp3", "Dispatch|Mm. Don't do anything stupid, Cole.": "a/l2_vo.mp3", "Vance|Mister Briggs. I'm Doctor Vance. Welcome to Halcyon.": "a/l2_vo.mp3", "Vance|You're about to have the best night's sleep of your life. I take that personally.": "a/l2_vo.mp3", "Vance|Safer than towing cars at three in the morning. And between us, the money's very real. Tess, put him in Seven.": "a/l2_vo.mp3", "Vance|Then it's lucky.": "a/l2_vo.mp3", "Nurse|There he is. Have a seat on the bed for me.": "a/l2_vo.mp3", "Nurse|Observation. Pretend it isn't there.": "a/l2_vo.mp3", "Nurse|Arms out for me. Little pinch.": "a/l2_vo.mp3", "Nurse|Okay. I'm starting your sleep gas now. It just helps you drift off.": "a/l2_vo.mp3", "Nurse|Everybody says that. Then they're out in a minute.": "a/l2_vo.mp3", "Nurse|Deep breaths for me. That's it.": "a/l2_vo.mp3", "Vance|And Maya's with your neighbor tonight?": "a/l2_vo.mp3", "Vance|It's in your file, Mister Briggs.": "a/l2_vo.mp3", "Cole|I never told you her name.": "a/l2_vo.mp3", "Tess|Go ahead and have a seat, Mr. Briggs. Doctor Vance will be out in just a few minutes.": "a/l2_vo.mp3", "Cole|Ow.": "a/l2_vo.mp3", "Cole|Place looks like a damn spa.": "a/l2_vo.mp3", "Cole|I'm not even tired.": "a/l2_vo.mp3", "Cole|For fuck's sake.": "a/l2_vo.mp3", "Cole|Gift, my ass.": "a/l2_vo.mp3", "Cole|Bet that tank costs more than my truck.": "a/l2_vo.mp3", "Cole|That's kinda the whole job tonight, bug.": "a/l2_vo.mp3", "Cole|Thanks for this, Miss Pearl. I owe you.": "a/l2_vo.mp3", "Cole|Not tonight, Darlene. Got a thing.": "a/l2_vo.mp3", "Cole|Since the rent went up.": "a/l2_vo.mp3", "Cole|Yeah. Hi.": "a/l2_vo.mp3", "Cole|Jesus. How long is this thing?": "a/l2_vo.mp3", "Cole|Page one of eighty four.": "a/l2_vo.mp3", "Cole|Thanks. Hey, is this safe? Like, actually?": "a/l2_vo.mp3", "Cole|Seven. That's my truck number.": "a/l2_vo.mp3", "Cole|Your child's future starts tonight.": "a/l2_vo.mp3", "Cole|What the hell kind of headline is that?": "a/l2_vo.mp3", "Cole|Not reading that again.": "a/l2_vo.mp3", "Cole|Cucumber water. Fancy.": "a/l2_vo.mp3", "Cole|What's the mirror for?": "a/l2_vo.mp3", "Cole|Kinda hard to.": "a/l2_vo.mp3", "Cole|Smells like pennies.": "a/l2_vo.mp3", "Cole|Yeah, yeah.": "a/l2_vo.mp3", "Cole|Seen it.": "a/l2_vo.mp3", "Tess|Mr. Briggs. Right on time. We spoke on the phone.": "vo/tess_00.mp3", "Tess|Just a few signatures and you're all set. Take your time.": "vo/tess_01.mp3", "Tess|That's perfect. Thank you.": "vo/tess_03.mp3"};const PIC={Cole:'cole.jpg',Dispatch:'darlene.jpg',Tess:'tess.jpg',Vance:'vance.jpg',Nurse:'nurse.jpg',Pearl:'pearl.jpg',Maya:'maya.jpg'};
+const SPR={"Pearl|Evening, sugar. Where's my baby?": [0.025, 2.52], "Pearl|You don't owe me a thing. Go make your money.": [2.845, 3.05], "Pearl|Come on, baby. I got popcorn and the late movie.": [6.195, 3.72], "Maya|Don't fall asleep, Daddy.": [10.215, 1.79], "Dispatch|Seven, you rolling tonight?": [12.305, 1.79], "Dispatch|A thing? Since when do you have a thing?": [14.395, 3.01], "Dispatch|Mm. Don't do anything stupid, Cole.": [17.705, 2.7], "Vance|Mister Briggs. I'm Doctor Vance. Welcome to Halcyon.": [20.705, 4.46], "Vance|You're about to have the best night's sleep of your life. I take that personally.": [25.465, 4.77], "Vance|Then it's lucky.": [30.535, 1.24], "Nurse|There he is. Have a seat on the bed for me.": [32.075, 2.59], "Nurse|Observation. Pretend it isn't there.": [34.965, 2.5], "Nurse|Arms out for me. Little pinch.": [37.765, 2.1], "Nurse|Okay. I'm starting your sleep gas now. It just helps you drift off.": [40.165, 4.11], "Nurse|Everybody says that. Then they're out in a minute.": [44.575, 2.68], "Nurse|Deep breaths for me. That's it.": [47.555, 2.08], "Vance|Safer than towing cars at three in the morning. And between us, the money's very real.": [49.935, 6.76], "Vance|Come on. I'll walk you back. You're in Seven.": [56.995, 2.94], "Vance|Right in here, Mister Briggs.": [60.235, 1.52], "Cole|Haven't slept right in years.": [62.055, 2.3], "Vance|And Maya's with your neighbor tonight?": [64.655, 2.2], "Vance|It's in your file, Mister Briggs.": [67.155, 1.99], "Cole|I never told you her name.": [69.445, 2.3], "Tess|Go ahead and have a seat, Mr. Briggs. Doctor Vance will be out in just a few minutes.": [72.045, 4.89], "Cole|Ow.": [77.235, 0.93], "Cole|Place looks like a damn spa.": [78.465, 2.27], "Cole|For fuck's sake.": [81.035, 1.76], "Cole|Gift, my ass.": [83.095, 1.91], "Cole|Bet that tank costs more than my truck.": [85.305, 2.89], "Cole|That's kinda the whole job tonight, bug.": [88.495, 2.44], "Cole|Thanks for this, Miss Pearl. I owe you.": [91.235, 2.53], "Cole|Not tonight, Darlene. Got a thing.": [94.065, 2.49], "Cole|Since the rent went up.": [96.855, 1.55], "Cole|Yeah. Hi.": [98.705, 1.25], "Cole|Jesus. How long is this thing?": [100.255, 2.31], "Cole|Page one of eighty four.": [102.865, 1.79], "Cole|Thanks. Hey, is this safe? Like, actually?": [104.955, 3.73], "Cole|Seven. That's my truck number.": [108.985, 2.59], "Cole|Your child's future starts tonight.": [111.875, 2.46], "Cole|What the hell kind of headline is that?": [114.635, 1.82], "Cole|Not reading that again.": [116.755, 1.34], "Cole|Cucumber water. Fancy.": [118.395, 2.01], "Cole|What's the mirror for?": [120.705, 1.36], "Cole|Kinda hard to.": [122.365, 1.11], "Cole|Smells like pennies.": [123.775, 1.52], "Cole|Yeah, yeah.": [125.595, 1.34], "Cole|Seen it.": [127.235, 0.65], "sfx|pen": [128.185, 4.0], "sfx|gas": [132.485, 6.0], "sfx|chirp": [138.785, 1.0]};function sfx(n,o={}){const s=SPR["sfx|"+n];return play("a/l2_vo.mp3",Object.assign({off:s[0],dur:s[1]},o))};const VO={"Pearl|Evening, sugar. Where's my baby?": "a/l2_vo.mp3", "Pearl|You don't owe me a thing. Go make your money.": "a/l2_vo.mp3", "Pearl|Come on, baby. I got popcorn and the late movie.": "a/l2_vo.mp3", "Maya|Don't fall asleep, Daddy.": "a/l2_vo.mp3", "Dispatch|Seven, you rolling tonight?": "a/l2_vo.mp3", "Dispatch|A thing? Since when do you have a thing?": "a/l2_vo.mp3", "Dispatch|Mm. Don't do anything stupid, Cole.": "a/l2_vo.mp3", "Vance|Mister Briggs. I'm Doctor Vance. Welcome to Halcyon.": "a/l2_vo.mp3", "Vance|You're about to have the best night's sleep of your life. I take that personally.": "a/l2_vo.mp3", "Vance|Then it's lucky.": "a/l2_vo.mp3", "Nurse|There he is. Have a seat on the bed for me.": "a/l2_vo.mp3", "Nurse|Observation. Pretend it isn't there.": "a/l2_vo.mp3", "Nurse|Arms out for me. Little pinch.": "a/l2_vo.mp3", "Nurse|Okay. I'm starting your sleep gas now. It just helps you drift off.": "a/l2_vo.mp3", "Nurse|Everybody says that. Then they're out in a minute.": "a/l2_vo.mp3", "Nurse|Deep breaths for me. That's it.": "a/l2_vo.mp3", "Vance|Safer than towing cars at three in the morning. And between us, the money's very real.": "a/l2_vo.mp3", "Vance|Come on. I'll walk you back. You're in Seven.": "a/l2_vo.mp3", "Vance|Right in here, Mister Briggs.": "a/l2_vo.mp3", "Cole|Haven't slept right in years.": "a/l2_vo.mp3", "Vance|And Maya's with your neighbor tonight?": "a/l2_vo.mp3", "Vance|It's in your file, Mister Briggs.": "a/l2_vo.mp3", "Cole|I never told you her name.": "a/l2_vo.mp3", "Tess|Go ahead and have a seat, Mr. Briggs. Doctor Vance will be out in just a few minutes.": "a/l2_vo.mp3", "Cole|Ow.": "a/l2_vo.mp3", "Cole|Place looks like a damn spa.": "a/l2_vo.mp3", "Cole|For fuck's sake.": "a/l2_vo.mp3", "Cole|Gift, my ass.": "a/l2_vo.mp3", "Cole|Bet that tank costs more than my truck.": "a/l2_vo.mp3", "Cole|That's kinda the whole job tonight, bug.": "a/l2_vo.mp3", "Cole|Thanks for this, Miss Pearl. I owe you.": "a/l2_vo.mp3", "Cole|Not tonight, Darlene. Got a thing.": "a/l2_vo.mp3", "Cole|Since the rent went up.": "a/l2_vo.mp3", "Cole|Yeah. Hi.": "a/l2_vo.mp3", "Cole|Jesus. How long is this thing?": "a/l2_vo.mp3", "Cole|Page one of eighty four.": "a/l2_vo.mp3", "Cole|Thanks. Hey, is this safe? Like, actually?": "a/l2_vo.mp3", "Cole|Seven. That's my truck number.": "a/l2_vo.mp3", "Cole|Your child's future starts tonight.": "a/l2_vo.mp3", "Cole|What the hell kind of headline is that?": "a/l2_vo.mp3", "Cole|Not reading that again.": "a/l2_vo.mp3", "Cole|Cucumber water. Fancy.": "a/l2_vo.mp3", "Cole|What's the mirror for?": "a/l2_vo.mp3", "Cole|Kinda hard to.": "a/l2_vo.mp3", "Cole|Smells like pennies.": "a/l2_vo.mp3", "Cole|Yeah, yeah.": "a/l2_vo.mp3", "Cole|Seen it.": "a/l2_vo.mp3", "Tess|Mr. Briggs. Right on time. We spoke on the phone.": "vo/tess_00.mp3", "Tess|Just a few signatures and you're all set. Take your time.": "vo/tess_01.mp3", "Tess|That's perfect. Thank you.": "vo/tess_03.mp3"};const PIC={Cole:'cole.jpg',Dispatch:'darlene.jpg',Tess:'tess.jpg',Vance:'vance.jpg',Nurse:'nurse.jpg',Pearl:'pearl.jpg',Maya:'maya.jpg'};
 // ---------- units: game logic in centimetres (P.x left to right, P.y grows toward the camera); 3D in metres ----------
 const M=v=>v/100;
 // ---------- the place: Halcyon Biotech, night check-in ----------
@@ -82,7 +82,7 @@ function inRect(x,y,r,p=0){return x>r[0]-p&&x<r[2]+p&&y>r[1]-p&&y<r[3]+p}
 const NPCBLOCK=[];
 function walkable(x,y){
  const lobby=x>25&&x<1375&&y>25&&y<975;
- const hall=flags.signed&&x>1102&&x<1278&&y>-1280&&y<=25;
+ const hall=flags.signed&&x>1102&&x<1278&&y>-985&&y<=25;
  const door7=x>=1278&&x<=1322&&y>-948&&y<-852;
  const room=x>1322&&x<1878&&y>-1228&&y<-672;
  if(!(lobby||hall||door7||room))return false;
@@ -267,7 +267,15 @@ wallSeg(0,1000,600,1000,.35,mWall);wallSeg(800,1000,1400,1000,.35,mWall);
 const glassM=lamS({color:0x6a8ea0,roughness:.05,metalness:.3,transparent:true,opacity:.18,depthWrite:false});
 for(const x of[650,750]){const d=box(1,2.4,.04,glassM,M(x),1.2,M(1000),{cast:false});d.rotation.y=x<700?.25:-.25}
 // wood panelling and a warm glow behind the desk
-box(5.2,3,.05,mWood,7,1.5,.1);
+// a water wall behind the desk: dark stone, a sheet of water running down it, a lit basin at the bottom
+box(5.4,3,.06,lam({color:0x2a2c32}),7,1.5,.08);
+const waterT=ctex(64,128,()=>{});const WSTR=[];for(let i=0;i<70;i++)WSTR.push({x:Math.random()*64,y:Math.random()*128,l:6+Math.random()*22,v:40+Math.random()*50,a:.15+Math.random()*.35});
+function drawWater(dt){const g=waterT.g;const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'#0e2a3a');gr.addColorStop(1,'#1c5a70');g.fillStyle=gr;g.fillRect(0,0,64,128);
+ for(const s of WSTR){s.y+=s.v*dt;if(s.y>140){s.y=-s.l;s.x=Math.random()*64}g.fillStyle=`rgba(190,240,255,${s.a})`;g.fillRect(s.x,s.y,1,s.l)}
+ g.fillStyle='rgba(220,250,255,.25)';g.fillRect(0,0,64,3);waterT.needsUpdate=true}
+plane(4.9,2.5,lamS({map:waterT,emissiveMap:waterT,emissive:0xffffff,emissiveIntensity:.55,roughness:.05,metalness:.2}),7,1.45,.115);
+box(5.1,.18,.32,lam({color:0x1c1e24}),7,.09,.26);box(4.9,.03,.24,lamS({color:0x3ab8d8,emissive:0x1a7a9a,emissiveIntensity:1.2,roughness:.05}),7,.17,.26,{cast:false});
+const wallWL=new THREE.PointLight(0x5ad0f0,1.4,4,1.6);wallWL.position.set(7,.5,.9);scene.add(wallWL);
 // HALCYON, backlit
 {const t=sign('HALCYON',3,.5,{pw:512,ph:96,bg:'#000000',fg:'#eaffff',size:58,weight:'300',spacing:62});const s=plane(3.2,.6,basic({map:t,transparent:true,blending:THREE.AdditiveBlending}),7,2.15,.14);
  const s2=plane(3.2,.18,basic({map:sign('SLEEP  ·  RECOVERY  ·  RENEWAL',3,.2,{pw:512,ph:32,bg:'#000000',fg:'#8fd8e8',size:16}),transparent:true,blending:THREE.AdditiveBlending}),7,1.78,.14)}
@@ -283,7 +291,7 @@ function hallDoor(x,y,side,num,open){// side: -1 = on the left wall facing east,
  const p=plane(.26,.18,basic({map:sign(String(num),.26,.18,{pw:64,ph:48,bg:'#101820',fg:'#bfe8f0',size:30})}),fx-side*.035,1.65,M(y)-.62,0,side*-Math.PI/2)}
 hallDoor(1080,-350,-1,5);hallDoor(1080,-760,-1,6);hallDoor(1300,-400,1,8);hallDoor(1300,-900,1,7,true);
 // the door at the end: staff only, a keycard reader with one red light
-{const d=box(1.2,2.2,.06,doorM,11.9,1.1,-12.96,{cast:false});const s=plane(.9,.2,basic({map:sign('STAFF ONLY',.9,.2,{pw:256,ph:56,bg:'#1a0a10',fg:'#ff8aa8',size:28})}),11.9,2.0,-12.92);
+const STAFFDOOR=box(1.2,2.2,.06,doorM,11.9,1.1,-12.96,{cast:false});{const s=plane(.9,.2,basic({map:sign('STAFF ONLY',.9,.2,{pw:256,ph:56,bg:'#1a0a10',fg:'#ff8aa8',size:28})}),11.9,2.0,-12.92);
  box(.12,.18,.04,mDark,12.65,1.2,-12.94,{cast:false});const led=box(.03,.03,.02,basic({color:0xff2030}),12.65,1.26,-12.915,{cast:false})}
 const redL=new THREE.PointLight(0xff2a3a,.5,1.4,1.5);redL.position.set(12.65,1.3,-12.6);scene.add(redL);
 // ---------- reception desk ----------
@@ -369,7 +377,7 @@ const GLASS={go:-99,last:-1};function mirDraw(g,w,h,f){const gr=g.createLinearGr
  g.fillStyle='rgba(150,180,210,.3)';g.beginPath();g.moveTo(w*.62,0);g.lineTo(w*.7,0);g.lineTo(w*.5,h);g.lineTo(w*.42,h);g.fill();
  // something on the other side of the glass, blurred, crossing slowly; only ever half seen
  if(f>0&&f<1){const x=w*(.15+.7*f),a=Math.sin(f*Math.PI)*.75;g.save();g.filter='blur(3px)';g.fillStyle=`rgba(2,4,8,${a})`;
-  g.beginPath();g.ellipse(x,h*.3,6,8,0,0,7);g.fill();g.beginPath();g.ellipse(x,h*.78,5,22,0,0,7);g.fill();g.restore()}}
+  g.beginPath();g.moveTo(x,h*.12);g.quadraticCurveTo(x+6,h*.16,x+6.5,h*.32);g.lineTo(x+7,h*.42);g.quadraticCurveTo(x+12,h*.7,x+13,h*1.05);g.lineTo(x-13,h*1.05);g.quadraticCurveTo(x-12,h*.7,x-7,h*.42);g.lineTo(x-6.5,h*.32);g.quadraticCurveTo(x-6,h*.16,x,h*.12);g.fill();g.restore()}}
 const mirT=ctex(128,64,(g,w,h)=>mirDraw(g,w,h,-1));
 function glassTick(){const f=(time-GLASS.go)/2.6;const k=f>0&&f<1?Math.round(f*30):-1;if(k===GLASS.last)return;GLASS.last=k;mirDraw(mirT.g,128,64,f);mirT.needsUpdate=true}
 {box(3.2,1.5,.05,lamS({map:mirT,emissiveMap:mirT,emissive:0xffffff,emissiveIntensity:.6,roughness:.05,metalness:.6}),16.2,1.5,-12.44,{cast:false});
@@ -479,9 +487,22 @@ function poseCole(dt){const w=P.walk,ph=P.ph,s=Math.sin(ph),c=Math.cos(ph),br=Ma
  C.aL.sh.rotation.x=.34*s*w;C.aR.sh.rotation.x=-.34*s*w;C.aL.sh.rotation.z=-.06-.02*br*(1-w);C.aR.sh.rotation.z=.06+.02*br*(1-w);
  C.aL.el.rotation.x=-.25-.25*w*Math.max(0,-s);C.aR.el.rotation.x=-.25-.25*w*Math.max(0,s);
  selfL.position.set(C.root.position.x+.3,2.1,C.root.position.z+.9);blob.position.x=C.root.position.x;blob.position.z=C.root.position.z}
+// ---------- Cole's new model (built in Blender): one smooth mesh per joint, so the same walk and pose code moves it ----------
+function useColeModel(url){new GLTFLoader().load(url,g=>{
+ const J={hips:C.hips,spine:C.spine,neck:C.neck,head:C.head,shL:C.aL.sh,elL:C.aL.el,shR:C.aR.sh,elR:C.aR.el,hpL:C.lL.hp,knL:C.lL.kn,anL:C.lL.an,hpR:C.lR.hp,knR:C.lR.kn,anR:C.lR.an};
+ const hy=C.hips.position.y;C.hips.position.y=.96;
+ const rest=j=>{const p=new THREE.Vector3();let o=j;while(o&&o!==C.root){p.add(o.position);o=o.parent}return p};
+ const R={};for(const k in J)R[k]=rest(J[k]);C.hips.position.y=hy;
+ C.root.traverse(o=>{if(o.isMesh&&!o.userData.keep)o.visible=false});
+ for(const n of [...g.scene.children]){const k=n.name.replace('cole_','');const j=J[k];if(!j)continue;
+  n.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.keep=true;const m=o.material;if(m){m.metalness=0;m.roughness=Math.max(.45,m.roughness)}}});
+  n.position.sub(R[k]);n.userData.keep=true;j.add(n)}
+ if(typeof torch!=='undefined')torch.traverse(o=>{if(o.isMesh)o.visible=true})})}
+if(!/oldcole/.test(location.search))useColeModel('cole.glb');
+
 // ---------- camera ----------
 const CAMT=new THREE.Vector3(M(P.x),1,M(P.y));const OFF=new THREE.Vector3(0,5.5,4.3);
-function camUpdate(dt,snap){let tx=M(P.x),tz=M(P.y)-.4;if(window.CAMCLAMP){const c=window.CAMCLAMP(tx,tz);tx=c[0];tz=c[1]}const k=snap?1:Math.min(1,dt*2.6);CAMT.x+=(tx-CAMT.x)*k;CAMT.z+=(tz-CAMT.z)*k;CAMT.y=.9;
+function camUpdate(dt,snap){let tx=M(P.x),tz=M(P.y)-.4;if(window.CAMCLAMP){const c=window.CAMCLAMP(tx,tz);tx=c[0];tz=c[1]}const k=snap?1:Math.min(1,dt*2.6);CAMT.x+=(tx-CAMT.x)*k;CAMT.z+=(tz-CAMT.z)*k;CAMT.y=window.__CAMY||.9;
  const sk=(L.shake||0)*.12;cam.position.set(CAMT.x+OFF.x+(Math.random()-.5)*sk,CAMT.y+OFF.y,CAMT.z+OFF.z+(Math.random()-.5)*sk);cam.lookAt(CAMT)}
 
 OFF.set(0,6.2,4.9);
@@ -508,7 +529,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  near=null;if(ctl&&!busy&&(!q||walkTalk))for(const s of SPOTS){if(s.need&&!s.need())continue;if(Math.hypot(P.x-s.x,P.y-s.y)<s.r){near=s;break}}
  $('act').classList.toggle('on',!!near);if(near)$('act').textContent=near.label;
  skipBtn();if(ctl)beats();
- drawTV();drawMon();glassTick();tvL.intensity=.7+.25*Math.sin(time*1.3);
+ drawTV();drawMon();glassTick();drawWater(dt);tvL.intensity=.7+.25*Math.sin(time*1.3);
  for(const f of FISH){f.p+=dt*f.s;const x=M(275)+Math.sin(f.p)*1.75;f.f.position.set(x,f.y+Math.sin(f.p*f.a*2)*.04,f.z+Math.sin(f.p*1.3)*.06);f.f.rotation.y=Math.cos(f.p)>0?0:Math.PI}
  redL.intensity=.35+.25*(Math.sin(time*2)>0?1:0);
  for(const n of NPCS)poseNPC(n,dt);
@@ -552,6 +573,8 @@ function walkCole(pts,speed=.7){return new Promise(r=>{P.auto=pts.slice();P.auto
 // things that happen on their own as he moves around
 let zone='';function musicZone(){if(flags.inBed)return;const z=P.x>1322&&P.y<-650?'room':P.y<0?'hall':'lobby';if(z===zone)return;zone=z;musVol(z==='lobby'?.2:z==='hall'?.09:.035,z==='lobby'?3:2.5)}
 function beats(){musicZone();
+ if(flags.vanceAtDoor&&!flags.vanceHere&&!q&&Math.hypot(P.x-1190,P.y+760)<170){flags.vanceHere=true;say([['Vance',"Right in here, Mister Briggs."]],true,true)}
+ if(flags.nurseIn&&flags.vanceAtDoor&&!flags.vanceGone)vanceLeaves();
  if(flags.waiting&&!flags.vanceOut&&!busy&&!q&&(time-flags.waitT>40||(flags.looks>=2&&time-flags.waitT>12)))vanceArrives();
  // Tess sees him coming
  if(!busy&&!q&&!flags.greeted&&P.y<560&&Math.hypot(P.x-700,P.y-330)<300){flags.greeted=true;busy=true;P.vx=P.vy=0;P.yaw=Math.atan2(700-P.x,110-P.y);
@@ -577,12 +600,18 @@ async function vanceArrives(){flags.vanceOut=true;VANCE.root.visible=true;place(
  busy=true;P.vx=P.vy=0;setGoal('');
  const d=Math.hypot(P.x-1000,P.y-380);if(d>230){const a=Math.atan2(P.y-380,P.x-1000);const tx=1000+Math.cos(a)*170,ty=380+Math.sin(a)*170;await walkCole([[tx,ty]],.75)}
  P.vx=P.vy=0;faceTo(VANCE,P.x,P.y);await turnTo(Math.atan2(VANCE.x-P.x,VANCE.y-P.y),.5);
- await say([['Vance',"Mister Briggs. I'm Doctor Vance. Welcome to Halcyon."],['Vance',"You're about to have the best night's sleep of your life. I take that personally."],['Cole',"Thanks. Hey, is this safe? Like, actually?"],['Vance',"Safer than towing cars at three in the morning. And between us, the money's very real. Tess, put him in Seven."],['Cole',"Seven. That's my truck number."],['Vance',"Then it's lucky."]],true);
+ await say([['Vance',"Mister Briggs. I'm Doctor Vance. Welcome to Halcyon."],['Vance',"You're about to have the best night's sleep of your life. I take that personally."],['Cole',"Thanks. Hey, is this safe? Like, actually?"],['Vance',"Safer than towing cars at three in the morning. And between us, the money's very real."],['Vance',"Come on. I'll walk you back. You're in Seven."],['Cole',"Seven. That's my truck number."],['Vance',"Then it's lucky."]],true);
  await wait(500);await say([['Vance',"And Maya's with your neighbor tonight?"]],true);await wait(1300);
  await say([['Cole',"I never told you her name."]],true);await wait(700);
  await say([['Vance',"It's in your file, Mister Briggs."]],true);await wait(400);
- walkTo(VANCE,[[1190,40],[1190,-700]],95).then(()=>{VANCE.root.visible=false;play('a/clunk.mp3',{x:1190,y:-700,vol:.25,verb:.4})});
- await wait(1200);flags.signed=true;flags.waiting=false;setGoal('Go to Room 7');busy=false}
+ flags.signed=true;flags.waiting=false;setGoal('Follow Dr. Vance');busy=false;
+ await walkTo(VANCE,[[1190,40],[1180,-860],[1170,-900]],90);
+ // she waits by the door to Seven, arm out toward it
+ VANCE.tyaw=Math.PI/2;VANCE.armR=-1.25;VANCE.elR=.15;flags.vanceAtDoor=true;setGoal('Go to Room 7')}
+async function vanceLeaves(){flags.vanceGone=true;VANCE.armR=0;VANCE.elR=0;await wait(1800);
+ await walkTo(VANCE,[[1190,-1000],[1190,-1255]],85);
+ play('a/clunk.mp3',{x:1190,y:-1290,vol:.4,verb:.4});STAFFDOOR.position.x=11.9+.9;
+ await walkTo(VANCE,[[1190,-1360]],85);VANCE.root.visible=false;await wait(500);STAFFDOOR.position.x=11.9;play('a/clunk.mp3',{x:1190,y:-1290,vol:.3,verb:.4})}
 async function bedTime(){setGoal('');P.vx=P.vy=0;
  await fade(1,800);flags.lying=true;flags.inBed=true;place(NURSE,1720,-1070,0);faceTo(NURSE,1720,-950);NURSE.armR=-.6;NURSE.elR=.6;
  OFF.set(0,4.6,3.6);camUpdate(0,true);await fade(0,1000);
@@ -591,7 +620,7 @@ async function bedTime(){setGoal('');P.vx=P.vy=0;
  await say([['Nurse',"Okay. I'm starting your sleep gas now. It just helps you drift off."]],true);
  sfx('gas',{x:1550,y:-1150,vol:.55,verb:.2});await wait(1600);
  await say([['Cole',"Smells like pennies."]],true);await wait(700);
- await say([['Cole',"I'm not even tired."],['Nurse',"Everybody says that. Then they're out in a minute."]],true);
+ await say([['Cole',"Haven't slept right in years."],['Nurse',"Everybody says that. Then they're out in a minute."]],true);
  sfx('gas',{x:1550,y:-1150,vol:.45,verb:.2,rate:.9});
  // the room goes soft and far away
  mix(0,1,7);musVol(.16,6);ambVol(.4,6);
@@ -622,7 +651,7 @@ $('start').onclick=async()=>{initAudio();startMusicEls();$('title').style.displa
 
 camUpdate(0,true);poseCole(0);
 addEventListener('touchstart',()=>{if(A&&A.ctx.state!=='running')A.ctx.resume();},{passive:true});
-window.__APT={st:()=>({ctl,time,busy}),THREE,P,flags,L,RUN,go:(x,y)=>{P.x=x;P.y=y;camUpdate(0,true)},act:()=>{act()},next:()=>next(),near:()=>near&&near.id,busy:()=>busy,q:()=>!!q,cam,R,scene,TESS,VANCE,NURSE};
+window.__APT={OFF,st:()=>({ctl,time,busy}),THREE,P,flags,L,RUN,go:(x,y)=>{P.x=x;P.y=y;camUpdate(0,true)},act:()=>{act()},next:()=>next(),near:()=>near&&near.id,busy:()=>busy,q:()=>!!q,cam,R,scene,TESS,VANCE,NURSE};
 }
 
 </script>
