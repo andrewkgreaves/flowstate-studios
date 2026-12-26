@@ -73,7 +73,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 {
 const $=id=>document.getElementById(id);
-const VO={"Cole|Barely. Whatcha got?": "vo/c_road_00.mp3", "Cole|Another one? That's three this week.": "vo/c_road_01.mp3", "Cole|Yeah. Copy.": "vo/c_road_02.mp3", "Cole|Hello?": "a/t_e02.mp3", "Cole|Keys are still in it. Heat's cranked all the way up.": "vo/c_road_04.mp3", "Cole|Nobody walks away from a running car out here. Not at two in the fucking morning.": "vo/c_road_05.mp3", "Cole|Engine's gotta be off before I tow it.": "vo/c_road_06.mp3", "Cole|Something's buzzing in the back seat.": "vo/c_road_07.mp3", "Cole|Engine's off. Still nobody.": "vo/c_road_08.mp3", "Cole|Can't tow it with the engine running. Gotta pull the keys first.": "vo/c_road_09.mp3", "Cole|Not hooking it up till I look around.": "vo/c_road_10.mp3", "Dispatch|Unit 7, you awake out there?": "vo/disp_00.mp3", "Dispatch|Abandoned car, Route 9 access road, under the overpass. Doors open, engine running.": "vo/disp_01.mp3", "Dispatch|Four. Hook it and bring it in. And Cole...": "vo/disp_02.mp3", "Dispatch|Don't hang around out there.": "vo/disp_03.mp3", "Cole|Doors wide open in this, and the seat's dry.": "a/t_c01.mp3", "Cole|Still buckled.": "a/t_c02.mp3", "Cole|Won't change.": "a/t_c03.mp3", "Cole|No fob. Shut it off without it, it locks up in park.": "a/t_c04.mp3", "Cole|Hey! Anybody out here?": "a/t_n15.mp3", "Cole|Christ.": "a/t_c06.mp3", "Cole|Got it.": "a/t_c07.mp3", "Cole|Okay. Okay.": "a/t_c09.mp3", "Cole|My name's Cole. I'm a tow driver. I'm at your wife's car right now.": "a/t_c10.mp3", "Cole|She's not here. Nobody's here.": "a/t_c11.mp3", "Cole|Stay by your phone. The sheriff's gonna call you.": "a/t_c12.mp3", "Cole|No.": "a/t_c13.mp3", "Cole|Yeah.": "a/t_c14.mp3", "Mike|Jen? Where are you? It's almost three. Is Lily with you?": "a/t_mike1.mp3", "Mike|Put her on.": "a/t_mike2.mp3", "Mike|What the fuck do you mean nobody? Where's Lily? She's seven. She's seven years old.": "a/t_mike3.mp3", "Dispatch|Seven, sheriff's ten out. You see anything out there?": "a/t_darl1.mp3", "Dispatch|Okay. Bring it in, then go home, hon.": "a/t_darl2.mp3", "Dispatch|Seven, you on scene?": "a/t_d01.mp3", "Dispatch|Sheriff's stuck at a pileup on Sixty. Half hour, maybe more.": "a/t_d02.mp3", "Dispatch|Don't touch shit you don't have to. Hook it and get the hell out of there.": "a/t_d03.mp3", "Cole|Yeah, I'm here. Where the hell's the sheriff?": "a/t_n01.mp3", "Cole|So I'm out here by my fuckin' self. Great.": "a/t_n02.mp3", "Cole|Yeah, yeah.": "a/t_n03.mp3", "Cole|Engine's running. No fob.": "a/t_n04.mp3", "Cole|Can't drop it out of park without the goddamn fob.": "a/t_n05.mp3", "Cole|She took the keys with her? Out here?": "a/t_n06.mp3", "Cole|Doors wide open, and the seat's bone dry.": "a/t_n07.mp3", "Cole|Straps are still buckled.": "a/t_n08.mp3", "Cole|So how the fuck did the kid get out?": "a/t_n09.mp3", "Cole|Stuck on static. Won't fuckin' change.": "a/t_n10.mp3", "Cole|Footprints.": "a/t_n11.mp3", "Cole|Two sets. One of 'em's a kid.": "a/t_n12.mp3", "Cole|What the fuck are you doing out here, lady?": "a/t_n13.mp3", "Cole|Little girl's hair clip.": "a/t_n14.mp3", "Cole|Kid's shoe. Still blinking.": "a/t_n16.mp3", "Cole|Jesus fucking Christ.": "a/t_n17.mp3", "Cole|There's the fob. Just lying in the mud.": "a/t_n18.mp3", "Cole|Where the fuck did you go?": "a/t_n19.mp3", "Cole|Tracks just stop.": "a/t_n20.mp3", "Cole|Where the hell'd they go?": "a/t_e01.mp3", "Cole|Why'd it get so quiet?": "a/t_e03.mp3", "Cole|Nobody walks out into a field and just stops.": "a/t_e04.mp3", "Cole|Nope. I'm going back to the truck.": "a/t_e05.mp3", "Cole|Don't turn around. Just don't turn around.": "a/t_e06.mp3", "Dispatch|Deputy says it's sitting half in the lane on a blind curve. Don't touch shit you don't have to. Hook it, drag it to the yard, they'll go over it there.": "a/t_d04.mp3", "Cole|Missing. Since April.": "a/t_f01.mp3", "Cole|Same goddamn road.": "a/t_f02.mp3", "Cole|Fuck this. I'm going back to the truck.": "a/t_e07.mp3"};const PIC={Cole:'cole.jpg',Dispatch:'darlene.jpg',Mike:'phone_mike.jpg'};
+const VO={"Cole|Barely. Whatcha got?": "vo/c_road_00.mp3", "Cole|Another one? That's three this week.": "vo/c_road_01.mp3", "Cole|Yeah. Copy.": "vo/c_road_02.mp3", "Cole|Hello?": "a/t_e02b.mp3", "Cole|Keys are still in it. Heat's cranked all the way up.": "vo/c_road_04.mp3", "Cole|Nobody walks away from a running car out here. Not at two in the fucking morning.": "vo/c_road_05.mp3", "Cole|Engine's gotta be off before I tow it.": "vo/c_road_06.mp3", "Cole|Something's buzzing in the back seat.": "vo/c_road_07.mp3", "Cole|Engine's off. Still nobody.": "vo/c_road_08.mp3", "Cole|Can't tow it with the engine running. Gotta pull the keys first.": "vo/c_road_09.mp3", "Cole|Not hooking it up till I look around.": "vo/c_road_10.mp3", "Dispatch|Unit 7, you awake out there?": "vo/disp_00.mp3", "Dispatch|Abandoned car, Route 9 access road, under the overpass. Doors open, engine running.": "vo/disp_01.mp3", "Dispatch|Four. Hook it and bring it in. And Cole...": "vo/disp_02.mp3", "Dispatch|Don't hang around out there.": "vo/disp_03.mp3", "Cole|Doors wide open in this, and the seat's dry.": "a/t_c01.mp3", "Cole|Still buckled.": "a/t_c02.mp3", "Cole|Won't change.": "a/t_c03.mp3", "Cole|No fob. Shut it off without it, it locks up in park.": "a/t_c04.mp3", "Cole|Hey! Anybody out here?": "a/t_n15.mp3", "Cole|Christ.": "a/t_c06.mp3", "Cole|Got it.": "a/t_c07.mp3", "Cole|Okay. Okay.": "a/t_c09.mp3", "Cole|My name's Cole. I'm a tow driver. I'm at your wife's car right now.": "a/t_c10.mp3", "Cole|She's not here. Nobody's here.": "a/t_c11.mp3", "Cole|Stay by your phone. The sheriff's gonna call you.": "a/t_c12.mp3", "Cole|No.": "a/t_c13.mp3", "Cole|Yeah.": "a/t_c14.mp3", "Mike|Jen? Where are you? It's almost three. Is Lily with you?": "a/t_mike1.mp3", "Mike|Put her on.": "a/t_mike2.mp3", "Mike|What the fuck do you mean nobody? Where's Lily? She's seven. She's seven years old.": "a/t_mike3.mp3", "Dispatch|Seven, sheriff's ten out. You see anything out there?": "a/t_darl1.mp3", "Dispatch|Okay. Bring it in, then go home, hon.": "a/t_darl2.mp3", "Dispatch|Seven, you on scene?": "a/t_d01.mp3", "Dispatch|Sheriff's stuck at a pileup on Sixty. Half hour, maybe more.": "a/t_d02.mp3", "Dispatch|Don't touch shit you don't have to. Hook it and get the hell out of there.": "a/t_d03.mp3", "Cole|Yeah, I'm here. Where the hell's the sheriff?": "a/t_n01.mp3", "Cole|So I'm out here by my fuckin' self. Great.": "a/t_n02.mp3", "Cole|Yeah, yeah.": "a/t_n03.mp3", "Cole|Engine's running. No fob.": "a/t_n04.mp3", "Cole|Can't drop it out of park without the goddamn fob.": "a/t_n05.mp3", "Cole|She took the keys with her? Out here?": "a/t_n06.mp3", "Cole|Doors wide open, and the seat's bone dry.": "a/t_n07.mp3", "Cole|Straps are still buckled.": "a/t_n08.mp3", "Cole|So how the fuck did the kid get out?": "a/t_n09.mp3", "Cole|Stuck on static. Won't fuckin' change.": "a/t_n10.mp3", "Cole|Footprints.": "a/t_n11.mp3", "Cole|Two sets. One of 'em's a kid.": "a/t_n12.mp3", "Cole|What the fuck are you doing out here, lady?": "a/t_n13.mp3", "Cole|Little girl's hair clip.": "a/t_n14.mp3", "Cole|Kid's shoe. Still blinking.": "a/t_n16.mp3", "Cole|Jesus fucking Christ.": "a/t_n17.mp3", "Cole|There's the fob. Just lying in the mud.": "a/t_n18.mp3", "Cole|Where the fuck did you go?": "a/t_n19.mp3", "Cole|Tracks just stop.": "a/t_n20.mp3", "Cole|Where the hell'd they go?": "a/t_e01.mp3", "Cole|Why'd it get so quiet?": "a/t_e03.mp3", "Cole|Nobody walks out into a field and just stops.": "a/t_e04.mp3", "Cole|Nope. I'm going back to the truck.": "a/t_e05.mp3", "Cole|Don't turn around. Just don't turn around.": "a/t_e06.mp3", "Dispatch|Deputy says it's sitting half in the lane on a blind curve. Don't touch shit you don't have to. Hook it, drag it to the yard, they'll go over it there.": "a/t_d04.mp3", "Cole|Missing. Since April.": "a/t_f01.mp3", "Cole|Same goddamn road.": "a/t_f02.mp3", "Cole|Fuck this. I'm going back to the truck.": "a/t_e07.mp3"};const PIC={Cole:'cole.jpg',Dispatch:'darlene.jpg',Mike:'phone_mike.jpg'};
 // ---------- units: game logic in centimetres (P.x along the road, P.y: negative is out into the field); 3D in metres ----------
 const M=v=>v/100;
 // ---------- the place: Route 9 access road under the overpass ----------
@@ -126,7 +126,7 @@ function updEmitters(dt){if(!A)return;const lx=P.x,ly=P.y,now=A.ctx.currentTime;
   e.gn.gain.setTargetAtTime(e.cur,now,.08);e.f.frequency.setTargetAtTime(lp,now,.15);if(e.pan)e.pan.pan.setTargetAtTime(Math.max(-.85,Math.min(.85,dx/520)),now,.1)}}
 // a one-shot sound at a spot in the room
 async function play(file,o={}){if(!A)return;const b=await loadBuf(file);if(!b)return;const ctx=A.ctx,s=ctx.createBufferSource(),gn=ctx.createGain(),f=ctx.createBiquadFilter();s.buffer=b;s.playbackRate.value=o.rate||1;
- let v=o.vol==null?.8:o.vol,pan=0,lp=o.lp||20000;if(o.x!=null){const dx=o.x-P.x,dy=(o.y-P.y)*1.2,d=Math.hypot(dx,dy);v*=1/(1+Math.pow(d/(o.range||550),2)*3);pan=Math.max(-.85,Math.min(.85,dx/520));if((o.x>990)!==inHall()){v*=.4;lp=Math.min(lp,700)}}
+ let v=o.vol==null?.8:o.vol,pan=0,lp=o.lp||20000;if(o.x!=null){const dx=o.x-P.x,dy=(o.y-P.y)*1.2,d=Math.hypot(dx,dy);v*=1/(1+Math.pow(d/(o.range||550),2)*3);pan=Math.max(-.85,Math.min(.85,dx/520));}
  f.type='lowpass';f.frequency.value=lp;gn.gain.value=v;s.connect(f).connect(gn);let out=gn;if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;gn.connect(p);out=p}
  out.connect(o.bus||A.sfx);if(o.verb){const sg=ctx.createGain();sg.gain.value=o.verb;out.connect(sg).connect(A.verb)}s.start(0,o.off||0,o.dur);return s}
 
@@ -134,7 +134,7 @@ async function play(file,o={}){if(!A)return;const b=await loadBuf(file);if(!b)re
 let STEPS=null;
 function step(){if(!A||!STEPS)return;const surf=(P.y<-115||P.y>800)?'stepgrass':'stepgravel';const L=STEPS[surf];if(!L)return;
  let k;do{k=Math.floor(Math.random()*L.length)}while(L.length>1&&k===STEPS['_last'+surf]);STEPS['_last'+surf]=k;const [off,dur]=L[k];
- const run=RUN.f>.5;play('a/t_'+surf+'.mp3',{off,dur:run?dur*.8:dur,vol:(run?.78:.55)*(0.85+Math.random()*.3),rate:(run?1.06:.94)+Math.random()*.12,verb:.05,bus:A.sfx})}
+ const run=RUN.f>.5;play('a/t_'+surf+'.mp3',{off,dur:run?dur*.8:dur,vol:(run?.4:.28)*(0.85+Math.random()*.3),rate:(run?1.06:.94)+Math.random()*.12,verb:.05,bus:A.sfx})}
 // music bed
 let musSrc=null,dreadSrc=null,thG=null,drG=null,mixState='';
 // two layers under one music fader: the sad theme and a dread bed. The night moves from one to the other
@@ -465,7 +465,9 @@ function runPose(dt){RUN.f+=((RUN.on&&P.walk>.4?1:0)-RUN.f)*Math.min(1,dt*6);con
   const kn=.25+1.45*back*back+.55*fwd;l.hp.rotation.x=l.hp.rotation.x*(1-f)+(th-.12)*f;l.kn.rotation.x=l.kn.rotation.x*(1-f)+kn*f;l.an.rotation.x=l.an.rotation.x*(1-f)+(-(th+kn)*.55)*f}
  C.aL.sh.rotation.x=C.aL.sh.rotation.x*(1-f)+(.75*s-.15)*f;C.aL.el.rotation.x=C.aL.el.rotation.x*(1-f)+(-1.35)*f}
 function ambience(dt){const d=Math.max(0,Math.min(1,(-P.y-1200)/2400));AMB.deep+=(d-AMB.deep)*Math.min(1,dt*1.5);AMB.rain=1-AMB.deep;
- if(!A||!A.em||!A.em.rain)return;A.em.rain.duck=Math.max(.001,AMB.rain*AMB.hushR);A.em.frogs.duck=Math.max(.001,(1-.55*AMB.deep)*AMB.hushF);
+ // the last stretch before the tracks stop: every outside sound fades to nothing
+ {const de=Math.hypot(P.x-END[0],P.y-END[1]);const qt=Math.max(0,Math.min(1,(de-450)/900));AMB.near=(AMB.near==null?1:AMB.near)+(qt-(AMB.near==null?1:AMB.near))*Math.min(1,dt*1.2)}
+ if(!A||!A.em||!A.em.rain)return;A.em.rain.duck=Math.max(.001,AMB.rain*AMB.hushR*AMB.near);A.em.frogs.duck=Math.max(.001,(1-.55*AMB.deep)*AMB.hushF*AMB.near);
  // dead quiet out at the end; a low dread drone rides with him on the walk back
  if(A.em.drone){const dg=flags.dread&&!flags.hooked?.6:0;AMB.drone+=(dg-AMB.drone)*Math.min(1,dt*.5);A.em.drone.duck=Math.max(.001,AMB.drone)}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
@@ -520,14 +522,14 @@ async function act(){if(busy||!near)return;if(q){if(!walkTalk)return;skipSay();w
  else if(id==='dash'){await dashLines()}
  else if(id==='clip'){closeUp('close_clip.jpg');await say([['Cole',"Little girl's hair clip."]]);closeUp(null);P.yaw=Math.PI;await wait(300);await say([['Cole',"Hey! Anybody out here?"]]);await wait(1600)}
  else if(id==='fob'){fob.visible=false;play('a/keys.mp3',{vol:.6});closeUp('close_fob.jpg');await say([['Cole',"There's the fob. Just lying in the mud."],['Cole',"Where the fuck did you go?"]]);closeUp(null);flags.fob=true;
-  if(flags.endDone)crackAndGo();else setGoal('')}
+  if(flags.endDone)crackAndGo();else{setGoal('');if(!flags.stopped){flags.stopped=true;endBeat()}}}
  else if(id==='flyer'){closeUp('close_flyer.jpg');await say([['Cole',"Missing. Since April."],['Cole',"Same goddamn road."]]);closeUp(null)}
  busy=false}
 // a close-up of what he found fills the screen, with no face over it
 function closeUp(src){big(src);$('por').style.visibility=src?'hidden':'';$('dlg').classList.toggle('noface',!!src)}
 async function dashLines(){flags.dash_seen=true;await say([['Cole',"Engine's running. No fob."],['Cole',"Can't drop it out of park without the goddamn fob."],['Cole',"She took the keys with her? Out here?"]]);flags.needFob=true;if(!flags.fob)setGoal('Find the key fob')}
 // twigs snapping, something moving in the brush, always off to the side or behind him
-let nextWoods=0;function woods(){if(!ctl||busy||P.y>-450||time<nextWoods)return;
+let nextWoods=0;function woods(){if(!ctl||busy||P.y>-450||time<nextWoods)return;if(!flags.dread&&Math.hypot(P.x-END[0],P.y-END[1])<1500)return;
  nextWoods=time+(flags.dread?rnd(5,9):rnd(11,20));const f=['a/t_woods1.mp3','a/t_woods2.mp3','a/t_woods3.mp3'][Math.floor(Math.random()*3)];
  if(flags.dread){flags.dreadN=(flags.dreadN||0)+1;const d=Math.max(280,950-flags.dreadN*130);play(f,{x:P.x+rnd(-260,260),y:Math.max(P.y-d,-6400),vol:Math.min(.95,.5+flags.dreadN*.08),verb:.25});return}
  const a=Math.random()*Math.PI*2;const d=rnd(500,1000);play(f,{x:P.x+Math.cos(a)*d,y:Math.max(P.y-Math.abs(Math.sin(a))*d,-6400),vol:rnd(.4,.7),verb:.25})}
@@ -546,7 +548,7 @@ function beats(){woods();
  // partway up the trail he makes out the tracks
  if(!busy&&!q&&!flags.prints&&P.y<-260&&distToTrail(P.x,P.y)<160){flags.prints=true;say([['Cole',"Footprints."],['Cole',"Two sets. One of 'em's a kid."],['Cole',"What the fuck are you doing out here, lady?"]],true,true)}
  // the footprints just stop
- if(!busy&&!q&&!flags.stopped&&Math.hypot(P.x-END[0],P.y-END[1])<75){flags.stopped=true;endBeat()}
+ if(!busy&&!q&&!flags.stopped&&Math.hypot(P.x-END[0],P.y-END[1])<150){flags.stopped=true;endBeat()}
  // heading back: the dread comes with him
  if(flags.dread&&!flags.dontTurn&&P.y>END[1]+350){flags.dontTurn=true;if(!q)say([['Cole',"Don't turn around. Just don't turn around."]],true,true)}
  // the frogs only come back once he's nearly at the road
@@ -554,7 +556,7 @@ function beats(){woods();
  // back at the car with the fob: her phone lights up
  if(flags.fob&&flags.stopped&&!flags.ringing&&!flags.called&&P.y>-260&&Math.hypot(P.x-SUVX,P.y-SUVY)<520){flags.ringing=true;A.em.ring.on=true;setGoal('')}
  // now and then a truck goes over the overpass
- if(time>nextPass&&!q&&AMB.deep<.2){nextPass=time+rnd(28,55);play('a/t_overpass.mp3',{x:390,y:-150,vol:.7,verb:.15})}}
+ if(time>nextPass&&!q&&AMB.deep<.2&&AMB.near>.9){nextPass=time+rnd(28,55);play('a/t_overpass.mp3',{x:390,y:-150,vol:.7,verb:.15})}}
 async function endBeat(){
  // the frogs cut out all at once; with the rain already gone there's nothing left
  AMB.hushF=0;AMB.hushR=0;await wait(2000);
@@ -562,12 +564,12 @@ async function endBeat(){
  await say([['Cole',"Tracks just stop."],['Cole',"Where the hell'd they go?"]],true,true);await wait(2500);
  await say([['Cole',"Hello?"]],true,true);await wait(2200);
  // something answers from the treeline
- play('a/t_woods3.mp3',{x:P.x+rnd(-500,500),y:P.y-900,vol:.75,verb:.3});await wait(2600);
+ play('a/t_woods3.mp3',{x:P.x+rnd(-500,500),y:P.y-900,vol:.8,range:1500,verb:.3});await wait(2600);
  await say([['Cole',"Why'd it get so quiet?"],['Cole',"Nobody walks out into a field and just stops."]],true,true);await wait(2200);
  AMB.hushR=1;flags.endDone=true;if(flags.fob)crackAndGo();else setGoal('Find the key fob')}
 // one big crack right behind him, and he's done
 async function crackAndGo(){if(flags.dread)return;await wait(1300);
- const bx=P.x-Math.sin(P.yaw)*260,by=P.y-Math.cos(P.yaw)*260;play('a/t_crack.mp3',{x:bx,y:by,vol:1,verb:.35});L.shake=.6;setTimeout(()=>L.shake=0,250);
+ const bx=P.x-Math.sin(P.yaw)*260,by=P.y-Math.cos(P.yaw)*260;play('a/t_crack.mp3',{x:bx,y:by,vol:1,range:2000,verb:.35});L.shake=.6;setTimeout(()=>L.shake=0,250);
  await wait(900);flags.dread=true;await say([['Cole',"Fuck this. I'm going back to the truck."]],true,true);setGoal('Get back to the car')}
 async function stopBeat(){P.vx=P.vy=0;P.moving=false;await turnTo(Math.PI,.6);
  // everything out here goes quiet at once
