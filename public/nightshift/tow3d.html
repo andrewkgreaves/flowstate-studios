@@ -7,6 +7,8 @@
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:"Helvetica Neue",Arial,sans-serif;color:#e8e2d6}
 canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #ui{position:fixed;inset:0;pointer-events:none}
+@keyframes goalGlow{0%,28%,56%{color:#fff;border-left-color:#bff4ff;background:rgba(20,70,90,.6);text-shadow:0 0 6px #9fefff,0 0 16px #38c8e8,0 0 30px #1aa0c8;box-shadow:0 0 18px rgba(60,200,235,.55)}14%,42%{color:#e6f6fa;text-shadow:0 0 4px #5fd3e6;box-shadow:0 0 6px rgba(60,200,235,.2)}100%{color:#cfe3e8;border-left-color:#5fd3e6;background:rgba(0,0,0,.35);text-shadow:none;box-shadow:none}}
+#goal.new{animation:goalGlow 4.5s ease-out}
 #goal{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#cfe3e8;opacity:0;transition:opacity .6s;border-left:2px solid #5fd3e6;padding:4px 12px;background:rgba(0,0,0,.35)}
 #act{position:absolute;right:26px;bottom:26px;width:84px;height:84px;border-radius:50%;border:2px solid #e85a8a;background:rgba(80,10,35,.55);color:#fff;font-weight:700;letter-spacing:.08em;font-size:14px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;pointer-events:auto}
 #act.on{opacity:1}
@@ -170,7 +172,7 @@ $('dlg').addEventListener('pointerdown',e=>{e.stopPropagation();next()});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // cut a scene's dialogue short: stop the voice, drop the box, carry on
 function skipSay(){if(!q)return;clearInterval(typing);typing=null;if(voSrc){try{voSrc.stop()}catch(e){}voSrc=null}q=null;lineDone=true;$('dlg').style.display='none';ambVol(1);musDuck(false);const r=qres;qres=null;r&&r()}
-function setGoal(t){goalTxt=t;const gl=$('goal');gl.style.opacity=0;setTimeout(()=>{gl.textContent=t;gl.style.opacity=t?1:0},600)}
+function setGoal(t){goalTxt=t;const gl=$('goal');gl.style.opacity=0;setTimeout(()=>{gl.textContent=t;gl.style.opacity=t?1:0;gl.classList.remove('new');if(t){void gl.offsetWidth;gl.classList.add('new')}},600)}
 function big(src){const b=$('big');if(!src){b.style.display='none';return}$('bigimg').src=src;b.style.display='flex'}
 const fade=(v,ms=1200)=>{const f=$('fade');f.style.transition='opacity '+ms+'ms';f.style.opacity=v;return wait(ms)};
 
@@ -191,7 +193,7 @@ const GRADE={uniforms:{tDiffuse:{value:null},time:{value:0}},vertexShader:'varyi
  void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(.299,.587,.114));
  c=mix(c*vec3(.9,1.0,1.1)+vec3(.0,.002,.005),c,smoothstep(.0,.25,l));
  c*=mix(vec3(1.),vec3(1.08,1.0,.88),smoothstep(.25,.9,l));
- float d=distance(vUv,vec2(.5,.55));c*=1.-smoothstep(.45,.98,d)*.55;
+ float d=length((vUv-vec2(.5,.5))*vec2(1.,1.12));c*=1.-smoothstep(.2,.58,d)*.95;
  float n=fract(sin(dot(floor(vUv*vec2(520.,288.))+fract(time)*91.7,vec2(12.9898,78.233)))*43758.5453);c+=(n-.5)*.006*(.4+l);
  gl_FragColor=vec4(max(c,0.),1.);}`};
 const composer=new EffectComposer(R);composer.setPixelRatio(1);
@@ -479,7 +481,7 @@ function ambience(dt){const d=Math.max(0,Math.min(1,(-P.y-1200)/2400));AMB.deep+
  {const de=Math.hypot(P.x-END[0],P.y-END[1]);const qt=Math.max(0,Math.min(1,(de-450)/900));AMB.near=(AMB.near==null?1:AMB.near)+(qt-(AMB.near==null?1:AMB.near))*Math.min(1,dt*1.2)}
  if(!A||!A.em||!A.em.rain)return;A.em.rain.duck=Math.max(.001,AMB.rain*AMB.hushR*AMB.near);A.em.frogs.duck=Math.max(.001,(1-.55*AMB.deep)*AMB.hushF*AMB.near);
  // dead quiet out at the end; a low dread drone rides with him on the walk back
- if(A.em.drone){const dg=flags.hooked?.3:flags.dread?.6:.32*AMB.near;AMB.drone+=(dg-AMB.drone)*Math.min(1,dt*(flags.dread?1.2:1));A.em.drone.duck=Math.max(.001,AMB.drone)}}
+ if(A.em.drone){const dg=flags.hooked?.3:flags.dread?.6:.32;AMB.drone+=(dg-AMB.drone)*Math.min(1,dt*(flags.dread?1.2:1));A.em.drone.duck=Math.max(.001,AMB.drone)}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
  let mx=0,my=0;if(ctl&&!busy&&(!q||walkTalk)){mx=(key.d||key.arrowright?1:0)-(key.a||key.arrowleft?1:0)+jx;my=(key.s||key.arrowdown?1:0)-(key.w||key.arrowup?1:0)+jy}
  if(P.auto&&P.auto.length){const [tx,ty]=P.auto[0],dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);
