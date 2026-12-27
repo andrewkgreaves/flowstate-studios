@@ -428,6 +428,16 @@ function poseCole(dt){const w=P.walk,ph=P.ph,s=Math.sin(ph),c=Math.cos(ph),br=Ma
  C.aL.el.rotation.x=-.25-.25*w*Math.max(0,-s);C.aR.el.rotation.x=-.25-.25*w*Math.max(0,s);
  blob.position.x=C.root.position.x;blob.position.z=C.root.position.z}
 // ---------- rain: streaks falling around the camera ----------
+// ---------- ground mist: low drifting patches out in the field, catching the flashlight ----------
+const MIST=[];{const mt=ctex(64,64,(g,w,h)=>{g.clearRect(0,0,w,h);const r=g.createRadialGradient(32,32,2,32,32,31);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.5,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
+ for(let i=0;i<34;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:mt,color:0xa8b2cc,transparent:true,opacity:0,depthWrite:false}));const w=rnd(4.5,8);sp.scale.set(w,w*rnd(.28,.4),1);sp.userData={ox:rnd(-11,11),oz:rnd(-12,7),h:rnd(.35,.95),v:rnd(.12,.3)*(Math.random()<.5?1:-1),k:rnd(.7,1.2),ph:rnd(0,6.3)};sp.renderOrder=3;scene.add(sp);MIST.push(sp)}}
+function mist(dt){const cx=CAMT.x,cz=CAMT.z;const fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);const bx=M(P.x)+fx*2.8,bz=M(P.y)+fz*2.8;const lit=(!L.flashOff&&!flags.hooked)?1:0;
+ for(const sp of MIST){const u=sp.userData;
+  // patches belong to the ground, not the camera: wrap them around him as he moves
+  let x,z;if(u.wx==null){u.wx=cx+u.ox;u.wz=cz+u.oz}
+  u.wx+=u.v*dt;if(u.wx-cx>11)u.wx-=22;if(u.wx-cx<-11)u.wx+=22;if(u.wz-cz>7)u.wz-=19;if(u.wz-cz<-12)u.wz+=19;
+  x=u.wx;z=u.wz;const field=Math.max(0,Math.min(1,(-z-1.6)/4));const d=Math.hypot(x-bx,z-bz);const beam=Math.max(0,1-d/4.2)*lit;
+  sp.position.set(x,u.h+.08*Math.sin(time*.4+u.ph),z);sp.material.opacity=field*u.k*(.036+.17*beam)}}
 const RN=900,rpos=new Float32Array(RN*6),rgeo=new THREE.BufferGeometry();rgeo.setAttribute('position',new THREE.BufferAttribute(rpos,3));
 const rainL=new THREE.LineSegments(rgeo,new THREE.LineBasicMaterial({color:0x8a96b0,transparent:true,opacity:.13,fog:false}));scene.add(rainL);
 const rd=[];for(let i=0;i<RN;i++)rd.push([rnd(-9,9),rnd(0,9),rnd(-9,7)]);
@@ -469,7 +479,7 @@ function ambience(dt){const d=Math.max(0,Math.min(1,(-P.y-1200)/2400));AMB.deep+
  {const de=Math.hypot(P.x-END[0],P.y-END[1]);const qt=Math.max(0,Math.min(1,(de-450)/900));AMB.near=(AMB.near==null?1:AMB.near)+(qt-(AMB.near==null?1:AMB.near))*Math.min(1,dt*1.2)}
  if(!A||!A.em||!A.em.rain)return;A.em.rain.duck=Math.max(.001,AMB.rain*AMB.hushR*AMB.near);A.em.frogs.duck=Math.max(.001,(1-.55*AMB.deep)*AMB.hushF*AMB.near);
  // dead quiet out at the end; a low dread drone rides with him on the walk back
- if(A.em.drone){const dg=flags.dread&&!flags.hooked?.6:0;AMB.drone+=(dg-AMB.drone)*Math.min(1,dt*.5);A.em.drone.duck=Math.max(.001,AMB.drone)}}
+ if(A.em.drone){const dg=flags.hooked?.3:flags.dread?.6:.32*AMB.near;AMB.drone+=(dg-AMB.drone)*Math.min(1,dt*(flags.dread?1.2:1));A.em.drone.duck=Math.max(.001,AMB.drone)}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
  let mx=0,my=0;if(ctl&&!busy&&(!q||walkTalk)){mx=(key.d||key.arrowright?1:0)-(key.a||key.arrowleft?1:0)+jx;my=(key.s||key.arrowdown?1:0)-(key.w||key.arrowup?1:0)+jy}
  if(P.auto&&P.auto.length){const [tx,ty]=P.auto[0],dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);
@@ -499,7 +509,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  for(const d of DOORS){const t=flags.hooked?0:d.userData.open;d.rotation.y+=(t-d.rotation.y)*Math.min(1,dt*3)}
  dome.intensity=flags.hooked?0:.45;
  if(grassM.userData.sh)grassM.userData.sh.uniforms.gtime.value=time;
- ambience(dt);cars(dt);updEmitters(dt);glows(dt);poseCole(dt);runPose(dt);holdLight();camUpdate(dt);rain(dt);grade.uniforms.time.value=time;composer.render()}
+ ambience(dt);cars(dt);updEmitters(dt);glows(dt);poseCole(dt);runPose(dt);holdLight();camUpdate(dt);rain(dt);mist(dt);grade.uniforms.time.value=time;composer.render()}
 requestAnimationFrame(loop);
 // ---------- input ----------
 const key={};addEventListener('keydown',e=>{key[e.key.toLowerCase()]=true;if(e.key==='e'||e.key===' '||e.key==='Enter'){if(q)next();else act()}});addEventListener('keyup',e=>{key[e.key.toLowerCase()]=false});
@@ -530,8 +540,8 @@ function closeUp(src){big(src);$('por').style.visibility=src?'hidden':'';$('dlg'
 async function dashLines(){flags.dash_seen=true;await say([['Cole',"Engine's running. No fob."],['Cole',"Can't drop it out of park without the goddamn fob."],['Cole',"She took the keys with her? Out here?"]]);flags.needFob=true;if(!flags.fob)setGoal('Find the key fob')}
 // twigs snapping, something moving in the brush, always off to the side or behind him
 let nextWoods=0;function woods(){if(!ctl||busy||P.y>-450||time<nextWoods)return;if(!flags.dread&&Math.hypot(P.x-END[0],P.y-END[1])<1500)return;
- nextWoods=time+(flags.dread?rnd(5,9):rnd(11,20));const f=['a/t_woods1.mp3','a/t_woods2.mp3','a/t_woods3.mp3'][Math.floor(Math.random()*3)];
- if(flags.dread){flags.dreadN=(flags.dreadN||0)+1;const d=Math.max(280,950-flags.dreadN*130);play(f,{x:P.x+rnd(-260,260),y:Math.max(P.y-d,-6400),vol:Math.min(.95,.5+flags.dreadN*.08),verb:.25});return}
+ nextWoods=time+(flags.dread?rnd(2.2,4.2):rnd(11,20));const f=['a/t_woods1.mp3','a/t_woods2.mp3','a/t_woods3.mp3'][Math.floor(Math.random()*3)];
+ if(flags.dread){flags.dreadN=(flags.dreadN||0)+1;const d=Math.max(280,950-flags.dreadN*90);play(flags.dreadN%3===0?'a/t_crack.mp3':f,{x:P.x+rnd(-260,260),y:Math.max(P.y-d,-6400),vol:Math.min(.95,.5+flags.dreadN*.08),verb:.25});return}
  const a=Math.random()*Math.PI*2;const d=rnd(500,1000);play(f,{x:P.x+Math.cos(a)*d,y:Math.max(P.y-Math.abs(Math.sin(a))*d,-6400),vol:rnd(.4,.7),verb:.25})}
 // SKIP: any dialogue that plays by itself (radio, phone call, hookup, his muttering) can be cut.
 // A tap skips the whole scene: every line still queued in it is dropped until the scene ends.
@@ -560,15 +570,21 @@ function beats(){woods();
 async function endBeat(){
  // the frogs cut out all at once; with the rain already gone there's nothing left
  AMB.hushF=0;AMB.hushR=0;await wait(2000);
-
- await say([['Cole',"Tracks just stop."],['Cole',"Where the hell'd they go?"]],true,true);await wait(2500);
- await say([['Cole',"Hello?"]],true,true);await wait(2200);
+ // if he picks the fob up at any point in here, the rest is dropped and the crack comes next
+ const got=()=>flags.fob_seen;
+ const done=async()=>{while(flags.fob_seen&&!flags.fob)await wait(150);AMB.hushR=1;flags.endDone=true;if(flags.fob)crackAndGo();else setGoal('Find the key fob')};
+ if(!got()){await say([['Cole',"Tracks just stop."],['Cole',"Where the hell'd they go?"]],true,true);await wait(2500)}
+ if(!got()){await say([['Cole',"Hello?"]],true,true);await wait(2200)}
+ if(got()){done();return}
  // something answers from the treeline
  play('a/t_woods3.mp3',{x:P.x+rnd(-500,500),y:P.y-900,vol:.8,range:1500,verb:.3});await wait(2600);
+ if(got()){done();return}
  await say([['Cole',"Why'd it get so quiet?"],['Cole',"Nobody walks out into a field and just stops."]],true,true);await wait(2200);
- AMB.hushR=1;flags.endDone=true;if(flags.fob)crackAndGo();else setGoal('Find the key fob')}
+ done()}
 // one big crack right behind him, and he's done
-async function crackAndGo(){if(flags.dread)return;await wait(1300);
+async function crackAndGo(){if(flags.dread||flags.cracking)return;flags.cracking=true;await wait(1300);
+ // brush breaking close behind him, then the crack
+ play('a/t_woods3.mp3',{x:P.x-Math.sin(P.yaw)*320,y:P.y-Math.cos(P.yaw)*320,vol:1,range:2000,verb:.3});await wait(1500);
  const bx=P.x-Math.sin(P.yaw)*260,by=P.y-Math.cos(P.yaw)*260;play('a/t_crack.mp3',{x:bx,y:by,vol:1,range:2000,verb:.35});L.shake=.6;setTimeout(()=>L.shake=0,250);
  await wait(900);flags.dread=true;await say([['Cole',"Fuck this. I'm going back to the truck."]],true,true);setGoal('Get back to the car')}
 async function stopBeat(){P.vx=P.vy=0;P.moving=false;await turnTo(Math.PI,.6);
