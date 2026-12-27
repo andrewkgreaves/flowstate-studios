@@ -136,7 +136,7 @@ async function play(file,o={}){if(!A)return;const b=await loadBuf(file);if(!b)re
 let STEPS=null;
 function step(){if(!A||!STEPS)return;const surf=(P.y<-115||P.y>800)?'stepgrass':'stepgravel';const L=STEPS[surf];if(!L)return;
  let k;do{k=Math.floor(Math.random()*L.length)}while(L.length>1&&k===STEPS['_last'+surf]);STEPS['_last'+surf]=k;const [off,dur]=L[k];
- const run=RUN.f>.5;play('a/t_'+surf+'.mp3',{off,dur:run?dur*.8:dur,vol:(run?.4:.28)*(0.85+Math.random()*.3),rate:(run?1.06:.94)+Math.random()*.12,verb:.05,bus:A.sfx})}
+ const run=RUN.f>.5;play('a/t_'+surf+'.mp3',{off,dur:run?dur*.8:dur,vol:(run?.29:.2)*(0.85+Math.random()*.3),rate:(run?1.06:.94)+Math.random()*.12,verb:.05,bus:A.sfx})}
 // music bed
 let musSrc=null,dreadSrc=null,thG=null,drG=null,mixState='';
 // two layers under one music fader: the sad theme and a dread bed. The night moves from one to the other
@@ -481,7 +481,7 @@ function ambience(dt){const d=Math.max(0,Math.min(1,(-P.y-1200)/2400));AMB.deep+
  {const de=Math.hypot(P.x-END[0],P.y-END[1]);const qt=Math.max(0,Math.min(1,(de-450)/900));AMB.near=(AMB.near==null?1:AMB.near)+(qt-(AMB.near==null?1:AMB.near))*Math.min(1,dt*1.2)}
  if(!A||!A.em||!A.em.rain)return;A.em.rain.duck=Math.max(.001,AMB.rain*AMB.hushR*AMB.near);A.em.frogs.duck=Math.max(.001,(1-.55*AMB.deep)*AMB.hushF*AMB.near);
  // dead quiet out at the end; a low dread drone rides with him on the walk back
- if(A.em.drone){const dg=flags.hooked?.3:flags.dread?.6:.32;AMB.drone+=(dg-AMB.drone)*Math.min(1,dt*(flags.dread?1.2:1));A.em.drone.duck=Math.max(.001,AMB.drone)}}
+ if(A.em.drone){const dg=flags.hooked?.38:flags.dread?.74:.42;AMB.drone+=(dg-AMB.drone)*Math.min(1,dt*(flags.dread?1.2:1));A.em.drone.duck=Math.max(.001,AMB.drone)}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
  let mx=0,my=0;if(ctl&&!busy&&(!q||walkTalk)){mx=(key.d||key.arrowright?1:0)-(key.a||key.arrowleft?1:0)+jx;my=(key.s||key.arrowdown?1:0)-(key.w||key.arrowup?1:0)+jy}
  if(P.auto&&P.auto.length){const [tx,ty]=P.auto[0],dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);
@@ -498,7 +498,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  const hs=Math.floor((P.ph-Math.PI/2)/Math.PI);if(hs!==lastStepPh){lastStepPh=hs;if(P.walk>.35)step()}
  near=null;if(ctl&&!busy&&(!q||walkTalk))for(const s of SPOTS){if(s.need&&!s.need())continue;if(Math.hypot(P.x-s.x,P.y-s.y)<s.r){near=s;break}}
  $('act').classList.toggle('on',!!near);if(near)$('act').textContent=near.label;
- skipBtn();if(ctl)beats();
+ skipBtn();if(ctl)beats();stalker(dt);
  // the flashlight points where he faces, from his hand
  flash.intensity=L.flashOff?0:46*(1+(Math.random()<.003?-.4:0));
  // the truck's amber bar turns, the shoe blinks until it doesn't
@@ -553,6 +553,18 @@ const SKIP={all:false,t:0};
 function skipBtn(){const sk=$('skip');if(sk.parentNode!==document.body){document.body.appendChild(sk);sk.onpointerdown=e=>{e.stopPropagation();e.preventDefault();SKIP.all=true;SKIP.t=time;skipSay();sk.style.display='none'}}
  const show=q&&qauto&&!SKIP.all;sk.style.display=show?'block':'none';
  if(SKIP.all&&!q&&time-SKIP.t>(busy?30:1.5))SKIP.all=false}
+// on the way back: stand still for more than a second and a second set of footsteps starts coming up behind him.
+// start moving again and they're gone a second later
+const STK={still:0,moveT:0,d:900,next:0,on:false,sx:0,n:0};
+function stalker(dt){const live=flags.dread&&!flags.hooked&&!flags.ringing&&!flags.called&&P.y<-350&&ctl&&!busy;
+ if(!live){STK.still=0;STK.on=false;return}
+ if(P.moving){STK.still=0;if(STK.on){STK.moveT+=dt;if(STK.moveT>1){STK.on=false;STK.d=Math.min(900,STK.d+260)}}}
+ else{STK.moveT=0;STK.still+=dt;if(STK.still>1&&!STK.on){STK.on=true;STK.next=0;STK.sx=rnd(-160,160)}}
+ if(!STK.on)return;
+ if(!P.moving)STK.d=Math.max(230,STK.d-100*dt);
+ STK.next-=dt;if(STK.next>0)return;STK.next=.5+Math.random()*.09;
+ const Ls=STEPS&&STEPS.stepgrass;if(!Ls)return;const[off,dur]=Ls[Math.floor(Math.random()*Ls.length)];STK.n++;
+ play('a/t_stepgrass.mp3',{off,dur,x:P.x+STK.sx,y:P.y-STK.d,vol:.95,range:700,rate:.8+Math.random()*.06,lp:3400,verb:.12})}
 // things that happen on their own as he moves around
 function beats(){woods();
  // walking up to the driver's door the first time, he sees there's no fob
@@ -661,7 +673,7 @@ $('start').onclick=async()=>{initAudio();startMusicEls();$('title').style.displa
 
 camUpdate(0,true);poseCole(0);holdLight();
 addEventListener('touchstart',()=>{if(A&&A.ctx.state!=='running')A.ctx.resume();},{passive:true});
-window.__APT={THREE,P,flags,L,AMB,RUN,setLook,go:(x,y)=>{P.x=x;P.y=y;camUpdate(0,true)},act:()=>{act()},next:()=>next(),near:()=>near&&near.id,busy:()=>busy,q:()=>!!q,cam,R,scene,SUV,TRUCK};
+window.__APT={THREE,P,flags,L,AMB,RUN,STK,setLook,go:(x,y)=>{P.x=x;P.y=y;camUpdate(0,true)},act:()=>{act()},next:()=>next(),near:()=>near&&near.id,busy:()=>busy,q:()=>!!q,cam,R,scene,SUV,TRUCK};
 }
 
 </script>
