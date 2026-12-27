@@ -94,7 +94,7 @@ const inHall=()=>false;
 const SPOTS=[
  {id:'phone',x:1905,y:160,r:140,label:'ANSWER',need:()=>flags.ringing},
  {id:'hook',x:1755,y:170,r:150,label:'HOOK UP',need:()=>flags.called&&!flags.hooked},
- {id:'dash',x:1900,y:150,r:70,label:'LOOK',need:()=>!flags.ringing&&!flags.called},
+ {id:'dash',x:1900,y:150,r:70,label:'LOOK',need:()=>!flags.ringing&&!flags.called&&!flags.fob_seen},
  {id:'seat',x:2055,y:150,r:70,label:'LOOK',need:()=>!flags.ringing&&!flags.called},
  {id:'radio',x:1900,y:-120,r:70,label:'LOOK',need:()=>!flags.ringing&&!flags.called},
  {id:'carseat',x:2055,y:-120,r:70,label:'LOOK',need:()=>!flags.ringing&&!flags.called},
@@ -554,7 +554,7 @@ function skipBtn(){const sk=$('skip');if(sk.parentNode!==document.body){document
 // things that happen on their own as he moves around
 function beats(){woods();
  // walking up to the driver's door the first time, he sees there's no fob
- if(!busy&&!q&&!flags.dash_seen&&Math.hypot(P.x-1900,P.y-150)<110){busy=true;P.vx=P.vy=0;P.yaw=Math.atan2(1900-P.x,60-P.y);dashLines().then(()=>busy=false)}
+ if(!busy&&!q&&!flags.dash_seen&&!flags.fob_seen&&Math.hypot(P.x-1900,P.y-150)<110){busy=true;P.vx=P.vy=0;P.yaw=Math.atan2(1900-P.x,60-P.y);dashLines().then(()=>busy=false)}
  // partway up the trail he makes out the tracks
  if(!busy&&!q&&!flags.prints&&P.y<-260&&distToTrail(P.x,P.y)<160){flags.prints=true;say([['Cole',"Footprints."],['Cole',"Two sets. One of 'em's a kid."],['Cole',"What the fuck are you doing out here, lady?"]],true,true)}
  // the footprints just stop
