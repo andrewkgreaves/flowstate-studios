@@ -36,6 +36,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #skip{position:fixed;top:12px;right:16px;z-index:9999;pointer-events:auto;font-size:10px;letter-spacing:.24em;color:rgba(220,230,235,.45);border:1px solid rgba(220,230,235,.22);padding:5px 10px;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #skip:active{color:#fff}
 #run{position:fixed;right:40px;bottom:124px;width:58px;height:58px;border-radius:50%;border:2px solid rgba(220,230,235,.4);background:rgba(10,14,20,.45);color:rgba(220,230,235,.75);font-size:11px;font-weight:700;letter-spacing:.14em;display:none;align-items:center;justify-content:center;z-index:9998;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
+#cv{position:fixed;left:12px;top:74px;z-index:9998;font-size:10px;letter-spacing:.2em;color:rgba(220,230,235,.5);border:1px solid rgba(220,230,235,.22);padding:5px 9px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
 #look{position:fixed;left:12px;top:44px;z-index:9998;font-size:10px;letter-spacing:.2em;color:rgba(220,230,235,.5);border:1px solid rgba(220,230,235,.22);padding:5px 9px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
 #run.on{border-color:#6ad2e8;color:#fff;background:rgba(20,70,90,.6)}
 </style>
@@ -61,7 +62,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #big{padding-top:0!important;align-items:center!important}#big img{max-height:none!important;max-width:none!important;border:none!important;box-shadow:none!important}</style></head><body>
 <canvas id="c"></canvas>
 <div id="ui">
- <div id="goal"></div><div id="skip">SKIP</div><div id="run">RUN</div><div id="look">LOOK: NOW</div><div id="sound">HEADPHONES</div>
+ <div id="goal"></div><div id="skip">SKIP</div><div id="run">RUN</div><div id="look">LOOK: NOW</div><div id="cv">COLE VOICE: ON</div><div id="sound">HEADPHONES</div>
  <div id="stick"><div id="knob"></div></div>
  <div id="act">LOOK</div>
  <div id="big"><img id="bigimg" alt=""></div>
@@ -165,12 +166,15 @@ function ambVol(v,t=.5){if(A)A.amb.gain.setTargetAtTime(v,A.ctx.currentTime,t/3)
 
 // ---------- dialogue ----------
 let qauto=false,q=null,qi=0,qres=null,voSrc=null,typing=null;
+// test switch: Cole's own lines as text only (radio, phone and TV voices stay voiced)
+let COLEVO=true;try{COLEVO=localStorage.getItem('ns_colevo')!=='0'}catch(e){}
+{const cb=$('cv');const paint=()=>{cb.textContent='COLE VOICE: '+(COLEVO?'ON':'OFF')};paint();document.body.appendChild(cb);cb.onpointerdown=e=>{e.stopPropagation();e.preventDefault();COLEVO=!COLEVO;paint();try{localStorage.setItem('ns_colevo',COLEVO?'1':'0')}catch(e){}}}
 function say(lines,auto=false){return new Promise(r=>{qauto=auto;q=lines;qi=0;qres=r;$('dlg').style.display='block';show()})}
 let lineDone=true;
 async function show(){const [w,t,im]=q[qi];lineDone=false;let hasVoice=false;$('who').textContent=w==='News'?'Channel 6 News':w==='Dispatch'?'Darlene':w;$('por').src=im||PIC[w]||'cole.jpg';const el=$('txt');el.textContent='';$('tap').style.opacity=0;
  if(voSrc){try{voSrc.stop()}catch(e){}voSrc=null}
- const f=VO[w+'|'+t];if(f&&A){ambVol(.55);musDuck(true);const b=await loadBuf(f);if(b&&q&&q[qi]&&q[qi][1]===t){const s=A.ctx.createBufferSource();s.buffer=b;let out=A.vo;if(w==='News'||w==='Dispatch'||w==='Mike'){const bp=A.ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1700;bp.Q.value=.6;const cp=A.ctx.createDynamicsCompressor();cp.threshold.value=-20;cp.ratio.value=6;const lg=A.ctx.createGain();lg.gain.value=4.2;bp.connect(cp).connect(lg).connect(A.vo);out=bp;const p=A.ctx.createStereoPanner?A.ctx.createStereoPanner():null;if(p){p.pan.value=Math.max(-.8,Math.min(.8,(350-P.x)/520));s.connect(p).connect(bp)}else s.connect(bp)}else s.connect(out);s.start();voSrc=s;hasVoice=true;s.onended=()=>{if(voSrc===s){lineDone=true;lineEnd()}}}}
- let i=0;clearInterval(typing);typing=setInterval(()=>{i++;el.textContent=t.slice(0,i);if(i>=t.length){clearInterval(typing);typing=null;if(!hasVoice){setTimeout(()=>{lineDone=true;lineEnd()},500)}}},22)}
+ const f=(w==='Cole'&&!COLEVO)?null:VO[w+'|'+t];if(f&&A){ambVol(.55);musDuck(true);const b=await loadBuf(f);if(b&&q&&q[qi]&&q[qi][1]===t){const s=A.ctx.createBufferSource();s.buffer=b;let out=A.vo;if(w==='News'||w==='Dispatch'||w==='Mike'){const bp=A.ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1700;bp.Q.value=.6;const cp=A.ctx.createDynamicsCompressor();cp.threshold.value=-20;cp.ratio.value=6;const lg=A.ctx.createGain();lg.gain.value=4.2;bp.connect(cp).connect(lg).connect(A.vo);out=bp;const p=A.ctx.createStereoPanner?A.ctx.createStereoPanner():null;if(p){p.pan.value=Math.max(-.8,Math.min(.8,(350-P.x)/520));s.connect(p).connect(bp)}else s.connect(bp)}else s.connect(out);s.start();voSrc=s;hasVoice=true;s.onended=()=>{if(voSrc===s){lineDone=true;lineEnd()}}}}
+ let i=0;clearInterval(typing);typing=setInterval(()=>{i++;el.textContent=t.slice(0,i);if(i>=t.length){clearInterval(typing);typing=null;if(!hasVoice){setTimeout(()=>{lineDone=true;lineEnd()},w==='Cole'&&!COLEVO?Math.max(900,t.length*42):500)}}},22)}
 // a scene that plays straight through moves itself on; others wait for a tap
 function lineEnd(){if(qauto){const at=qi;const go=()=>{if(!q||qi!==at)return;if(typing||!lineDone){setTimeout(go,150);return}next()};setTimeout(go,420)}else $('tap').style.opacity=1}
 function next(){if(!q||!lineDone||typing)return;
